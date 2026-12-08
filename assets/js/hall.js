@@ -1,56 +1,55 @@
-/* RaineyMisty & Co. — Hall: header state, active section nav, scroll reveal. */
+/* Native navigation additions for the Ethereal Hall adaptation. */
 (() => {
-  const root = document.documentElement;
-  root.classList.add('js');
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const narrow = window.matchMedia('(max-width: 736px)');
+  const navigation = [...document.querySelectorAll('.hall-navigation a')];
 
-  // Header border once the page is scrolled.
-  const header = document.querySelector('.site-header');
-  const onScroll = () => header.classList.toggle('is-scrolled', window.scrollY > 8);
-  window.addEventListener('scroll', onScroll, { passive: true });
-  onScroll();
-
-  // Highlight the section-nav link for the section in view.
-  const links = [...document.querySelectorAll('.section-nav a')];
-  const sections = links.map(a => document.querySelector(a.hash)).filter(Boolean);
-  const setActive = id => links.forEach(a => {
-    if (a.hash === '#' + id) a.setAttribute('aria-current', 'location');
-    else a.removeAttribute('aria-current');
-  });
-  if ('IntersectionObserver' in window) {
-    const seen = new Map();
-    const spy = new IntersectionObserver(entries => {
-      entries.forEach(e => seen.set(e.target.id, e.isIntersecting));
-      const current = sections.find(s => seen.get(s.id));
-      if (current) setActive(current.id);
-      else if (window.scrollY < 200) setActive('');
-    }, { rootMargin: '-40% 0px -55% 0px' });
-    sections.forEach(s => spy.observe(s));
-
-    // Gentle fade-in for content blocks.
-    const revealables = document.querySelectorAll(
-      '.section-label, .intro-grid > *, .study-card, .interests, .section-head, .course-card, .museum-inner, .profile-grid > *, .contact-card'
-    );
-    const reveal = new IntersectionObserver(entries => {
-      entries.forEach(e => {
-        if (!e.isIntersecting) return;
-        e.target.classList.add('is-visible');
-        reveal.unobserve(e.target);
-      });
-    }, { rootMargin: '0px 0px -8% 0px' });
-    revealables.forEach(el => { el.classList.add('reveal'); reveal.observe(el); });
-  }
-
-  // Move focus to in-page targets for keyboard and screen-reader users.
   document.addEventListener('click', event => {
+    if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     const anchor = event.target.closest('a[href^="#"]');
     if (!anchor) return;
     const target = document.getElementById(anchor.hash.slice(1));
     if (!target) return;
-    if (!target.hasAttribute('tabindex')) target.setAttribute('tabindex', '-1');
-    setTimeout(() => target.focus({ preventScroll: true }), 0);
-  });
+    event.preventDefault();
+    event.stopPropagation();
+    const rect = target.getBoundingClientRect();
+    const behavior = reducedMotion.matches ? 'instant' : 'smooth';
+    const gutter = window.innerWidth > 1280 ? 80 : 48;
+    // Stop the template's current drag or scroll animation before explicit navigation.
+    if (window.jQuery) window.jQuery('body,html').stop();
+    if (narrow.matches) window.scrollTo({ top: window.scrollY + rect.top, left: 0, behavior });
+    else window.scrollTo({ left: Math.max(0, window.scrollX + rect.left - gutter), top: 0, behavior });
+    history.replaceState(null, '', anchor.hash);
+    target.focus({ preventScroll: true });
+  }, true);
 
-  // This static site has no message delivery service yet.
-  const form = document.querySelector('.contact form');
-  if (form) form.addEventListener('submit', event => event.preventDefault());
+  const sections = [...document.querySelectorAll('#wrapper > section')];
+  function updateNavigation() {
+    let active;
+    let largestArea = 0;
+    sections.forEach(section => {
+      const rect = section.getBoundingClientRect();
+      const visibleWidth = Math.max(0, Math.min(rect.right, innerWidth) - Math.max(rect.left, 0));
+      const visibleHeight = Math.max(0, Math.min(rect.bottom, innerHeight) - Math.max(rect.top, 0));
+      const area = visibleWidth * visibleHeight;
+      if (area > largestArea) { largestArea = area; active = section; }
+    });
+    if (!active) return;
+    navigation.forEach(anchor => {
+      if (anchor.hash === '#' + active.id) anchor.setAttribute('aria-current', 'location');
+      else anchor.removeAttribute('aria-current');
+    });
+  }
+  let pending = false;
+  function scheduleNavigationUpdate() {
+    if (pending) return;
+    pending = true;
+    requestAnimationFrame(() => { updateNavigation(); pending = false; });
+  }
+  window.addEventListener('scroll', scheduleNavigationUpdate, { passive: true });
+  window.addEventListener('resize', scheduleNavigationUpdate);
+  window.addEventListener('load', scheduleNavigationUpdate);
+
+  // This static site has no message delivery service.
+  document.querySelector('form').addEventListener('submit', event => event.preventDefault());
 })();
