@@ -169,3 +169,40 @@ a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visib
   .panel.museum-panel > .content { padding: 2.5rem 1.75rem; min-height: 0; }
   .panel.museum-panel .content h2 { font-size: 2.1rem; }
 }
+
+/* Contact: explicitly lay out fields inside the disabled fieldset. */
+.panel.contact-panel > .intro,
+.panel.contact-panel > .inner { padding: 2.25rem 3rem; justify-content: safe center; }
+.panel.contact-panel > .inner { min-width: 0; }
+.panel.contact-panel .intro h2 { font-size: 2.25rem; line-height: 1.15; margin-bottom: 1.5rem; }
+.panel.contact-panel .intro > p { margin-bottom: .75rem; line-height: 1.6; overflow-wrap: anywhere; }
+.panel.contact-panel form { width: 100%; min-width: 0; margin: 0 0 .75rem; flex-shrink: 0; }
+.panel.contact-panel fieldset { min-width: 0; }
+.panel.contact-panel .fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .875rem 1.25rem;
+  width: 100%;
+  margin: 0 0 1rem;
+  padding: 0;
+}
+.panel.contact-panel .fields > .field { grid-column: 1 / -1; width: auto; min-width: 0; margin: 0; padding: 0; }
+.panel.contact-panel .fields > .field.half { grid-column: auto; width: auto; }
+.panel.contact-panel label { margin-bottom: .4rem; line-height: 1.4; }
+.panel.contact-panel input { width: 100%; min-width: 0; height: 2.5rem; }
+.panel.contact-panel textarea { width: 100%; min-width: 0; height: 6rem; min-height: 6rem; }
+.panel.contact-panel .actions { margin: 0 0 .75rem; }
+.panel.contact-panel .form-note { margin: 0; line-height: 1.5; }
+.panel.contact-panel .inner > .text-link { align-self: flex-start; flex-shrink: 0; }
+@media screen and (max-height: 680px) and (min-width: 737px) {
+  .panel.contact-panel > .intro,
+  .panel.contact-panel > .inner { padding-top: 1.5rem; padding-bottom: 1.5rem; }
+  .panel.contact-panel .intro h2 { font-size: 2.1rem; }
+  .panel.contact-panel textarea { height: 5rem; min-height: 5rem; }
+}
+@media screen and (max-width: 736px) {
+  .panel.contact-panel > .intro,
+  .panel.contact-panel > .inner { padding: 2rem 1.75rem; }
+  .panel.contact-panel .fields { grid-template-columns: minmax(0, 1fr); }
+  .panel.contact-panel .fields > .field.half { grid-column: 1 / -1; }
+}
