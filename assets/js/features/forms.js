@@ -11,11 +11,11 @@
         const email = String(values.get('email') || '').trim();
         const message = String(values.get('message') || '').trim();
         const subject = `[RaineyMisty & Co.] Message from ${name}`;
-        const body = `Name: ${name}\r\nReply email: ${email}\r\n\r\n${message}`;
+        const body = `Name: ${name}\r\nEmail: ${email}\r\n\r\n${message}`;
         const recipient = form.getAttribute('action');
         window.location.href = `${recipient}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
         const note = context.root.getElementById(form.getAttribute('aria-describedby'));
-        if (note) note.textContent = 'Email app requested. Review the draft before sending.';
+        if (note) note.textContent = 'Check your email app to review and send the draft.';
       });
     });
   });
