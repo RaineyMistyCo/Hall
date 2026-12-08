@@ -1,33 +1,44 @@
 .hall-panel--contact {
-  --panel-width: 64rem;
+  --panel-width: 70rem;
+  --intro-width: 25rem;
   --copy-inline: 3rem;
   --copy-block: 2.25rem;
   --copy-bottom: 2.25rem;
-  --hall-paragraph-gap: .75rem;
+  --hall-paragraph-gap: 1.25rem;
 }
-.hall-panel--contact .panel-intro h2 { font-size: 2.25rem; line-height: 1.15; margin-bottom: 1.5rem; }
-.hall-panel--contact .panel-intro > p { line-height: 1.6; }
-.hall-panel--contact .contact-links { display: grid; gap: .4rem; width: 100%; }
-.hall-panel--contact .contact-links a { display: grid; grid-template-columns: 4.5rem minmax(0, 1fr); gap: .5rem; align-items: baseline; padding: .25rem 0; border-bottom: 0; font-size: 1rem; line-height: 1.5; }
+.hall-panel--contact .panel-intro .eyebrow { margin-bottom: .875rem; }
+.hall-panel--contact .panel-intro h2 { font-size: 2.25rem; line-height: 1.2; margin-bottom: 1.5rem; }
+.hall-panel--contact .panel-intro > p:not(.eyebrow) { line-height: 1.85; }
+.hall-panel--contact .contact-links { display: grid; gap: .625rem; width: 100%; margin-top: .25rem; }
+.hall-panel--contact .contact-links a { display: grid; grid-template-columns: 4.75rem minmax(0, 1fr); column-gap: 1rem; align-items: baseline; padding: .375rem 0; border-bottom: 0; font-size: 1rem; line-height: 1.65; }
+.hall-panel--contact .contact-links a > span { min-width: 0; }
 .hall-panel--contact .contact-label { font-size: .875rem; opacity: .8; }
-.hall-panel--contact .hall-form { width: 100%; min-width: 0; margin: 0 0 .75rem; flex-shrink: 0; }
+.hall-panel--contact .panel-inner { gap: 1rem; }
+.hall-panel--contact .hall-form { width: 100%; min-width: 0; margin: 0; flex-shrink: 0; }
 .hall-panel--contact fieldset { padding: 0; margin: 0; border: 0; min-width: 0; }
-.hall-panel--contact .form-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .875rem 1.25rem; width: 100%; margin: 0 0 1rem; padding: 0; }
+.hall-panel--contact .form-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.125rem 1.75rem; width: 100%; margin: 0 0 1.25rem; padding: 0; }
 .hall-panel--contact .form-field { grid-column: 1 / -1; width: auto; min-width: 0; margin: 0; padding: 0; }
 .hall-panel--contact .form-field--half { grid-column: auto; }
-.hall-panel--contact label { font-size: .875rem; margin-bottom: .4rem; line-height: 1.4; }
-.hall-panel--contact input { width: 100%; min-width: 0; height: 2.5rem; }
-.hall-panel--contact textarea { width: 100%; min-width: 0; height: 6rem; min-height: 6rem; }
-.hall-panel--contact .actions { margin: 0 0 .75rem; }
-.hall-panel--contact .form-note { font-size: .875rem; margin: 0; line-height: 1.5; }
-.hall-panel--contact .panel-inner > .text-link { align-self: flex-start; flex-shrink: 0; }
+.hall-panel--contact label { font-size: .875rem; margin-bottom: .5rem; line-height: 1.5; }
+.hall-panel--contact input { width: 100%; min-width: 0; height: 2.5rem; padding: .5rem .75rem; line-height: 1.5; }
+.hall-panel--contact textarea { width: 100%; min-width: 0; height: 6rem; min-height: 6rem; padding: .75rem; line-height: 1.65; }
+.hall-panel--contact .actions { margin: 0 0 1rem; }
+.hall-panel--contact .form-note { max-width: 36rem; font-size: .875rem; margin: 0; line-height: 1.75; }
+.hall-panel--contact .panel-inner > .text-link { align-self: flex-start; flex-shrink: 0; line-height: 1.6; }
 @media (max-height: 680px) and (min-width: 737px) {
   .hall-panel--contact { --copy-block: 1.5rem; --copy-bottom: 1.5rem; }
-  .hall-panel--contact .panel-intro h2 { font-size: 2.1rem; }
+  .hall-panel--contact .panel-intro h2 { font-size: 2.1rem; margin-bottom: 1.25rem; }
+  .hall-panel--contact .panel-inner { gap: .75rem; }
+  .hall-panel--contact .form-fields { gap: .875rem 1.75rem; margin-bottom: .875rem; }
   .hall-panel--contact textarea { height: 5rem; min-height: 5rem; }
+  .hall-panel--contact .actions { margin-bottom: .75rem; }
 }
 @media (max-width: 736px) {
   .hall-panel--contact { --copy-inline: 1.75rem; --copy-block: 2rem; --copy-bottom: 2rem; }
-  .hall-panel--contact .form-fields { grid-template-columns: minmax(0, 1fr); }
+  .hall-panel--contact .form-fields { grid-template-columns: minmax(0, 1fr); gap: 1.25rem; }
   .hall-panel--contact .form-field--half { grid-column: 1 / -1; }
+  .hall-panel--contact .panel-inner { gap: 1.25rem; }
+}
+@media (max-width: 360px) {
+  .hall-panel--contact .contact-links a { grid-template-columns: minmax(0, 1fr); row-gap: .125rem; }
 }
