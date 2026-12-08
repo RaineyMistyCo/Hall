@@ -1,0 +1,26 @@
+.estate-header { position: fixed; top: var(--hall-header-top); left: var(--hall-gutter); right: var(--hall-gutter); z-index: 10010; display: flex; align-items: center; gap: 2.8rem; color: #53465f; }
+.estate-header a { border: 0; }
+.estate-name { font-family: var(--hall-font-heading); font-size: 1.25rem; font-weight: 700; letter-spacing: -.04em; white-space: nowrap; }
+.estate-name span { font-weight: 400; }
+.estate-header nav { display: flex; gap: 1.5rem; font-size: .875rem; }
+.estate-header nav a[aria-current] { border-bottom: 1px solid currentColor; }
+.estate-header a:hover, .hall-navigation a:hover { color: #7d465e; }
+.construction { margin-left: auto; font-size: .875rem; }
+.eyebrow { font-family: Arial, "Microsoft YaHei", sans-serif; font-size: .875rem; font-weight: 600; letter-spacing: .11em; text-transform: uppercase; margin-bottom: 1.15rem; }
+.text-link { display: inline-block; font-size: 1rem; padding-bottom: .2rem; }
+.actions { align-items: center; }
+.hall-navigation { position: fixed; left: var(--hall-gutter); right: var(--hall-gutter); bottom: var(--hall-nav-bottom); z-index: 10010; display: flex; flex-wrap: wrap; align-items: center; gap: .7rem 1.4rem; color: var(--hall-chrome-text); font-size: .875rem; }
+.hall-navigation a { border: 0; padding: .25rem 0; }
+.hall-navigation a[aria-current] { color: #62436e; border-bottom: 1px solid currentColor; }
+.scroll-hint { margin-left: auto; }
+@media (max-width: 1280px) and (min-width: 737px) {
+  .scroll-hint { display: none; }
+}
+@media (max-width: 736px) {
+  .estate-header { position: relative; inset: auto; padding: 1.5rem 1.5rem 0; gap: .9rem 1.5rem; flex-wrap: wrap; }
+  .estate-name { font-size: 1.2rem; }
+  .estate-header nav { margin-left: auto; gap: 1rem; }
+  .construction { margin-left: 0; width: 100%; }
+  .hall-navigation { position: static; inset: auto; background: #eee9f0; padding: 1rem 1.75rem 2rem; gap: .7rem 1rem; }
+  .scroll-hint { display: none; }
+}

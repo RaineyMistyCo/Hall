@@ -1,0 +1,19 @@
+.hall-panel--introduction {
+  --panel-width: 54rem;
+  --copy-width: 34rem;
+  --copy-inline: 3rem;
+  --copy-block: 2.25rem;
+  --copy-bottom: 2.25rem;
+  --hall-paragraph-gap: .75rem;
+  justify-content: flex-end;
+}
+.hall-panel--introduction > .panel-copy { background: linear-gradient(90deg, transparent, rgba(24,20,32,.5) 20%); }
+.hall-panel--introduction .panel-copy > p { line-height: 1.6; }
+.hall-panel--introduction .panel-copy > .text-link { align-self: flex-start; flex-shrink: 0; }
+@media (max-height: 680px) and (min-width: 737px) {
+  .hall-panel--introduction { --copy-block: 1.5rem; --copy-bottom: 1.5rem; --photo-title-size: 2.1rem; }
+}
+@media (max-width: 736px) {
+  .hall-panel--introduction { --copy-inline: 1.75rem; --copy-block: 2.5rem; --copy-bottom: 2.5rem; }
+  .hall-panel--introduction > .panel-copy { background: linear-gradient(90deg, rgba(24,20,32,.7), rgba(24,20,32,.45)); }
+}

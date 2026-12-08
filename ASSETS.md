@@ -23,3 +23,7 @@ Use case: photorealistic-natural. Asset type: wide background photograph for a p
 
 images/bg.jpg and images/overlay.png are the original template's background texture assets. Third-party script and icon notices remain in their original files. The contact form is disabled until an actual delivery method is supplied.
 
+
+## Architecture refactor
+
+The retained Ethereal visual stylesheet now lives at assets/css/vendor/ethereal.css and is loaded in a lower-priority CSS layer. Hall owns layout and panel styles in separate files. Legacy jQuery, browser/breakpoint helpers and template main.js were removed from the runtime and repository; native deferred modules own scrolling and navigation. No generated photographs were changed. See ARCHITECTURE.md.

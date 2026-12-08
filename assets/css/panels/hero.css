@@ -1,0 +1,18 @@
+.hall-panel--hero { --panel-width: 52rem; --copy-width: 32rem; flex-direction: row-reverse; }
+.hall-panel--hero > .panel-copy { background-image: url("../../../images/overlay.png"), linear-gradient(45deg, #64527f 20%, #b65f78 60%, #cc9675); }
+.hall-panel--hero > .hero-photo { position: relative; flex: 0 0 20rem; width: 20rem; }
+.hall-panel--hero .hero-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 52% 50%; }
+.hall-panel--hero h1 { font-size: 4.8rem; letter-spacing: -.065em; line-height: .99; }
+.hall-panel--hero h1 br { display: initial; }
+.hall-panel--hero .hero-name { font-size: 1.05rem; font-weight: 600; }
+.hall-panel--hero .actions { flex-wrap: wrap; gap: .8rem 0; margin-bottom: 0; }
+.hall-panel--hero .actions .text-link { font-size: .875rem; }
+@media (max-height: 680px) and (min-width: 737px) {
+  .hall-panel--hero h1 { font-size: 4rem; }
+}
+@media (max-width: 736px) {
+  .hall-panel--hero { flex-direction: column-reverse; --copy-block: 2.75rem; --copy-bottom: 2.75rem; }
+  .hall-panel--hero > .hero-photo { flex: 0 0 auto; width: 100%; height: 20rem; }
+  .hall-panel--hero .hero-photo img { object-position: center 55%; }
+  .hall-panel--hero h1 { font-size: 4rem; }
+}

@@ -1,0 +1,31 @@
+.hall-panel--contact {
+  --panel-width: 64rem;
+  --copy-inline: 3rem;
+  --copy-block: 2.25rem;
+  --copy-bottom: 2.25rem;
+  --hall-paragraph-gap: .75rem;
+}
+.hall-panel--contact .panel-intro h2 { font-size: 2.25rem; line-height: 1.15; margin-bottom: 1.5rem; }
+.hall-panel--contact .panel-intro > p { line-height: 1.6; }
+.hall-panel--contact .hall-form { width: 100%; min-width: 0; margin: 0 0 .75rem; flex-shrink: 0; }
+.hall-panel--contact fieldset { padding: 0; margin: 0; border: 0; min-width: 0; }
+.hall-panel--contact .form-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .875rem 1.25rem; width: 100%; margin: 0 0 1rem; padding: 0; }
+.hall-panel--contact .form-field { grid-column: 1 / -1; width: auto; min-width: 0; margin: 0; padding: 0; }
+.hall-panel--contact .form-field--half { grid-column: auto; }
+.hall-panel--contact label { font-size: .875rem; margin-bottom: .4rem; line-height: 1.4; }
+.hall-panel--contact input { width: 100%; min-width: 0; height: 2.5rem; }
+.hall-panel--contact textarea { width: 100%; min-width: 0; height: 6rem; min-height: 6rem; }
+.hall-panel--contact input:disabled, .hall-panel--contact textarea:disabled { opacity: .65; }
+.hall-panel--contact .actions { margin: 0 0 .75rem; }
+.hall-panel--contact .form-note { font-size: .875rem; margin: 0; line-height: 1.5; }
+.hall-panel--contact .panel-inner > .text-link { align-self: flex-start; flex-shrink: 0; }
+@media (max-height: 680px) and (min-width: 737px) {
+  .hall-panel--contact { --copy-block: 1.5rem; --copy-bottom: 1.5rem; }
+  .hall-panel--contact .panel-intro h2 { font-size: 2.1rem; }
+  .hall-panel--contact textarea { height: 5rem; min-height: 5rem; }
+}
+@media (max-width: 736px) {
+  .hall-panel--contact { --copy-inline: 1.75rem; --copy-block: 2rem; --copy-bottom: 2rem; }
+  .hall-panel--contact .form-fields { grid-template-columns: minmax(0, 1fr); }
+  .hall-panel--contact .form-field--half { grid-column: 1 / -1; }
+}

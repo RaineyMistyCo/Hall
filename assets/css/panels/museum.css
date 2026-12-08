@@ -1,0 +1,21 @@
+.hall-panel--museum {
+  --panel-width: 55rem;
+  --copy-width: 36rem;
+  --copy-inline: 3rem;
+  --copy-block: 2.25rem;
+  --copy-bottom: 2.25rem;
+  --hall-paragraph-gap: .75rem;
+}
+.hall-panel--museum > .panel-photo img { object-position: 50% 48%; }
+.hall-panel--museum > .panel-copy { background: linear-gradient(90deg, rgba(25,29,37,.88) 20%, rgba(25,29,37,.65) 80%, transparent); }
+.hall-panel--museum .panel-copy > p { line-height: 1.6; }
+.hall-panel--museum .collection-links { display: flex; flex-wrap: wrap; width: 100%; min-width: 0; gap: .35rem 1rem; margin-bottom: 1.25rem; font-size: .875rem; line-height: 1.6; flex-shrink: 0; }
+.hall-panel--museum .collection-links a { min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
+.hall-panel--museum .panel-copy > .actions { margin-bottom: 0; flex-shrink: 0; }
+@media (max-height: 680px) and (min-width: 737px) {
+  .hall-panel--museum { --copy-block: 1.5rem; --copy-bottom: 1.5rem; --photo-title-size: 2.1rem; }
+}
+@media (max-width: 736px) {
+  .hall-panel--museum { --copy-inline: 1.75rem; --copy-block: 2.5rem; --copy-bottom: 2.5rem; }
+  .hall-panel--museum > .panel-copy { background: rgba(25,29,37,.7); }
+}

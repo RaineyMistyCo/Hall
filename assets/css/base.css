@@ -1,0 +1,24 @@
+html { font-size: 100%; min-width: 0; }
+body.hall-page {
+  display: block;
+  width: 100%;
+  height: auto;
+  min-width: 0;
+  min-height: 100svh;
+  margin: 0;
+  overflow-x: auto;
+  overflow-y: auto;
+}
+.hall-page, .hall-page input, .hall-page textarea, .hall-page select {
+  font-family: var(--hall-font-body);
+  font-size: 1rem;
+  font-weight: 400;
+  color: var(--hall-text);
+}
+.hall-page h1, .hall-page h2, .hall-page h3, .hall-page strong, .hall-page b { color: #fff; }
+.hall-page a, .hall-page button { -webkit-tap-highlight-color: transparent; }
+.hall-page img { max-width: 100%; }
+.hall-page p { margin-bottom: var(--hall-paragraph-gap); }
+@media (max-width: 736px) {
+  body.hall-page { overflow-x: hidden; }
+}

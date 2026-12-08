@@ -1,0 +1,16 @@
+.hall-panel--portfolio { --panel-width: 78rem; background-color: #774759; }
+.hall-panel--portfolio > .panel-intro { background-color: #995369; }
+.hall-panel--portfolio .course-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.2rem 2rem; width: 100%; }
+.hall-panel--portfolio .course-link { display: flex; flex-direction: column; padding: 1.2rem 0; min-width: 0; min-height: 10.5rem; border-bottom: 1px solid rgba(255,255,255,.3); transition: background-color .2s ease; }
+.hall-panel--portfolio .course-link:hover { color: #fff; background-color: rgba(255,255,255,.08); }
+.hall-panel--portfolio .course-code { font-size: .875rem; letter-spacing: .12em; margin-bottom: .65rem; color: #fff; }
+.hall-panel--portfolio .course-link h3 { font-size: 1.45rem; line-height: 1.2; margin-bottom: .6rem; }
+.hall-panel--portfolio .course-format { font-size: .875rem; line-height: 1.5; margin-top: auto; }
+@media (max-height: 680px) and (min-width: 737px) {
+  .hall-panel--portfolio .course-link { min-height: 9rem; padding-top: .75rem; padding-bottom: .75rem; }
+}
+@media (max-width: 736px) {
+  .hall-panel--portfolio .course-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem 1.25rem; }
+  .hall-panel--portfolio .course-link h3 { font-size: 1.25rem; }
+  .hall-panel--portfolio .course-format { overflow-wrap: anywhere; }
+}
