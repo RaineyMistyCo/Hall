@@ -125,3 +125,24 @@ a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visib
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
 }
+
+/* Introduction: give the second panel a full-width text column instead of the template span sizing. */
+.panel.introduction-panel > .content {
+  width: 34rem;
+  max-width: 100%;
+  min-width: 0;
+  padding: 2.25rem 3rem;
+  justify-content: safe center;
+  overflow-wrap: anywhere;
+}
+.panel.introduction-panel .content h2 { font-size: 2.25rem; line-height: 1.15; margin-bottom: 1.5rem; }
+.panel.introduction-panel .content > p { margin-bottom: .75rem; line-height: 1.6; }
+.panel.introduction-panel .content > .text-link { align-self: flex-start; flex-shrink: 0; }
+@media screen and (max-height: 680px) and (min-width: 737px) {
+  .panel.introduction-panel > .content { padding-top: 1.5rem; padding-bottom: 1.5rem; }
+  .panel.introduction-panel .content h2 { font-size: 2.1rem; }
+}
+@media screen and (max-width: 736px) {
+  .panel.introduction-panel > .content { padding: 2.5rem 1.75rem; min-height: 0; }
+  .panel.introduction-panel .content h2 { font-size: 2.1rem; }
+}
