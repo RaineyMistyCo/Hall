@@ -146,3 +146,26 @@ a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visib
   .panel.introduction-panel > .content { padding: 2.5rem 1.75rem; min-height: 0; }
   .panel.introduction-panel .content h2 { font-size: 2.1rem; }
 }
+
+/* Museum: remove template span constraints and keep the collection text inside its panel. */
+.panel.museum-panel > .content {
+  width: 36rem;
+  max-width: 100%;
+  min-width: 0;
+  padding: 2.25rem 3rem;
+  justify-content: safe center;
+  overflow-wrap: anywhere;
+}
+.panel.museum-panel .content h2 { font-size: 2.25rem; line-height: 1.15; margin-bottom: 1.5rem; }
+.panel.museum-panel .content > p { margin-bottom: .75rem; line-height: 1.6; }
+.panel.museum-panel .collection-links { width: 100%; min-width: 0; gap: .35rem 1rem; margin-bottom: 1.25rem; line-height: 1.6; flex-shrink: 0; }
+.panel.museum-panel .collection-links a { min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
+.panel.museum-panel .content > .actions { margin-bottom: 0; flex-shrink: 0; }
+@media screen and (max-height: 680px) and (min-width: 737px) {
+  .panel.museum-panel > .content { padding-top: 1.5rem; padding-bottom: 1.5rem; }
+  .panel.museum-panel .content h2 { font-size: 2.1rem; }
+}
+@media screen and (max-width: 736px) {
+  .panel.museum-panel > .content { padding: 2.5rem 1.75rem; min-height: 0; }
+  .panel.museum-panel .content h2 { font-size: 2.1rem; }
+}
