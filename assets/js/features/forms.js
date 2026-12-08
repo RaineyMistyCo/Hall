@@ -15,7 +15,7 @@
         const recipient = form.getAttribute('action');
         window.location.href = `${recipient}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
         const note = context.root.getElementById(form.getAttribute('aria-describedby'));
-        if (note) note.textContent = '已请求打开邮件应用，请在草稿中确认并发送；未打开时可使用左侧邮箱。';
+        if (note) note.textContent = '已请求打开邮件应用，请确认草稿后发送。';
       });
     });
   });

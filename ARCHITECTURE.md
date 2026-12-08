@@ -64,6 +64,6 @@ CSS 以轨道上的 `--hall-axis: x/y` 暴露当前方向；JavaScript 读取此
 
 ## 发布与缓存
 
-部署整个 Hall 目录。不要只上传 `index.html` 或单个 CSS 文件。CSS/JS 引用统一使用 `contact-spacing-1` 版本标记；以后发布修改时，需同步更新 HTML 脚本、CSS 入口及其导入资源的版本。无运行时资源生成步骤。
+部署整个 Hall 目录。不要只上传 `index.html` 或单个 CSS 文件。CSS/JS 引用统一使用 `hall-zh-1` 版本标记；以后发布修改时，需同步更新 HTML 脚本、CSS 入口及其导入资源的版本。无运行时资源生成步骤。
 
 保留 `LICENSE.txt` 与模板署名；生成图片和提示词见 `ASSETS.md`。联系面板提供邮箱、GitHub、LinkedIn。表单通过 mailto 打开访客的邮件应用，填入姓名、回复邮箱和留言，由访客确认后发送；未启用 JavaScript 时使用原生 mailto 表单。没有发送服务，也不显示发送成功状态。本轮按要求不执行测试、不创建备份，也不发布或操作 Cloudflare。
