@@ -10,12 +10,12 @@
         const name = String(values.get('name') || '').trim();
         const email = String(values.get('email') || '').trim();
         const message = String(values.get('message') || '').trim();
-        const subject = `[RaineyMisty & Co.] 来自 ${name} 的留言`;
-        const body = `姓名：${name}\r\n回复邮箱：${email}\r\n\r\n${message}`;
+        const subject = `[RaineyMisty & Co.] Message from ${name}`;
+        const body = `Name: ${name}\r\nReply email: ${email}\r\n\r\n${message}`;
         const recipient = form.getAttribute('action');
         window.location.href = `${recipient}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
         const note = context.root.getElementById(form.getAttribute('aria-describedby'));
-        if (note) note.textContent = '已请求打开邮件应用，请确认草稿后发送。';
+        if (note) note.textContent = 'Email app requested. Review the draft before sending.';
       });
     });
   });
