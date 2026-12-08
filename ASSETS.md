@@ -2,7 +2,7 @@
 
 Template: Ethereal by HTML5 UP (AJ), https://html5up.net/ethereal
 Original template license: Creative Commons Attribution 3.0, retained in LICENSE.txt.
-Adaptations: Hall content, site and section navigation, accessible controls, responsive overrides and new generated imagery. The original Google Fonts import is removed; fonts and scripts are served locally. No build step is needed.
+History: the Hall first adapted Ethereal's horizontal layout. It has since been redesigned as a vertical editorial page with its own stylesheet (assets/css/hall.css) and script (assets/js/hall.js); Ethereal's CSS, JavaScript, jQuery and texture images are no longer used. LICENSE.txt is kept for that history. Font Awesome is served locally. No build step is needed.
 
 ## Generated photographs
 
@@ -21,5 +21,5 @@ Final generation prompt:
 Use case: photorealistic-natural. Asset type: wide background photograph for a personal portfolio website using HTML5 UP Ethereal. Generate a cinematic editorial interior photograph of an unoccupied creative study by a tall window overlooking a rain-drenched garden and distant mountains in mist. A modest wooden desk with an open blank notebook, a few books, a small generic robotics arm model, and an unlit computer display. Calm meeting of engineering and literary creation. Soft natural lavender-blue window light and warm amber lamplight, muted rose and deep charcoal, realistic objects and textures, fine film grain. Wide 3:2 composition; the interesting desk objects and window concentrated on the left half; the right half darker and uncluttered to support overlaid white text. No people, no readable text, no logos, no watermark, no futuristic holograms. Imagined illustrative setting, not a claim about someone's actual workspace.
 
 
-images/bg.jpg and images/overlay.png are the original template's background texture assets. Third-party script and icon notices remain in their original files. The contact form is disabled until an actual delivery method is supplied.
+The template's bg.jpg and overlay.png textures were removed in the redesign. Third-party script and icon notices remain in their original files. The contact form is disabled until an actual delivery method is supplied.
 
