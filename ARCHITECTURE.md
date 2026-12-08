@@ -47,12 +47,12 @@ CSS 以轨道上的 `--hall-axis: x/y` 暴露当前方向；JavaScript 读取此
 | `features/input.js` | 滚轮、键盘；保留面板内部的原生纵向滚动 |
 | `features/drag.js` | 鼠标拖动、惯性与取消；触摸使用原生滚动 |
 | `features/active-section.js` | 读取面板可见面积并更新目录高亮，不写滚动位置 |
-| `features/forms.js` | 静态表单的提交边界 |
+| `features/forms.js` | 联系表单校验与 mailto 邮件草稿，不负责发送 |
 | `app.js` | 仅启动应用 |
 
 导航、滚轮和拖动都通过共享滚动接口操作页面；显式导航取消惯性，避免两套动画争抢位置。功能初始化按模块隔离，表单或高亮模块失败不会隐藏正文。
 
-脚本使用 `data-hall-viewport`、`data-hall-track`、`data-hall-panel`、`data-hall-navigation`、`data-hall-static-form` 作为行为钩子，不把 CSS 的视觉类当作功能接口。样式或文案改动不需要修改脚本选择器。
+脚本使用 `data-hall-viewport`、`data-hall-track`、`data-hall-panel`、`data-hall-navigation`、`data-hall-contact-form` 作为行为钩子，不把 CSS 的视觉类当作功能接口。样式或文案改动不需要修改脚本选择器。
 
 ## 修改位置
 
@@ -64,6 +64,6 @@ CSS 以轨道上的 `--hall-axis: x/y` 暴露当前方向；JavaScript 读取此
 
 ## 发布与缓存
 
-部署整个 Hall 目录。不要只上传 `index.html` 或单个 CSS 文件。CSS/JS 引用统一使用 `architecture-1` 版本标记；以后发布修改时，需同步更新 HTML 脚本、CSS 入口及其导入资源的版本。无运行时资源生成步骤。
+部署整个 Hall 目录。不要只上传 `index.html` 或单个 CSS 文件。CSS/JS 引用统一使用 `contact-1` 版本标记；以后发布修改时，需同步更新 HTML 脚本、CSS 入口及其导入资源的版本。无运行时资源生成步骤。
 
-保留 `LICENSE.txt` 与模板署名；生成图片和提示词见 `ASSETS.md`。联系表单仍未接入发送服务。本轮按要求不执行测试、不创建备份，也不发布或操作 Cloudflare。
+保留 `LICENSE.txt` 与模板署名；生成图片和提示词见 `ASSETS.md`。联系面板提供邮箱、GitHub、LinkedIn。表单通过 mailto 打开访客的邮件应用，填入姓名、回复邮箱和留言，由访客确认后发送；未启用 JavaScript 时使用原生 mailto 表单。没有发送服务，也不显示发送成功状态。本轮按要求不执行测试、不创建备份，也不发布或操作 Cloudflare。
