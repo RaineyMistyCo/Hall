@@ -33,6 +33,8 @@ Hall 保持 Ethereal 横向卷轴、现有内容和生成图片。窄屏使用�
 
 面板通过 `--panel-width`、`--copy-width`、`--intro-width`、`--copy-inline`、`--copy-block`、`--copy-bottom` 配置尺寸。统一槽位为 `.panel-copy`（照片上的文字）、`.panel-intro`（分栏介绍）、`.panel-inner`（分栏内容），`.panel-photo` 只负责图片。
 
+桌面端页面高度沿 html、body、视口容器使用 100% 传递，轨道高度不超过扣除外边距后的可用空间，避免视口单位与横向滚动条共同引起额外的整页上下滚动。根元素负责横向滚动；内容较长的面板保留内部纵向滚动。窄屏恢复自动高度与原生纵向浏览。
+
 CSS 以轨道上的 `--hall-axis: x/y` 暴露当前方向；JavaScript 读取此值和计算后的页面边距，不再维护第二套断点或写入内联布局尺寸。
 
 ## JavaScript 职责
@@ -64,6 +66,6 @@ CSS 以轨道上的 `--hall-axis: x/y` 暴露当前方向；JavaScript 读取此
 
 ## 发布与缓存
 
-部署整个 Hall 目录。不要只上传 `index.html` 或单个 CSS 文件。CSS/JS 引用统一使用 `hall-copy-1` 版本标记；以后发布修改时，需同步更新 HTML 脚本、CSS 入口及其导入资源的版本。无运行时资源生成步骤。
+部署整个 Hall 目录。不要只上传 `index.html` 或单个 CSS 文件。CSS/JS 引用统一使用 `hall-height-1` 版本标记；以后发布修改时，需同步更新 HTML 脚本、CSS 入口及其导入资源的版本。无运行时资源生成步骤。
 
 保留 `LICENSE.txt` 与模板署名；生成图片和提示词见 `ASSETS.md`。联系面板提供邮箱、GitHub、LinkedIn。表单通过 mailto 打开访客的邮件应用，填入姓名、回复邮箱和留言，由访客确认后发送；未启用 JavaScript 时使用原生 mailto 表单。没有发送服务，也不显示发送成功状态。本轮按要求不执行测试、不创建备份，也不发布或操作 Cloudflare。
