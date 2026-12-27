@@ -22,7 +22,7 @@
     const context = {
       root, viewport, track,
       panels: [...track.querySelectorAll('[data-hall-panel]')],
-      reducedMotion: window.matchMedia('(prefers-reduced-motion: reduce)'),
+      reducedMotion: window.siteMotion,
       // CSS owns breakpoints and gutters. JavaScript reads the resolved layout contract.
       layout() {
         return {

@@ -7,3 +7,9 @@
   html { scroll-behavior: auto; }
   .hall-page *, .hall-page *::before, .hall-page *::after { animation: none; transition: none; scroll-behavior: auto; }
 }
+
+html[data-light-motion], html[data-light-motion] *, html[data-light-motion] *::before, html[data-light-motion] *::after {
+  transition: none !important;
+  scroll-behavior: auto !important;
+  animation: none !important;
+}
