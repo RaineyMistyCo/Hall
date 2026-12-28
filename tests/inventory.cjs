@@ -147,15 +147,23 @@ const home=path.resolve('index.html');
     assert.equal((await state('book')).state.page,2);
     await turn('ArrowLeft');
     await capture('book-lines');await escape();
+    await page.waitForFunction(()=>!Hall.entities.get('book').lifted);
     await obj('book').press('s');
+    assert.equal((await state('book')).state.cover,'front');
     await page.keyboard.press('i');
+    assert(await page.locator('[data-take=book] canvas').evaluate(c=>c.width<c.height));
     await click('[data-take=book]');await click('#shelf-close');
-    assert.equal((await state('book')).state.page,1);
+    assert.equal((await state('book')).state.cover,'front');
+    assert.equal((await state('book')).state.page,0);
     await same();
     await page.reload();await ready(page);
+    assert.equal((await state('book')).state.cover,'front');
     await obj('book').press('Enter');
+    await page.waitForSelector('.sketch-hard',{state:'detached'});
+    assert.equal((await state('book')).state.page,0);
+    await turn('ArrowRight');
     assert.equal((await state('book')).state.page,1);
-    await turn('ArrowRight');assert.equal((await state('book')).state.pages.lines.length,1);
+    assert.equal((await state('book')).state.pages.lines.length,1);
     await escape();
 
     // Migrate a partial old save, preserving the rotated card, pencil marks and ink.

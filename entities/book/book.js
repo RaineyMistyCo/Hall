@@ -2,7 +2,8 @@
   'use strict';
   const H=window.Hall;
   const {piece}=H.shapes;
-  const paper=H.bookPaper;
+  const paper=H.bookPaper,cover=H.bookCover;
+  const spreadWidth=cover.w*2;
   let stock;
   const book=piece('book','手稿 · 机械鸟',916,610,new Path2D(
     'M0 45 Q0 1 46 1 L420 1 Q447 1 458 7 Q472 1 497 1 L870 1 Q916 1 916 47 L916 527 Q916 574 871 574 L472 574 L472 606 L460 601 L449 606 L448 574 L43 574 Q1 574 0 529Z'),
@@ -10,20 +11,40 @@
       stock=a.stationery;
       c.drawImage(a.book,30,31,1476,983,0,0,916,610);
     },{
-      properties:{...H.portable,...H.paper},state:{page:0},
-      page(){return pages[this.state.page] || this;},
+      properties:{...H.portable,...H.paper},state:{page:0,cover:null},
+      page(){return boards[this.state.cover] || pages[this.state.page] || this;},
       drawSide(c){
-        if(this.surface===this)return false;
+        if(this.state.cover || this.surface===this)return false;
         paint(c,this.state.page);
         return true;
       },
+      onStored(){setCover('front');},
+      onPlaced(){setCover('front');},
+      legacy:(_,record)=>record.stored?{cover:'front'}:{},
       interact(p,ctx){return {tap:()=>read(ctx)};}
     });
   const pages=[book,H.page(book,'lines',H.paper),H.page(book,'grid',H.paper)];
+  const boards={front:H.page(book,'front',H.paper),back:H.page(book,'back',H.paper)};
+  const openPath=book.path;
+  function setCover(name){
+    book.state.cover=name;
+    if(name)book.state.page=name==='front'?0:pages.length-1;
+    book.w=name?cover.w:spreadWidth;
+    book.path=name?cover.paths[name]:openPath;
+    book.composite=name?{bitmap:cover.bitmap(name,stock)}:null;
+    book.invalidate();
+  }
+  const reset=book.reset.bind(book);
+  book.reset=state=>{
+    reset(state);
+    const {page,cover}=book.state;
+    if(!Number.isInteger(page) || !pages[page])book.state.page=0;
+    setCover(cover==='front' || cover==='back'?cover:null);
+  };
 
   // All spreads use the same binding and leave the painted page block exposed.
   function paint(c,index){
-    c.drawImage(book.bitmap,0,0,book.w,book.h);
+    c.drawImage(book.bitmap,0,0,spreadWidth,book.h);
     if(index===0)return;
     for(const side of [-1,1]){
       c.save();paper.binding(c,side);
@@ -51,57 +72,102 @@
   // Compose the next spread without touching the current page or its saved ink.
   function picture(index){
     const canvas=document.createElement('canvas');
-    canvas.width=book.w*2;canvas.height=book.h*2;
+    canvas.width=spreadWidth*2;canvas.height=book.h*2;
     const c=canvas.getContext('2d');
     c.scale(2,2);paint(c,index);
     if(index===0 || book.state.pages?.[index===1?'lines':'grid'])
-      H.drawMarks(c,pages[index],book.path);
+      H.drawMarks(c,pages[index],openPath);
     return canvas;
+  }
+  function jacket(name){
+    const base=cover.bitmap(name,stock);
+    if(!book.state.pages?.[name]?.length)return base;
+    const copy=base.cloneNode();
+    const c=copy.getContext('2d');
+    c.drawImage(base,0,0);c.scale(2,2);
+    H.drawMarks(c,boards[name],cover.paths[name]);
+    return copy;
   }
   function read(ctx){
     const {root,signal,viewer}=ctx.show('sketch','<h2 id="title" class="sr">机械鸟手稿</h2>'+
-      '<figure aria-label="拖动右页向左翻，拖动左页向右翻，或用左右方向键翻页。"></figure>'+
+      '<figure aria-label="左右拖动或按方向键翻页。从第一页向前翻、末页向后翻可合上书。"></figure>'+
       '<span class="sr" aria-live="polite"></span>');
     const figure=root.querySelector('figure');
     const status=root.querySelector('span');
     const reduced=matchMedia('(prefers-reduced-motion: reduce)');
     const options={signal};
-    let drag,leaf,frame;
-    const available=side=>!!pages[book.state.page+side];
+    let drag,leaf,frame,flight;
     function announce(){
       status.textContent='第 '+(book.state.page+1)+' 跨页，共 '+pages.length+' 跨页';
       figure.dataset.page=book.state.page;
     }
+    function board(side,opening){
+      const name=side<0?'front':'back';
+      figure.dataset.hard=name;
+      const inner=opening?picture(book.state.page):book.face;
+      const hinge=cover.hinge(figure,inner,jacket(name),side);
+      leaf={...hinge,name,opening,side,t:0,dy:0,draw:t=>hinge.draw(opening?1-t:t)};
+      leaf.draw(0);
+    }
     function start(side,grip){
       const index=book.state.page+side;
+      if(!pages[index])return board(side,false);
       const target=picture(index);
       leaf={...paper.turn(figure,book,target,side),index,grip,t:0,dy:0};
       figure.dataset.turn=side>0?'next':'previous';
     }
+    // Move just the folded volume between the reader and its real desk pose.
+    function travel(enter,done){
+      if(reduced.matches || !ctx.origin)return done();
+      const origin=ctx.origin(),b=figure.getBoundingClientRect();
+      const u=leaf.side<0 ? .75 : .25;
+      const dx=origin.x-b.left-b.width*u,dy=origin.y-b.top-b.height/2;
+      const pose='translate('+dx+'px,'+dy+'px) rotate('+origin.angle+'rad) scale('+origin.scale*spreadWidth/b.width+')';
+      leaf.rig.style.transformOrigin=u*100+'% 50%';
+      flight=leaf.rig.animate([{transform:pose},{transform:'none'}],{
+        duration:225,easing:'ease-in-out',direction:enter?'normal':'reverse',fill:'both'
+      });
+      flight.onfinish=()=>{
+        if(!viewer.open || signal.aborted)return;
+        if(enter)flight.cancel();
+        flight=null;done();
+      };
+    }
     function finish(commit){
       cancelAnimationFrame(frame);frame=0;
+      flight?.cancel();flight=null;
       drag=null;
+      const closing=commit && leaf.name && !leaf.opening;
       if(commit){
-        ctx.edit(()=>{book.state.page=leaf.index;book.invalidate();});
-        H.picture(book,book.face);
-        announce();
+        ctx.edit(()=>{
+          if(leaf.name)setCover(closing?leaf.name:null);
+          else{book.state.page=leaf.index;book.invalidate();}
+        });
+        if(closing)viewer.close();
+        else{H.picture(book,book.face);announce();}
       }
       leaf?.remove();leaf=null;
-      delete figure.dataset.turn;
+      delete figure.dataset.turn;delete figure.dataset.hard;
       figure.style.cursor='';
+    }
+    function landed(commit){
+      if(commit && leaf.name && !leaf.opening){
+        leaf.draw(1);
+        travel(false,()=>finish(true));
+      }else finish(commit);
     }
     function settle(commit){
       cancelAnimationFrame(frame);
       drag=null;
-      if(!leaf || leaf.t===Number(commit) || reduced.matches)return finish(commit);
+      if(!leaf || leaf.t===Number(commit) || reduced.matches)return landed(commit);
       const {t,dy,grip}=leaf,end=Number(commit);
-      const duration=110+Math.abs(end-t)*315;
+      const duration=leaf.name?160+Math.abs(end-t)*400:110+Math.abs(end-t)*315;
       const begin=performance.now();
       const tick=now=>{
         if(!viewer.open)return finish(false);
         const p=H.clamp((now-begin)/duration,0,1);
-        if(p===1)return finish(commit);
-        const f=t===0?p*p*(3-2*p):1-(1-p)**3;
+        if(p===1)return landed(commit);
+        const f=leaf.name?(1-Math.cos(Math.PI*p))/2:t===0?p*p*(3-2*p):1-(1-p)**3;
         leaf.draw(t+(end-t)*f,grip,dy*(1-f));
         frame=requestAnimationFrame(tick);
       };
@@ -113,8 +179,7 @@
     }
     function direction(p){
       const side=Math.sign(p.x);
-      return Math.abs(p.x)>12 && Math.abs(p.x)<=paper.width+26 &&
-        Math.abs(p.y)<paper.top && available(side)?side:0;
+      return Math.abs(p.x)>12 && Math.abs(p.x)<=paper.width+26 && Math.abs(p.y)<paper.top?side:0;
     }
     function move(e){
       const p=position(e);
@@ -159,11 +224,15 @@
     }
     viewer.addEventListener('keydown',e=>{
       const side=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0;
-      if(!side || drag || leaf || !available(side))return;
+      if(!side || drag || leaf)return;
       e.preventDefault();
       start(side,205);settle(true);
     },options);
     signal.addEventListener('abort',()=>finish(false));
-    announce();
+    if(book.state.cover){
+      viewer.classList.add('case-entry');
+      board(book.state.cover==='front'?-1:1,true);
+      travel(true,()=>settle(true));
+    }else announce();
   }
 })();

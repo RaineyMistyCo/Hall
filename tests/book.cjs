@@ -16,10 +16,14 @@ const home=path.resolve('index.html');
     const frame=()=>page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
     const figure=page.locator('dialog.sketch figure');
     const curl=page.locator('.sketch-leaf');
+    const hard=page.locator('.sketch-hard');
+    const bookButton=page.locator('#objects [data-id=book]');
     const open=async()=>{
-      await page.locator('#objects [data-id=book]').press('Enter');
+      await bookButton.press('Enter');
       await figure.waitFor();
       await page.locator('dialog').evaluate(el=>Promise.all(el.getAnimations().map(a=>a.finished)));
+      await hard.waitFor({state:'detached'});
+      assert.equal((await original()).cover,null);
       assert.equal(await page.locator('.sketch .paper-tools,.sketch [data-entity] button').count(),0);
       return figure.boundingBox();
     };
@@ -30,8 +34,21 @@ const home=path.resolve('index.html');
     };
     const settled=async index=>{
       await curl.waitFor({state:'detached'});
+      await hard.waitFor({state:'detached'});
       assert.equal((await original()).page,index);
       assert.equal(await figure.getAttribute('data-page'),String(index));
+    };
+    const closed=async name=>{
+      await figure.waitFor({state:'hidden'});
+      await page.waitForFunction(()=>!Hall.entities.get('book').lifted);
+      const state=await original();
+      assert.equal(state.cover,name);
+      assert.equal(state.page,name==='front'?0:2);
+      assert(await page.evaluate(()=>{
+        const b=Hall.entities.get('book');
+        return b.w===458 && b.thumbnail().width<b.thumbnail().height &&
+          !Hall.contains(b,Hall.globalPoint(b,{x:550,y:300}));
+      }));
     };
     await page.goto(home);await ready();
     // Distinct asymmetric ink on the two halves identifies both the reverse
@@ -77,9 +94,42 @@ const home=path.resolve('index.html');
     b=await open();
     await begin(.9,.21);await move(.21,.42);await mouse.up();await settled(1);
     await begin(.08,.7);await move(.77,.6);await mouse.up();await settled(0);
-    await page.keyboard.press('ArrowLeft');await settled(0);
+    // Both covers pivot as boards, independent of the vertical grab position.
+    await begin(.08,.25);await move(.4,.2);await frame();
+    const plane=hard.locator('.sketch-board');
+    const angle=await plane.evaluate(el=>el.style.transform);
+    assert(angle.includes('rotateY') && !await curl.count());
+    await move(.4,.73);await frame();
+    assert.equal(await plane.evaluate(el=>el.style.transform),angle);
+    await move(.1,.4);await mouse.up();await settled(0);
+    assert.equal((await original()).cover,null);
+    await begin(.08,.28);await move(.76,.59);await mouse.up();await closed('front');
+    const stampCover=async name=>{
+      await page.locator('#objects [data-id=stamp]').press('Enter');
+      await bookButton.press('Enter');
+      await page.locator('#put-down').click();
+      const state=await original();
+      assert.equal(state.pages[name].length,1);
+      assert.equal(state.marks.length,0);
+    };
+    await stampCover('front');
+    await page.reload();await ready();await closed('front');
+    b=await open();await settled(0);
     await mouse.click(...point(.92,.4));await settled(1);
     await page.keyboard.press('ArrowRight');await settled(2);
+    await begin(.92,.73);await move(.18,.55);await mouse.up();await closed('back');
+    await stampCover('back');
+    assert.equal((await original()).pages.front.length,1);
+    b=await open();await settled(2);
+    await page.keyboard.press('ArrowRight');await closed('back');
+    await bookButton.press('s');
+    assert.equal((await original()).cover,'front');
+    assert.equal((await original()).pages.back.length,1);
+    await page.keyboard.press('Control+z');await closed('back');
+    await page.keyboard.press('Control+z');
+    assert.equal((await original()).cover,null);
+    b=await open();await settled(2);
+    await page.keyboard.press('ArrowLeft');await settled(1);
     await page.keyboard.press('ArrowRight');await settled(2);
     await close();await page.keyboard.press('Control+z');
     assert.equal((await original()).page,1,'Undo rolls back one completed turn');
@@ -98,8 +148,10 @@ const home=path.resolve('index.html');
     await settled(2);
     await send('touchStart',.08,.3);await send('touchMove',.76,.35);await send('touchEnd');
     await settled(1);
-    await close();
+    await page.keyboard.press('ArrowLeft');await settled(0);
+    await send('touchStart',.09,.66);await send('touchMove',.71,.55);await send('touchEnd');
+    await closed('front');await open();await settled(0);await close();
     assert.deepEqual(errors,[]);
-    console.log('Hall book OK: continuous curl, reversal, interruptions, arrows, bounds, undo, reload and touch.');
+    console.log('Hall book OK: curl, rigid covers, distinct marks, drawer, interruptions, undo, reload and touch.');
   }finally{await browser.close();}
 })();

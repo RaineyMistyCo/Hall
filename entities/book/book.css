@@ -7,6 +7,35 @@
 #viewer.sketch .sketch-leaf {
   position:absolute;max-width:none;pointer-events:none;
 }
+#viewer.sketch.case-entry { animation:none; }
+#viewer.sketch figure[data-hard] { aspect-ratio:916/610; }
+#viewer.sketch figure[data-hard]>canvas { visibility:hidden;position:absolute; }
+.sketch-hard {
+  position:absolute;inset:0;pointer-events:none;
+  --gutter:100%;--free:0%;--moving:0%;--fixed:50%;
+}
+.sketch-hard.back { --gutter:0%;--free:100%;--moving:50%;--fixed:0%; }
+.sketch-board,.sketch-cast {
+  position:absolute;top:0;left:var(--moving);width:50%;height:94.09836%;
+  transform-origin:var(--gutter) center;
+}
+.sketch-board { transform-style:preserve-3d;--depth:clamp(3px,.82vw,10px); }
+#viewer.sketch .sketch-board canvas {
+  position:absolute;inset:0;height:100%;backface-visibility:hidden;
+  filter:brightness(calc(1 - var(--dim)));
+}
+.sketch-board canvas:last-child { transform:rotateY(180deg) translateZ(var(--depth)); }
+.sketch-board::after {
+  content:"";position:absolute;left:var(--free);top:5%;width:var(--depth);height:90%;
+  transform-origin:left center;transform:rotateY(90deg);
+  background:linear-gradient(to right,#3b261a,#bc8f5b 16%,#ecce99 32%,#906138 58%,#193937 63%,#0b1d20);
+}
+.sketch-cast {
+  left:var(--fixed);transform-origin:var(--free) center;
+  background:linear-gradient(to right,#281306a6,#3e1a0855 80%,transparent);
+  border-radius:6%;
+}
+.sketch-hard.back .sketch-cast { background:linear-gradient(to left,#281306a6,#3e1a0855 80%,transparent); }
 #viewer.sketch #close { top:-.55rem;right:-.35rem; }
 @media(max-width:590px){
   #viewer.sketch #close { top:-3rem;right:0; }
