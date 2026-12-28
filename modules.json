@@ -238,12 +238,12 @@
   },
   "entities/stamp": {
     "status": "locked",
-    "version": "2.0.11",
+    "version": "2.0.12",
     "files": {
       "entities/stamp/brass-tray.webp": "5c953872476662fef3942859fad725f730463c48c5f82065088239ae41df25d2",
       "entities/stamp/press.js": "08700d8de86b0e6379122986cb4020fbfcb27d7a2da22667068bfbb7e8a5b29e",
       "entities/stamp/rain-cloud.js": "a988a8eb01c684e51e4f946fed07ffc4d1144e7f6d236d186b1bb0fd42ce9096",
-      "entities/stamp/round-wood.js": "fab7df7da2f127566a1c358f33bab709fc5fc47bfabf5a19081dfacff955bba6",
+      "entities/stamp/round-wood.js": "c05b8633377ba5c262bbbdb5daa3845f33aebc8f2f2754da65f44b687fc55f9d",
       "entities/stamp/round-wood.webp": "a8a5825b713a843ffe4a5d4d6ba14a10666500f44ff0b67422557947c4ecbd38",
       "entities/stamp/stamp.js": "697530c898e140357f1e0c9410ac94e3edd0f8847cbb44697cab5bb97adf425b",
       "entities/stamp/wood-parts.webp": "cbd338278e1aaba66f73612d9c3e12961b76745cf71351f6931201ff68c066e5"
@@ -266,9 +266,9 @@
   },
   "index.html": {
     "status": "preserve",
-    "version": "2.0.11",
+    "version": "2.0.12",
     "files": {
-      "index.html": "d8961229f285ab9016ccb02a00781115647c50e77ae4851445b03065f23dab4e"
+      "index.html": "0cbec040a9c1b12d21b386b51eff42fd8bd3c09e6c9b52b59c81880ff550b1b1"
     }
   },
   "inventory/groups": {
@@ -295,9 +295,9 @@
   },
   "previews": {
     "status": "editable",
-    "version": "2.0.11",
+    "version": "2.0.12",
     "files": {
-      "previews/objects.html": "761c3c9eabae5b8e6271814e6653292d0d4308ff4a571f1462f8a9d6927b4784"
+      "previews/objects.html": "0025d110a7e09251a4082615f163f708cf365f47d230ba368771ae50d75ce04b"
     }
   },
   "properties/erasable": {
@@ -366,7 +366,7 @@
   },
   "tests": {
     "status": "preserve",
-    "version": "2.0.11",
+    "version": "2.0.12",
     "files": {
       "tests/boundaries.cjs": "f115f3e132d413e40f243f9a31bda28398f1f95f942d8320a16443dc1ad16202",
       "tests/browser.cjs": "87288069d849d29595d3d61b38f567c69f8ed4a36f6a817df6e2df69dbbd75c6",
@@ -374,7 +374,7 @@
       "tests/clip.cjs": "42dc792114e99a59c2387cb285d12096fdd203ffb65fe1eba9ffd04a72d5091f",
       "tests/gestures.cjs": "bd60c1a5fdc56a7fa061978fe38e89aa78edb919ecd5a1fb1f246138aa5595d9",
       "tests/inventory.cjs": "86058de975453d165a1bb03609dbaace310927cf4199a00dd068712b24463ed1",
-      "tests/press.cjs": "70ca5f167bd305fdfb9ddc627213cc8edd6a3f7b90971bec4213797bb3136fc5",
+      "tests/press.cjs": "f3504c48c26b340ea9bedbe33ab19b57392e174f7db1757f627d5c9bf7a1477d",
       "tests/stamp.cjs": "a0de8e159e168dba8fd2a80a773883ebd4bdcbc17c186ef2f41267f9aa82b65a"
     }
   },

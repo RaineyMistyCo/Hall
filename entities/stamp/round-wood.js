@@ -68,11 +68,13 @@
       c.restore();
       c.translate(1239,662);
       c.rotate(axis);
-      // Spin the circular die in its own plane, then reflect it and
-      // foreshorten it into the fixed ellipse of the rubber face.
-      c.scale(-3.10,1.93);
+      // Mirror the artwork in the die's local frame, then turn it with
+      // the guide before projecting it onto the fixed ellipse.
+      c.scale(3.10,1.93);
       c.rotate(angle);
-      relief(c,design,[['#541512',2.4],['#ff9c72',-1.1],['#c44930',0]],angle);
+      c.scale(-1,1);
+      // Compensate for the mirrored x axis when offsetting the relief light.
+      relief(c,design,[['#541512',2.4],['#ff9c72',-1.1],['#c44930',0]],-angle);
       c.restore();
     }};
   }

@@ -30,19 +30,22 @@ const key='rm.hall.desk.1';
     const heading=(await pose('stamp')).angle;
     assert.equal((await pose('map')).angle,12*Math.PI/180);
     assert.deepEqual(await pose('tray'),tray);
-    // The rubber transformation is projection * rotation. Its axes cannot
-    // spin in screen space with the material printed on them.
+    // The rubber stays mirrored, but its downward ray (the raindrops)
+    // must sweep in the same screen direction as the guide.
     assert(await page.evaluate(()=>{
       const H=Hall,tool=H.entities.get('stamp').tools[0],matrices=[];
       const side=H.roundWood.held({draw:c=>matrices.push(c.getTransform())});
       const c=document.createElement('canvas').getContext('2d');
-      side.draw(c,0);side.draw(c,tool.angle());
-      const projected=matrices[0].rotate(tool.angle()*180/Math.PI);
+      const faceAt=angle=>{side.draw(c,angle);return matrices.at(-1);};
+      const rest=faceAt(0),turned=faceAt(tool.angle());
       const guide=document.querySelector('.desk-pieces>.tool-guide');
       const g=new DOMMatrix(getComputedStyle(guide).transform);
+      const projected=rest.scale(-1,1).multiply(g).scale(-1,1);
       return Math.abs(Math.atan2(g.b,g.a)-tool.angle())<.001 &&
-        ['a','b','c','d'].every(k=>Math.abs(matrices.at(-1)[k]-projected[k])<.0001);
-    }));
+        turned.a*turned.d-turned.b*turned.c<0 &&
+        Math.sign(rest.c*turned.d-rest.d*turned.c)===Math.sign(g.b) &&
+        ['a','b','c','d'].every(k=>Math.abs(turned[k]-projected[k])<.0001);
+    }),'Mirrored rubber should turn with the guide inside a fixed ellipse');
     const outside=await page.evaluate(()=>!Hall.contains(Hall.entities.get('card'),{x:451,y:576}));
     assert(outside,'The press centre must be outside the card');
     await click(451,576);
