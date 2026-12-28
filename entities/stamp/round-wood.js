@@ -68,14 +68,13 @@
       c.restore();
       c.translate(1239,662);
       c.rotate(axis);
-      // At zero, express the print in the handle frame and flip it over
-      // the long rim of the die. Then spin with the guide before projection.
-      c.scale(3.10,1.93);
-      c.rotate(angle);
-      c.scale(1,-1);
-      c.rotate(-axis);
-      // Keep the relief light fixed along the handle through the same flip.
-      relief(c,design,[['#541512',2.4],['#ff9c72',-1.1],['#c44930',0]],Math.PI-axis-angle);
+      // Project the already-rotated print through a fixed reflection across
+      // the long rim. Folding the die back down recovers the guide angle.
+      const turn=angle-axis;
+      c.scale(3.10,-1.93);
+      c.rotate(turn);
+      // The flipped relief still catches light from the same side.
+      relief(c,design,[['#541512',2.4],['#ff9c72',-1.1],['#c44930',0]],turn+Math.PI);
       c.restore();
     }};
   }

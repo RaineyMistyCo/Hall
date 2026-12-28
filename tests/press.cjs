@@ -30,14 +30,13 @@ const key='rm.hall.desk.1';
     const heading=(await pose('stamp')).angle;
     assert.equal((await pose('map')).angle,12*Math.PI/180);
     assert.deepEqual(await pose('tray'),tray);
-    // The rubber stays mirrored, but its downward ray (the raindrops)
-    // must sweep in the same screen direction as the guide.
+    // Compare the raised die and the guide in the same frame, on the paper.
     assert(await page.evaluate(()=>{
       const H=Hall,tool=H.entities.get('stamp').tools[0],matrices=[];
       const side=H.roundWood.held({draw:c=>matrices.push(c.getTransform())});
       const c=document.createElement('canvas').getContext('2d');
       const faceAt=angle=>{side.draw(c,angle);return matrices.at(-1);};
-      const rest=faceAt(0),turned=faceAt(tool.angle());
+      const rest=faceAt(0);
       // Fold the face down along the handle (1485,211) -> (1239,662).
       // At zero, the rim tangent stays put and the handle direction flips.
       const follows=(x,y,sign)=>{
@@ -47,12 +46,17 @@ const key='rm.hall.desk.1';
       if(!follows(451,246,1) || !follows(-246,451,-1))return false;
       const guide=document.querySelector('.desk-pieces>.tool-guide');
       const g=new DOMMatrix(getComputedStyle(guide).transform);
-      const projected=rest.scale(-1,1).multiply(g).scale(-1,1);
+      // Undo the fixed tilt, foreshortening and reflection at every angle.
+      const toPaper=rest.inverse();
+      const matches=(angle,expected)=>{
+        const flat=toPaper.multiply(faceAt(angle));
+        return Math.hypot(flat.e,flat.f)<.0001 &&
+          ['a','b','c','d'].every(k=>Math.abs(flat[k]-expected[k])<.0001);
+      };
       return Math.abs(Math.atan2(g.b,g.a)-tool.angle())<.001 &&
-        turned.a*turned.d-turned.b*turned.c<0 &&
-        Math.sign(rest.c*turned.d-rest.d*turned.c)===Math.sign(g.b) &&
-        ['a','b','c','d'].every(k=>Math.abs(turned[k]-projected[k])<.0001);
-    }),'Mirrored rubber should turn with the guide inside a fixed ellipse');
+        matches(tool.angle(),g) && [-90,-45,45,90].every(deg=>
+          matches(deg*Math.PI/180,new DOMMatrix().rotate(deg)));
+    }),'The rubber folded down onto paper must match the rotated guide');
     const outside=await page.evaluate(()=>!Hall.contains(Hall.entities.get('card'),{x:451,y:576}));
     assert(outside,'The press centre must be outside the card');
     await click(451,576);
