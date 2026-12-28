@@ -206,7 +206,10 @@
         // Leave the rest of the group where it was before the transfer.
         for(const [i,x,y,angle] of g.origins){i.x=x;i.y=y;i.angle=angle;}
         transfer.store(item);
-      }else if(action.drop)action.drop(contact(g));
+      }else{
+        desk.land(g.members);
+        if(action.drop)action.drop(contact(g));
+      }
     }
     function end(e){
       if(!owns(e))return;

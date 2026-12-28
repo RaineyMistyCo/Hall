@@ -29,6 +29,29 @@
       desk.items=[...desk.items,item];
       if(point)move(item,point.x,point.y);
       item.onPlaced?.(desk.items);
+      land([item]);
+    }
+    // Only a newly lowered object can receive a contact. The first physical
+    // layer above each point blocks all higher layers, including in a stack.
+    function land(members){
+      if(!members.some(m=>m.absorb))return;
+      const items=desk.items;
+      for(let i=0;i<items.length;i++){
+        const source=items[i];
+        if(!source.regions || source.lifted || members.includes(source))continue;
+        const radius=Math.hypot(source.w,source.h)*source.size/2;
+        if(!members.some(m=>Math.hypot(m.x-source.x,m.y-source.y)<=radius+Math.hypot(m.w,m.h)*m.size/2))continue;
+        for(const {surface,path} of source.regions){
+          if(!surface.transferTo)continue;
+          surface.transferTo(source,path,point=>{
+            for(let j=i+1;j<items.length;j++){
+              const receiver=items[j];
+              if(receiver.lifted || !H.covers(receiver,point))continue;
+              return members.includes(receiver)?receiver:null;
+            }
+          });
+        }
+      }
     }
     function top(point,except,extra=0){
       return desk.items.findLast(i=>i!==except && !i.lifted && H.contains(i,point,extra));
@@ -53,8 +76,8 @@
     }
     function disk(owner,point,radius,angle){
       const items=desk.items.filter(i=>i!==owner && !i.lifted);
-      return H.diskContacts(items,point,radius,angle).map(({item,surface,mask})=>({...contact(item,point,surface),mask}));
+      return H.diskContacts(items,point,radius,angle).map(({item,surface,mask,area})=>({...contact(item,point,surface),mask,area}));
     }
-    return {group,raise,join,move,turn,take,place,top,contact,probe,disk};
+    return {group,raise,join,move,turn,take,place,land,top,contact,probe,disk};
   };
 })();

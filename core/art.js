@@ -59,7 +59,7 @@
   H.drawFace=(ctx,item,angle=item.angle)=>{
     if(!item.drawSide?.(ctx))H.drawBitmap(ctx,item);
     item.drawRelief?.(ctx,angle);
-    H.drawMarks(ctx,item.surface,item.path);
+    H.drawMarks(ctx,item.surface,item.path,angle);
   };
   H.drawOverlay=(ctx,item)=>{
     if(item.surface.marks.length)H.drawFace(ctx,item);

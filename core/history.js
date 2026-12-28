@@ -9,6 +9,10 @@
       Array.isArray(m.points) && m.points.length>0 && !(m.points.length%2) &&
       m.points.every(Number.isFinite) && Number.isFinite(m.width) :
       [m.x,m.y,m.size,m.angle,m.ink].every(Number.isFinite) &&
+      (!m.kind || ['paper','metal'].includes(m.kind)) &&
+      (m.area===undefined || (Number.isFinite(m.area) && m.area>0 && m.area<=1)) &&
+      (!m.drops || (Array.isArray(m.drops) && m.drops.every(d=>
+        Array.isArray(d) && d.length===4 && d.every(Number.isFinite) && d[2]>0 && d[3]>=0 && d[3]<=1))) &&
       (!m.mask || (m.mask.n>0 && Array.isArray(m.mask.spans) && m.mask.spans.length%3===0 &&
         m.mask.spans.every(Number.isFinite)))));
   }

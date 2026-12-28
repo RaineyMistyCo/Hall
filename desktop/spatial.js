@@ -27,6 +27,10 @@
   // Regions are ordered front to back. The remaining body still occludes
   // objects below even if it has no interaction of its own.
   Hall.surfaceAt=(item,{x,y})=>item.regions?.find(r=>ctx.isPointInPath(r.path,x,y))?.surface || item.surface;
+  Hall.covers=(item,point)=>{
+    const {x,y}=Hall.localPoint(item,point);
+    return x>=0 && y>=0 && x<=item.w && y<=item.h && ctx.isPointInPath(item.path,x,y,'evenodd');
+  };
   Hall.contains=(item,point,extra=0)=>{
     const {x,y}=Hall.localPoint(item,point);
     if(x < -extra || y < -extra || x > item.w+extra || y > item.h+extra)return false;
@@ -44,6 +48,8 @@
   mask.width=mask.height=n;
   const brush=mask.getContext('2d',{willReadFrequently:true});
   const circle=Hall.shapes.circle(n/2,n/2,n/2);
+  brush.fill(circle);
+  const diskArea=brush.getImageData(0,0,n,n).data.reduce((sum,a,i)=>sum+(i%4===3 && a>=128),0);
   Hall.diskContacts=(items,point,radius,angle)=>{
     const frame={x:point.x,y:point.y,w:n,h:n,size:2*radius/n,angle};
     const taken=new Uint8Array(n*n),contacts=[];
@@ -63,15 +69,16 @@
       brush.translate(-item.w/2,-item.h/2);brush.fill(path,'evenodd');
       brush.restore();
       const data=brush.getImageData(0,0,n,n).data;
-      let visible=false,obscured=false;
+      let visible=0,obscured=false;
       for(let i=0;i<taken.length;i++){
         if(data[4*i+3]<128)continue;
         if(taken[i])obscured=true;
-        else{taken[i]=1;visible=true;continue;}
+        else{taken[i]=1;visible++;continue;}
         data[4*i+3]=0;
       }
       if(!visible)return;
-      if(!obscured){contacts.push({item,surface});return;}
+      const area=visible/diskArea;
+      if(!obscured){contacts.push({item,surface,area});return;}
       // Only a partially hidden surface needs a mask; ordinary marks stay small.
       const spans=[];
       for(let y=0;y<n;y++){
@@ -83,7 +90,7 @@
           spans.push(y,left,x-left);
         }
       }
-      contacts.push({item,surface,mask:{n,spans}});
+      contacts.push({item,surface,area,mask:{n,spans}});
     }
   };
 })();

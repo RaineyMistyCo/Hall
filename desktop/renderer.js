@@ -174,7 +174,8 @@
           layer.bundle=desk.bundle;
         }
         const rebuild=layer.hidden || layer.outline!==outline || resized || regrouped;
-        const repaint=rebuild || layer.revision!==item.revision || (item.drawRelief && layer.angle!==item.angle);
+        const repaint=rebuild || layer.revision!==item.revision ||
+          (layer.angle!==item.angle && (item.drawRelief || item.needsRelight?.()));
         const poseChanged=layer.x!==item.x || layer.y!==item.y || layer.angle!==item.angle ||
           !!layer.hidden || node.hidden || resized;
         const moved=poseChanged || layer.z!==z || layer.grip!==grip;

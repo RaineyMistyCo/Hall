@@ -22,15 +22,16 @@
     if(!design || !(mark.ink>0))return;
     c.save();
     c.translate(mark.x,mark.y); c.rotate(mark.angle);
-    c.scale(mark.size,mark.size);
+    c.scale(mark.mirrored?-mark.size:mark.size,mark.size);
     if(mark.mask) c.clip(coverage(mark.mask));
     c.globalCompositeOperation='multiply';
-    c.globalAlpha=mark.ink;
+    const strength=Hall.ink.density(mark);
+    c.globalAlpha=strength;
     c.strokeStyle=c.fillStyle='#be351e';
     design.draw(c);
     // Tiny dry-ink gaps repeat deterministically after a reload.
     c.globalCompositeOperation='source-over';
-    c.globalAlpha=.47*mark.ink;c.fillStyle='#f8e8cc';
+    c.globalAlpha=.47*strength;c.fillStyle='#f8e8cc';
     for(let i=0;i<155;i++) {
       const a=i*13.6,r= i%2===0?51:Math.sqrt(i/155)*37;
       c.fillRect(Math.cos(a)*r,Math.sin(a)*r,1+i%3,.9);
@@ -45,14 +46,16 @@
     if(m.points.length===2)c.lineTo(m.points[0]+.1,m.points[1]);
     c.stroke();
   }
-  function drawMarks(ctx,surface,path) {
+  function drawMarks(ctx,surface,path,angle=0) {
     if(!surface.marks.length)return;
     ctx.save();
     if(path)ctx.clip(path);
     for(const mark of surface.marks){
       if(!!mark.back!==!!surface.state?.reverse)continue;
       ctx.save();
-      if(mark.points)graphite(ctx,mark);else seal(ctx,mark);
+      if(mark.points)graphite(ctx,mark);
+      else if(mark.kind==='metal')Hall.drawOilMark(ctx,mark,angle);
+      else seal(ctx,mark);
       ctx.restore();
     }
     ctx.restore();

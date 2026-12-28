@@ -1,12 +1,12 @@
 (() => {
   'use strict';
   const H=window.Hall;
-  H.createStamp=({id,name,body,design,tray,legacy,step=.085,cutoff=.12})=>{
+  H.createStamp=({id,name,body,design,tray,legacy,pickup=1})=>{
     const d=body.diameter,ratio=d/H.printDiameter;
     const side=body.held(design);
     const item=H.shapes.piece(id,name+' · 盖章',d,d,body.path,
       c=>body.paint(c,design),{
-        properties:H.portable,state:{ink:1,lying:false},legacy,ready:body.ready,
+        properties:H.portable,state:{ink:pickup,lying:false},legacy,ready:body.ready,
         interact(p,ctx){
           return {
             tap:()=>ctx.activate(press,H.globalPoint(item,p)),
@@ -49,6 +49,8 @@
     const reset=item.reset.bind(item);
     item.reset=state=>{
       reset(state);
+      if(!Number.isFinite(item.state.ink))item.state.ink=pickup;
+      item.state.ink=H.clamp(item.state.ink,0,1);
       pose(item.state.lying,item.state.heading??item.angle??0);
     };
     item.releaseSupport=()=>pose(true,angle());
@@ -59,17 +61,20 @@
     };
 
     const empty='印泥用完了，请蘸红色印泥。盒盖合着时，先放下印章再开盖';
-    const dry=()=>item.state.ink<cutoff;
+    const dry=()=>item.state.ink<H.ink.cutoff;
     function imprint(hits,ctx){
       if(dry()){ctx.say(empty);return;}
+      const load=item.state.ink;
+      let spent=0;
       for(const hit of hits){
         const size=ratio*(hit.targetSize?item.size/hit.targetSize:1);
+        const ink=H.ink.transfer(load,hit.surface.imprintKind,hit.area);
         hit.surface.stamp(hit.point,{design:design.id,size,angle:angle()-hit.angle,
-          ink:item.state.ink,mask:hit.mask});
+          ink,area:hit.area,mask:hit.mask});
+        spent+=ink;
       }
-      // One physical press consumes ink once, even across several exposed sheets.
-      const next=Math.round((item.state.ink-step)*1000)/1000;
-      item.state.ink=next<cutoff?0:next;
+      // All exposed fragments share the same initial load.
+      item.state.ink=Math.max(0,load-spent);
       if(dry())ctx.say(empty);
     }
     function place(point,center,ctx,drag=false){
@@ -106,7 +111,7 @@
       accepts:hit=>!!(hit?.surface.stamp || hit?.surface.inkwell || (tray && hit?.surface===tray)),
       blocked:hit=>!hit.surface.inkwell && dry()?empty:'',
       refill(ctx){
-        item.state.ink=1;
+        item.state.ink=Math.min(1,item.state.ink+pickup);
         ctx.activate(press);
         ctx.say('已蘸上朱砂印泥');
       },
