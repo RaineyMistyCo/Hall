@@ -199,10 +199,10 @@
   },
   "entities/lens": {
     "status": "locked",
-    "version": "2.0.34",
+    "version": "2.0.38",
     "files": {
-      "entities/lens/frame.js": "5f6410707119e0e87c23c0d82fd016717c01a87b810e159a1b91b48d60d7b1ee",
-      "entities/lens/lens.js": "7318a21c988910543fe8db64c958d051016d127af7ae0ff4f396a8da82de72ac",
+      "entities/lens/frame.js": "1ff940f69439d921b191db7e1b4ca6a8446255ed57797f54a69f0b4d695a5482",
+      "entities/lens/lens.js": "b1194e39636de8923a69229418ccfe9830407bdeab291886cd462077b5a20c7d",
       "entities/lens/materials.webp": "c04a1c92f77fcdff502d5af9d24bcf87bf01462f8e18ddbd839516139469dc6b"
     }
   },
@@ -286,9 +286,9 @@
   },
   "index.html": {
     "status": "preserve",
-    "version": "2.0.37",
+    "version": "2.0.38",
     "files": {
-      "index.html": "eff88fbc56fb9a1b3fc66a16ec8127cdbe0ca99ecfae7656e681a7c9cfa3b509"
+      "index.html": "b632184cb7f4ffacb9535586c80992b8dd4ce3ee31a82261a52d8d9afd375dea"
     }
   },
   "inventory/groups": {
@@ -315,9 +315,9 @@
   },
   "previews": {
     "status": "editable",
-    "version": "2.0.37",
+    "version": "2.0.38",
     "files": {
-      "previews/objects.html": "3df126c3f74577d7360813e71f56ba5404cd5cf45ed899bd2e2d0f3b20ca18d7"
+      "previews/objects.html": "e13110ff539ef903838953a875731c2bfde9d1d47ce84221bdc417e813bcf15d"
     }
   },
   "properties/erasable": {
@@ -414,7 +414,7 @@
   },
   "tests": {
     "status": "preserve",
-    "version": "2.0.37",
+    "version": "2.0.38",
     "files": {
       "tests/blot.cjs": "e33c69ccb12e0ed5385ce3a9e812f8c0a6f10c3089da5a4fcbf7f1fb161d2aee",
       "tests/book.cjs": "eb98a77f52cade51c4911fd40d70cbe678ec4d804e27533e95f049cf7832b321",
@@ -422,7 +422,7 @@
       "tests/browser.cjs": "9d505d513146af1b535c57a4586cf3c96277886be652418b5b65007af306faae",
       "tests/cache.cjs": "a02bde8a9fb88c9e4027c04e516edd8bd48a9d18ce202cf9e43b3a6673d1058a",
       "tests/clip.cjs": "55a10d720c4c58499bc549fff58ef55cfeb6ff35c49299c30dd3ea59d71fd7fd",
-      "tests/gestures.cjs": "85663fb967989ed04aaddcb16e5ff5669669a11ffe5b226da89eb326df764940",
+      "tests/gestures.cjs": "e65a8972fbc469e5f399df235c3b3c361e196bea5a8dd9fee74828f12d36d561",
       "tests/ink.cjs": "17960eeb4e3b1b7d3be567ca7d75f105aab5bb34d511024855a89b7226f34e1a",
       "tests/inventory.cjs": "dd215096100e146dc1347270071210410e000a956705fafc390612acaf1de648",
       "tests/pad.cjs": "17ad7d6bbeace8a91245e3dd641ef796b4b2cbd167da8357c4b4b6236467b240",

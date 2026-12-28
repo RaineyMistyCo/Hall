@@ -137,15 +137,16 @@
   }
   function glass(c){
     c.save();c.beginPath();c.arc(0,0,r,0,2*Math.PI);c.clip();
+    // Leave the reading area clear. Only the thick edge tints the paper.
     c.fillStyle=gradient(c.createRadialGradient(6,9,20,0,0,r),[
-      [0,'#ffe9a502'],[.73,'#87c4c410'],[.95,'#26485058'],[1,'#102627a1']
+      [0,'#87c4c400'],[.61,'#87c4c400'],[.83,'#4881850d'],[.96,'#26485047'],[1,'#10262794']
     ]);
     c.fillRect(-r,-r,2*r,2*r);
     c.fillStyle=gradient(c.createLinearGradient(-42,-69,-15,-28),[
-      [0,'#fffdf5dd'],[1,'#fffdf51c']
+      [0,'#fffdf596'],[1,'#fffdf50a']
     ]);
-    c.fill(new Path2D('M-43 -58 Q-29 -69 -10 -71 L-6 -57 Q-23 -54 -35 -45 Z M-56 -46 Q-53 -51 -48 -54 L-41 -41 L-49 -35 Z'));
-    c.lineWidth=1.2;c.strokeStyle='#fff4dcb0';
+    c.fill(new Path2D('M-45 -61 Q-30 -72 -11 -74 L-8 -63 Q-24 -60 -38 -50 Z M-58 -49 Q-55 -54 -50 -57 L-44 -46 L-52 -40 Z'));
+    c.lineWidth=1.1;c.strokeStyle='#fff4dc89';
     c.beginPath();c.arc(0,0,84,.56,1.48);c.stroke();
     c.restore();
   }

@@ -81,12 +81,14 @@ const key='rm.hall.desk.1';
         c.clearRect(0,0,220,220);c.save();
         c.translate(110,110);c.rotate(angle);c.translate(-x,-y);
         lens.drawRelief(c,angle);c.restore();
-        return [c.getImageData(83,53,1,1).data[3],c.getImageData(137,167,1,1).data[3]];
+        // Window centre, opposite edge, then two points in the reading area.
+        return [[80,48],[140,172],[110,110],[145,101]].map(([x,y])=>c.getImageData(x,y,1,1).data[3]);
       };
       const reference=sample(0);
-      return reference[0]>reference[1]+80 && [.47,Math.PI/2,Math.PI,-2.6].every(a=>
+      return reference[0]>reference[1]+80 && reference[0]<135 &&
+        reference[2]===0 && reference[3]===0 && [.47,Math.PI/2,Math.PI,-2.6].every(a=>
         sample(a).every((v,i)=>Math.abs(v-reference[i])<3));
-    }),'The reflected window must stay fixed in desk coordinates');
+    }),'Keep the reading area clear and the subdued reflection fixed in desk coordinates');
     // The exposed part of the lake postcard can turn while its bottom stays under the card.
     const stack=()=>page.evaluate(()=>[...Hall.entities.values()]
       .sort((a,b)=>a.element.parentElement.style.zIndex-b.element.parentElement.style.zIndex)
