@@ -17,6 +17,16 @@
     directory.hidden=true;
     el('help').hidden=false;
     el('drawer').hidden=false;
+    // Opening a view on pointerup must not also click the link or backdrop
+    // that appeared under the same finger. Keyboard clicks have detail 0.
+    let pressedInside=false;
+    viewer.addEventListener('pointerdown',()=>{pressedInside=true;},true);
+    viewer.addEventListener('click',e=>{
+      if(!pressedInside && e.detail){
+        e.preventDefault();
+        e.stopImmediatePropagation();
+      }
+    },true);
     const open=(type,html,item)=>{
       desk.toolOff();
       viewer.className=type;
@@ -29,7 +39,10 @@
         directory.hidden=false;
         directory.querySelector('h2').id='title';
       }else directory.querySelector('h2').removeAttribute('id');
-      if(!viewer.open)viewer.showModal();
+      if(!viewer.open){
+        pressedInside=false;
+        viewer.showModal();
+      }
       viewer.scrollTop=0;
     };
     function directoryView(){open('directory','');}
@@ -52,12 +65,12 @@
         </div>`);
     }
     let foldPassport;
-    desk.inspect=item=>{
+    desk.inspect=(item,turn)=>{
       switch(item.id){
         case 'map': atlas(item); break;
         case 'card': contact(); break;
         case 'passport':
-          foldPassport=H.openPassport({desk,viewer,open,href:linkFor('profile').href});
+          foldPassport=H.openPassport({desk,viewer,open,turn,href:linkFor('profile').href});
           break;
         case 'ticket':
           open('rail',`<div class="ticket-face">

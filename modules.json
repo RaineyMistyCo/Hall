@@ -64,16 +64,16 @@
   },
   "hall.css": {
     "status": "editable",
-    "version": "1.0.0",
+    "version": "1.2.0",
     "files": {
-      "hall.css": "5ba1567c71ec8c8dd0dc0542aa6ebf37e2876d761b9c3dd9729f6a880928705e"
+      "hall.css": "138955fba2a046ab50a0326694d4a78df812a6ce9bd90c2b9c75e62f6e8e8a0c"
     }
   },
   "index.html": {
     "status": "preserve",
-    "version": "1.1.0",
+    "version": "1.2.0",
     "files": {
-      "index.html": "f2e87fc690f03dd37c2b37e87c1309685bef841232cb5233870848c70e4e9ec8"
+      "index.html": "3f82d40da97bf8b7cb1682200f96a99d0730b4b5c4f78448a64ca813a87fa29b"
     }
   },
   "layout": {
@@ -85,10 +85,10 @@
   },
   "inspection/inspection": {
     "status": "preserve",
-    "version": "1.1.0",
+    "version": "1.2.0",
     "files": {
-      "modules/inspection/inspection.css": "327f6b2698fa02221ee1b0c790a741d337deeb46ae7583cd58eeb59d09f5de79",
-      "modules/inspection/inspection.js": "a840dad1a36dc3f3eafe435eb14bd3b5958e42e889ad390c0df4fcd8721d3491"
+      "modules/inspection/inspection.css": "1d6b2f7da2b0d27dffb36df07b1f9d25f79564990d83b5f1ba06fc91b66c32e2",
+      "modules/inspection/inspection.js": "02cae408d0a8b72b125eed4c7eabd8e7e3f47f319d65ca77beda84e2f2dfaa66"
     }
   },
   "interaction/arrangement": {
@@ -100,9 +100,9 @@
   },
   "interaction/desk": {
     "status": "preserve",
-    "version": "1.1.0",
+    "version": "1.2.0",
     "files": {
-      "modules/interaction/desk.js": "62c578996efec7522d37cc4e34210b4b64dc7f9c713bde40cf00c95cb4d7f1a4"
+      "modules/interaction/desk.js": "0f1b74157a6ae1de8c2da152fc2494d2ab7aeab10d64108a0513d89deb2d1f4b"
     }
   },
   "objects/keepsakes": {
@@ -142,9 +142,9 @@
   },
   "renderer/scene": {
     "status": "locked",
-    "version": "1.1.0",
+    "version": "1.2.0",
     "files": {
-      "modules/renderer/scene.js": "21f7c99ac3fef1d7961a60d7433af195a70194bc0f7da532747748fcf93152c5"
+      "modules/renderer/scene.js": "bc044cd25a4310ce72a061ee280f84a6535938dec53645e14ad21be45de197d7"
     }
   },
   "previews": {
@@ -156,17 +156,18 @@
   },
   "tests": {
     "status": "preserve",
-    "version": "1.1.0",
+    "version": "1.2.0",
     "files": {
-      "tests/browser.cjs": "6b57e6213ad0810bf6fab4f54a3e0d311d499bea4d8740a5502edba24f434e08"
+      "tests/browser.cjs": "1cd4193d1dab86d993b64a63cb7a137b6d0feaf6bfb67c1fd7a7610dc304aa25",
+      "tests/cache.cjs": "0c554f064fef877496a33e7819502d6f78122b850b5c067802bb34d0fdbb6395"
     }
   },
   "passport/passport": {
     "status": "locked",
-    "version": "1.0.0",
+    "version": "1.2.0",
     "files": {
-      "modules/passport/passport.css": "1f63502b94556dd7e61bf67fae3fbf7b0f2337f9883a92cf4c9a150e6b5702d4",
-      "modules/passport/passport.js": "4511bd817a3a9dad0e43ec15b99550b2c4ba41a392baf0640fd6f1f198dd0bd1"
+      "modules/passport/passport.css": "a8a7d88b2656b813c4d6797c1a632e2972e4eb17e97f245cf4bf9f3cbecbb932",
+      "modules/passport/passport.js": "94c9ff18fb3b21e31f1ea642d9a4870b0f44aab7909b0ca123992864edcca96d"
     }
   }
 }

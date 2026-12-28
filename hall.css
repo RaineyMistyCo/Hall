@@ -1,4 +1,3 @@
-@import url("./modules/inspection/inspection.css");
 :root {
   --ink:#392314;
   --red:#932e18;
@@ -20,6 +19,14 @@ a:hover,button:enabled:hover { color:var(--red); }
 #desk,#cover { position:fixed; inset:0; width:100%; height:100%; }
 #cover { object-fit:cover; }
 #desk { touch-action:none; user-select:none; visibility:hidden; -webkit-touch-callout:none; }
+.desk-pieces {
+  position:fixed; inset:0; contain:strict; isolation:isolate; overflow:hidden;
+  pointer-events:none; user-select:none; visibility:hidden;
+}
+.desk-pieces div,.desk-pieces canvas { position:absolute; left:0; top:0; }
+.desk-pieces div canvas { width:100%; height:100%; }
+.desk-pieces>canvas { z-index:100; }
+.ready .desk-pieces { visibility:visible; }
 .ready { overflow:hidden; overscroll-behavior:none; }
 .ready #desk { visibility:visible; }
 .ready #cover { display:none; }

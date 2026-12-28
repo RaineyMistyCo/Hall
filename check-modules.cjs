@@ -7,6 +7,18 @@ const allow = new Set(args.filter(x => x.startsWith('--allow=')).map(x => x.slic
 const read = f => fs.readFileSync(f, 'utf8').replaceAll('\r\n', '\n');
 const hash = s => createHash('sha256').update(s).digest('hex');
 const manifest = 'modules.json';
+// HTML revalidates on each visit. The CDN permits JS and CSS to stay in a
+// browser's cache for hours. Update URLs only when the actual file changes.
+const html = read('index.html');
+const versioned = html.replace(/(src|href)="([\w./-]+\.(?:css|js))(?:\?v=[a-f0-9]+)?"/g,
+  (_, attr, file) => attr+'="'+file+'?v='+hash(read(file)).slice(0,12)+'"');
+if (html !== versioned) {
+  if (args.includes('--refresh-assets')) fs.writeFileSync('index.html', versioned);
+  else {
+    console.error('Stale asset URLs. Run node check-modules.cjs --refresh-assets and review index.html.');
+    process.exitCode = 1;
+  }
+}
 const files = fs.globSync(['modules/**/*','layout/**/*','art/**/*','*.css','app.js','index.html','*.vcf','previews/**/*','tests/**/*'])
   .filter(f => fs.statSync(f).isFile()).map(f => f.replaceAll('\\','/')).sort();
 const snapshot = {};

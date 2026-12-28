@@ -14,7 +14,7 @@
     const redraw=()=>request(desk);
 
     const history=[];
-    let gesture, timer, tipTimer, twisting, writing;
+    let gesture, timer, tipTimer, twisting, writing, wheelTurn;
     const touches=new Map();
     const {find,snapshot,restore,move,turn,raise}=H.arrangement(desk);
     const top=(p,filter=()=>true,extra=0)=>desk.items.findLast(i=>filter(i)&&contains(i,p,extra));
@@ -25,6 +25,7 @@
       timer=setTimeout(()=>{el('notice').textContent='';},2450);
     }
     function remember(){
+      wheelTurn=null;
       history.push(snapshot());
       while(history.length>24 || (history.length>1 && history.reduce((n,s)=>n+s.length,0)>4500000))history.shift();
     }
@@ -37,6 +38,7 @@
       catch { say('无法保存到浏览器，本次仍可继续摆放'); }
     }
     function hydrate(data) {
+      wheelTurn=null;
       restore(data);
       desk.grab=desk.focus=desk.pointer=desk.target=null;
       gesture=writing=twisting=null;
@@ -109,14 +111,16 @@
     function hover(e,p) {
       if (e.pointerType==='touch')return;
       const i=top(p);
-      canvas.style.cursor=desk.tool?'crosshair':i?'grab':'default';
+      const edge=i?.id==='passport' && H.passportEdge(i,p,desk.layout.scale);
+      canvas.style.cursor=desk.tool?'crosshair':edge?'w-resize':i?'grab':'default';
       const label=el('hover');
-      if(label.dataset.item===i?.id || !i && label.hidden)return;
+      const hint=edge?'向左翻开护照':i?.name;
+      if(label.dataset.item===hint)return;
       hideTip();
       if(!i || desk.tool)return;
-      label.dataset.item=i.id;
+      label.dataset.item=hint;
       tipTimer=setTimeout(()=>{
-        label.textContent=i.name;
+        label.textContent=hint;
         label.hidden=false;
         label.style.left=H.clamp(e.clientX+15,6,innerWidth-label.offsetWidth-8)+'px';
         label.style.top=H.clamp(e.clientY+21,6,innerHeight-label.offsetHeight-6)+'px';
@@ -172,6 +176,7 @@
       if(!item)return;
       touches.set(e.pointerId,p);
       gesture={id:e.pointerId,item,p,dx:p.x-item.x,dy:p.y-item.y,
+        edge:item.id==='passport' && H.passportEdge(item,p,desk.layout.scale),
         rotation:e.shiftKey||e.button===2,last:angle(item,p)};
     }
     function begin(){
@@ -202,7 +207,18 @@
         const now=angle(touches.get(gesture.id),touches.get(twisting.id));
         turn(item,now-twisting.last);twisting.last=now;redraw();return;
       }
-      if(!gesture.started && distance(p,gesture.p)*desk.layout.scale<5)return;
+      if(!gesture.started) {
+        const threshold=e.pointerType==='touch'?10:4;
+        if(distance(p,gesture.p)*desk.layout.scale<threshold)return;
+        if(!gesture.rotation && gesture.edge && gesture.edge.opening(p)){
+          const edge=gesture.edge;
+          gesture=null;
+          touches.clear();
+          canvas.style.cursor='';
+          desk.inspect(item,{edge,event:e});
+          return;
+        }
+      }
       if(!gesture.started)begin();
       if(gesture.rotation){
         const a=angle(item,p);turn(item,a-gesture.last);gesture.last=a;
@@ -216,7 +232,18 @@
       }
       if(!gesture || !touches.has(e.pointerId))return;
       touches.delete(e.pointerId);
-      if(twisting?.id===e.pointerId) {twisting=null;return;}
+      if(twisting){
+        // The other finger keeps its current grip instead of snapping back.
+        const id=touches.keys().next().value;
+        const p=touches.get(id);
+        if(p && !cancel){
+          gesture.id=id;
+          gesture.dx=p.x-gesture.item.x;
+          gesture.dy=p.y-gesture.item.y;
+          twisting=null;
+          return;
+        }
+      }
       const {item,started}=gesture;
       const rotation=gesture.rotation||gesture.twisted;
       gesture=twisting=desk.grab=desk.target=null;
@@ -245,10 +272,18 @@
     canvas.addEventListener('pointerleave',()=>{hideTip();desk.pointer=null;redraw();});
     canvas.addEventListener('contextmenu',e=>e.preventDefault());
     canvas.addEventListener('wheel',e=>{
-      if(e.ctrlKey||e.metaKey||gesture||writing||desk.tool)return;
+      if(e.ctrlKey||e.metaKey||gesture||writing||desk.tool||!e.deltaY)return;
       const item=top(point(e));
       if(!item)return;
-      e.preventDefault(); remember();raise(item);turn(item,Math.sign(e.deltaY)*.08);save();redraw();
+      e.preventDefault();
+      // A trackpad gesture produces many small wheel events. Undo it in one step.
+      if(wheelTurn?.item!==item || e.timeStamp-wheelTurn.time>250){
+        remember();
+        raise(item);
+      }
+      wheelTurn={item,time:e.timeStamp};
+      const pixels=e.deltaY*(e.deltaMode===1?32:e.deltaMode===2?innerHeight:1);
+      turn(item,H.clamp(pixels*.0009,-.15,.15));save();redraw();
     },{passive:false});
     for(const id of ['card','map','passport',...ids.filter(id=>!['card','map','passport'].includes(id))]) {
       const button=document.createElement('button');

@@ -8,25 +8,31 @@
   <meta name="theme-color" content="#663210">
   <meta property="og:image" content="https://www.raineymisty.com/art/original.webp">
   <link rel="icon" href="art/mark.svg" type="image/svg+xml">
-  <link rel="preload" as="image" href="art/original.webp">
-  <link rel="stylesheet" href="hall.css">
-  <link rel="stylesheet" href="modules/passport/passport.css">
+  <link rel="preload" as="image" href="art/original.webp" fetchpriority="high">
+  <link rel="preload" as="image" href="art/wood.webp">
+  <link rel="preload" as="image" href="art/map.webp">
+  <link rel="preload" as="image" href="art/cards.webp">
+  <link rel="preload" as="image" href="art/book.webp">
+  <link rel="preload" as="image" href="art/stationery.webp">
+  <link rel="stylesheet" href="modules/inspection/inspection.css?v=1d6b2f7da2b0">
+  <link rel="stylesheet" href="hall.css?v=138955fba2a0">
+  <link rel="stylesheet" href="modules/passport/passport.css?v=a8a7d88b2656">
   <script>
     document.documentElement.classList.add('loading');
     setTimeout(() => document.documentElement.classList.remove('loading'), 6500);
   </script>
-  <script defer src="modules/objects/registry.js"></script>
-  <script defer src="modules/objects/papers.js"></script>
-  <script defer src="modules/objects/tools.js"></script>
-  <script defer src="modules/objects/keepsakes.js"></script>
-  <script defer src="layout/composition.js"></script>
-  <script defer src="modules/renderer/marks.js"></script>
-  <script defer src="modules/renderer/scene.js"></script>
-  <script defer src="modules/interaction/arrangement.js"></script>
-  <script defer src="modules/interaction/desk.js"></script>
-  <script defer src="modules/passport/passport.js"></script>
-  <script defer src="modules/inspection/inspection.js"></script>
-  <script defer src="app.js"></script>
+  <script defer src="modules/objects/registry.js?v=46e0580729f3"></script>
+  <script defer src="modules/objects/papers.js?v=eab04b83847e"></script>
+  <script defer src="modules/objects/tools.js?v=8333aa3759fe"></script>
+  <script defer src="modules/objects/keepsakes.js?v=063463def2dd"></script>
+  <script defer src="layout/composition.js?v=c6ed35feaf28"></script>
+  <script defer src="modules/renderer/marks.js?v=74ac26eab95c"></script>
+  <script defer src="modules/renderer/scene.js?v=bc044cd25a43"></script>
+  <script defer src="modules/interaction/arrangement.js?v=7e2b2a498445"></script>
+  <script defer src="modules/interaction/desk.js?v=0f1b74157a6a"></script>
+  <script defer src="modules/passport/passport.js?v=94c9ff18fb3b"></script>
+  <script defer src="modules/inspection/inspection.js?v=02cae408d0a8"></script>
+  <script defer src="app.js?v=0c91fc668fed"></script>
 </head>
 <body>
   <main>
@@ -55,7 +61,7 @@
         <a id="contact" href="mailto:tic128@pitt.edu"><span>Contact</span>联系我</a>
       </nav>
       <div id="help" hidden>
-        <p>点一下翻看，拖动摆放。双指旋转，或按住 Shift 拖动。点击印章、铅笔或放大镜即可使用。把回形针拖到两张纸的重叠处，就能夹在一起。</p>
+        <p>轻点翻看，拖动摆放。双指旋转，或按住 Shift 拖动。捏住护照右缘向左翻，向右滑合上。点印章、铅笔或放大镜即可使用。把回形针拖到两张纸重叠处，可以夹住它们。</p>
         <div class="actions"><button id="undo">撤销上一步</button><button id="reset">整理桌面</button></div>
         <small>摆放和笔迹只保存在当前浏览器。整理后可撤销。</small>
       </div>

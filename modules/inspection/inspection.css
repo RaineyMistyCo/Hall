@@ -14,7 +14,7 @@
 #viewer.directory #close,#viewer.postcard #close { top:1.3rem;right:1.3rem; }
 #viewer.calling[open] { animation:turn-card .35s ease-out; }
 @keyframes turn-card { from { transform:perspective(1200px) rotateY(78deg); opacity:0; } }
-#viewer::backdrop { background:#170c04a3; backdrop-filter:blur(4px); }
+#viewer::backdrop { background:#170c04ad; }
 #viewer[open] { animation:open .32s ease-out; }
 @keyframes open { from { transform:translateY(14px) rotate(-2deg) scale(.95);opacity:.7; } }
 #close {
