@@ -199,9 +199,9 @@
   },
   "entities/lens": {
     "status": "locked",
-    "version": "2.0.33",
+    "version": "2.0.34",
     "files": {
-      "entities/lens/frame.js": "d7aac7b1eedf0db828548e99ca9c42641eeaf035792629db53948854e85b47a3",
+      "entities/lens/frame.js": "5f6410707119e0e87c23c0d82fd016717c01a87b810e159a1b91b48d60d7b1ee",
       "entities/lens/lens.js": "7318a21c988910543fe8db64c958d051016d127af7ae0ff4f396a8da82de72ac",
       "entities/lens/materials.webp": "c04a1c92f77fcdff502d5af9d24bcf87bf01462f8e18ddbd839516139469dc6b"
     }
@@ -286,9 +286,9 @@
   },
   "index.html": {
     "status": "preserve",
-    "version": "2.0.33",
+    "version": "2.0.34",
     "files": {
-      "index.html": "2b92420636c67966288b622daa59ac38edb8c911881c965b1b262a8921e369f9"
+      "index.html": "48fa5da913fc0a4b4029b500215911aaec383e6be7f00c1760ec70768b6c7b28"
     }
   },
   "inventory/groups": {
@@ -315,9 +315,9 @@
   },
   "previews": {
     "status": "editable",
-    "version": "2.0.33",
+    "version": "2.0.34",
     "files": {
-      "previews/objects.html": "e62305a3c19c598e95d261d87d09e9058f0f210a962ae857a4c95261c0283079"
+      "previews/objects.html": "989a0aae65e38ec57c5cd67480dca7dce504a35fb28683b81e26c6a349eb4fd4"
     }
   },
   "properties/erasable": {
