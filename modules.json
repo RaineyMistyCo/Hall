@@ -151,9 +151,9 @@
   },
   "entities/clip": {
     "status": "locked",
-    "version": "2.0.0",
+    "version": "2.0.5",
     "files": {
-      "entities/clip/clip.js": "1716e677a8c2deaf64dc7ba78a92440bacb2f2628682bc2e305fdfbbf534746d"
+      "entities/clip/clip.js": "748de77109e99b14c842dda6b97c47c54ab576d8bae413c99bc6e6913a6cdcfc"
     }
   },
   "entities/coins": {
@@ -253,9 +253,9 @@
   },
   "index.html": {
     "status": "preserve",
-    "version": "2.0.4",
+    "version": "2.0.5",
     "files": {
-      "index.html": "ed9fbc33dc936beadc32e2c630e5bf45ffe306dbaba4d14aa7cec8d62deeda68"
+      "index.html": "cc068dc8a080fdef24cf08fe2e634d09a58ce2875cefc6a9ab9bdc4884b6439b"
     }
   },
   "inventory/groups": {
@@ -282,9 +282,9 @@
   },
   "previews": {
     "status": "editable",
-    "version": "2.0.3",
+    "version": "2.0.5",
     "files": {
-      "previews/objects.html": "1515f66738c256f51e7edd0e71291ab378ff4d6d9d85fafd708a3e794a6c549c"
+      "previews/objects.html": "c346bd4e7b3cb3b13613d917a8e4218039c444376d9134051982c3341bab7037"
     }
   },
   "properties/erasable": {
@@ -353,9 +353,9 @@
   },
   "tests": {
     "status": "preserve",
-    "version": "2.0.4",
+    "version": "2.0.5",
     "files": {
-      "tests/boundaries.cjs": "b1315c12ed73042484a794f38e2b16cac089ac0af2a2359bdd7e7fe38882fac5",
+      "tests/boundaries.cjs": "98debf216d9eee623341fd6976ae68cfc96583932672f0de1813b0b2c89a120a",
       "tests/browser.cjs": "089f7107e87411e68a037c5e9b6be518e087faa176adf677218863a6ed5c37ce",
       "tests/cache.cjs": "6f37d79958de9ac027c1b15ade6319f4ecc85adea8e8baa07d1e8da520592bbb",
       "tests/gestures.cjs": "c852d135211a720ae1106e750d385bbcaf0e9d8f955210ceca30eb133b18d3a3",

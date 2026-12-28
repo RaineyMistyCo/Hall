@@ -57,8 +57,26 @@ const fixture=`
     await page.reload();await page.waitForSelector('body.ready');
     assert(await paper.isVisible());
     assert(await page.evaluate(()=>Hall.entities.get('test-paper').marks.length===1));
+    // Stack the postcard and a writable book over the card and the non-writable flat fixture.
+    const bundle=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('rm.hall.desk.1')).bundle);
+    async function stackAtCard(x,y){
+      await page.mouse.move(x,y);await page.mouse.down();
+      await page.mouse.move(825,473,{steps:5});await page.mouse.up();
+    }
+    await stackAtCard(767,185);
+    await stackAtCard(1568,300);
+    await stackAtCard(888,786);
+    const clipped=['card','test-paper','lake','clip'];
+    assert.deepEqual(await bundle(),clipped,'Clip every flat layer, including a non-writable one, and skip the book');
+    await page.reload();await page.waitForSelector('body.ready');
+    assert.deepEqual(await bundle(),clipped);
+    await page.mouse.click(825,473);
+    assert.deepEqual(await bundle(),[]);
+    await page.keyboard.press('Control+z');
+    assert.deepEqual(await bundle(),clipped);
     await paper.press('s');
     assert((await state()).stored);
+    assert.deepEqual(await bundle(),[],'Storing a member releases the bundle');
     assert.deepEqual(errors,[]);
     console.log('Hall OK: removed passport, inserted isolated paper, moved, refused rotation, stamped, restored, stored.');
   }finally{await browser.close();}
