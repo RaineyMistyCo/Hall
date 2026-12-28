@@ -108,10 +108,15 @@
       if(Math.hypot(x+t*dx,y+t*dy)*desk.layout.scale<4)return;
       desk.turn(g.item,Math.atan2(x*dy-y*dx,x*(x+dx)+y*(y+dy)),g.members);
     }
+    function sample(item,probe){
+      const point=probe?H.globalPoint(item,probe):item;
+      const radius=(probe?.radius??0)*item.size;
+      const below=desk.items.filter(i=>i!==item && !i.lifted && H.contains(i,point,radius/i.size));
+      return {point,below,hit:desk.contact(below.at(-1),point)};
+    }
     function contact({item,action}){
-      const point=action.probe?H.globalPoint(item,action.probe):item;
-      const below=desk.items.filter(i=>i!==item && !i.lifted && H.contains(i,point));
-      return {below,hit:desk.contact(below.at(-1),point)};
+      const {probe}=action;
+      return Array.isArray(probe)?probe.map(p=>sample(item,p)):sample(item,probe);
     }
     function travel(g,p,e){
       const {item,action}=g;

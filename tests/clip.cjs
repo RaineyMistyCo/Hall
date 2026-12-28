@@ -25,25 +25,40 @@ const key='rm.hall.desk.1';
       for(const [u,v] of points)await mouse.move(u,v,{steps:3});
       await mouse.up({button:'right'});
     }
-    await drag(888,786,788,642);
-    assert.deepEqual((await state()).bundle,[],'One exposed sheet is not a stack');
-    await drag(788,642,75,380);
+    // At either edge only a few pixels of the curved tip overlap the card.
+    const one=['card','clip'];
+    await mouse.move(888,786);await mouse.down();await mouse.move(788,692,{steps:4});
+    assert.match(await page.locator('#hover').innerText(),/1 张/);
+    await mouse.up();
+    assert.deepEqual((await state()).bundle,one,'The double bend can catch one sheet by its rim');
+    await mouse.click(788,692);
+    await drag(788,692,788,241);
+    assert.deepEqual((await state()).bundle,one,'The single bend can catch the opposite edge by its rim');
+    await drag(788,241,748,271);
+    const moved=await positions();
+    assert.equal(moved.card.x,748);assert.equal(moved.card.y,496);
+    assert.deepEqual((await state()).bundle,one);
+    await mouse.click(748,271);
+    assert.deepEqual((await state()).bundle,[]);
+    await page.locator('#drawer').click();await page.locator('#reset').click();
+    await drag(888,786,75,380);
     // Align the bottom edges, leaving each item's original angle intact.
     for(const p of [[1214,795,1140,625],[253,46,1150,625],[767,185,1140,534],
       [526,227,1140,527],[983,247,1140,532],[600,466,952,525],[214,778,1140,402]])await drag(...p);
     await drag(75,380,1140,482);
-    assert.deepEqual((await state()).bundle,[],'A buried heel cannot engage');
+    assert.deepEqual((await state()).bundle,[],'A clip lying entirely on the paper cannot engage');
     await rotate(1164,458,[1174,482]);
     await drag(1140,482,1140,698);
     assert.deepEqual((await state()).bundle,[],'A sideways clip cannot engage');
     await rotate(1174,698,[1140,732],[1116,722]);
     await drag(1140,698,1140,704);
-    assert.deepEqual((await state()).bundle,[],'The single bend cannot lead');
+    const bundle=['note','ticket','lake','train','mill','card','map','clip'];
+    assert.deepEqual((await state()).bundle,bundle,'The single bend can lead after a half turn');
+    await mouse.click(1140,704);
     await rotate(1164,680,[1164,728],[1116,728]);
     await mouse.move(1140,704);await mouse.down();await mouse.move(1140,698);
     assert.match(await page.locator('#hover').innerText(),/7/);
     await mouse.up();await frames();
-    const bundle=['note','ticket','lake','train','mill','card','map','clip'];
     assert.deepEqual((await state()).bundle,bundle);
     assert(await page.evaluate(()=>{
       const clip=Hall.entities.get('clip');
@@ -87,6 +102,6 @@ const key='rm.hall.desk.1';
     assert.deepEqual((await state()).bundle,bundle);
     assert(await page.evaluate(()=>!!Hall.entities.get('clip').composite));
     assert.deepEqual(errors,[]);
-    console.log('Hall clip OK: edge direction, seven sheets, group grip, rotation, storage, touch, release, undo.');
+    console.log('Hall clip OK: both ends, shallow grip, one and seven sheets, drag, rotation, storage, touch, release, undo.');
   }finally{await browser.close();}
 })();

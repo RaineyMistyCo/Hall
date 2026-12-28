@@ -100,9 +100,9 @@
   },
   "desktop/interaction": {
     "status": "preserve",
-    "version": "2.0.6",
+    "version": "2.0.7",
     "files": {
-      "desktop/interaction.js": "feb3a4d97f1b29d0f29ceaf3a30763f39870e02f4321e1474d03514a8b0222b9"
+      "desktop/interaction.js": "43bf527fffd2547aafec7bb150b8c7ec7696402a1f251afa2c5716173181c756"
     }
   },
   "desktop/keyboard": {
@@ -151,9 +151,9 @@
   },
   "entities/clip": {
     "status": "locked",
-    "version": "2.0.6",
+    "version": "2.0.7",
     "files": {
-      "entities/clip/clip.js": "80bf0977b617cc208040053f3d7a648484d3ffd7fc74ed72df1a09b3a3ab46da"
+      "entities/clip/clip.js": "d2299caad67c1a2f508a561246fa29595ae0943f4159724daf9f4804493bcf9f"
     }
   },
   "entities/coins": {
@@ -253,9 +253,9 @@
   },
   "index.html": {
     "status": "preserve",
-    "version": "2.0.6",
+    "version": "2.0.7",
     "files": {
-      "index.html": "4bbb269be16261ba32a8bccb2df1436b47374436f410fb7b8447f178fad19908"
+      "index.html": "b7b809f1fe2edf873f4a1aeb3a1fc046f6ab487059402a6478dd8eb38f0310f9"
     }
   },
   "inventory/groups": {
@@ -282,9 +282,9 @@
   },
   "previews": {
     "status": "editable",
-    "version": "2.0.6",
+    "version": "2.0.7",
     "files": {
-      "previews/objects.html": "24aae6e21f619bb2e3cc921d5cfd915951fd060de6ac5cd0ba4d352c386453c2"
+      "previews/objects.html": "0ab6fe6f2ed64162ec6b9edc89a7ba904511184658e091d81deed085cd90f2fe"
     }
   },
   "properties/erasable": {
@@ -353,12 +353,12 @@
   },
   "tests": {
     "status": "preserve",
-    "version": "2.0.6",
+    "version": "2.0.7",
     "files": {
       "tests/boundaries.cjs": "e9a1ff615525bb3a50cae2338a0ac09ca2163c7f7f69915049cfd502c43d3838",
       "tests/browser.cjs": "ff0d8cf55beee7f4e234fa2742c83667e567186935be22e0752d4c0823ce266b",
       "tests/cache.cjs": "6f37d79958de9ac027c1b15ade6319f4ecc85adea8e8baa07d1e8da520592bbb",
-      "tests/clip.cjs": "7ad378c0d2b1ed7f069c4d11f90f1d1c0c86f839f37bf673c4e985e31c95a98a",
+      "tests/clip.cjs": "030435ee0e76effcd5367aae5120b9e53c2894a081d87932e375f5525ff2504b",
       "tests/gestures.cjs": "c852d135211a720ae1106e750d385bbcaf0e9d8f955210ceca30eb133b18d3a3",
       "tests/inventory.cjs": "bd0329003444e094888aafd9487f4976599bac329a33b394ff080e054eaa4229"
     }
