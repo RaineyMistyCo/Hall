@@ -79,7 +79,15 @@
       view.directory(directory);
     };
     for(const item of H.entities.values()){
-      if(item.shortcut)el(item.shortcut).onclick=e=>{e.preventDefault();desk.interact(item,item).tap();};
+      if(item.shortcut)el(item.shortcut).onclick=e=>{
+        e.preventDefault();
+        el('viewer').close();inventory.close();desk.activate(null);
+        desk.edit(()=>{
+          if(inventory.items.includes(item)){inventory.remove(item);desk.place(item);}
+          desk.raise(item);
+          item.setSide(true);
+        });
+      };
     }
     el('reset').onclick=()=>{
       el('viewer').close();desk.activate(null);

@@ -73,7 +73,7 @@ const near=(a,b)=>assert(Math.abs(a-b)<1e-6,a+' != '+b);
     near(partial.source.ink+second.ink,wet.source.ink);
     assert.equal(partial.beads.filter((d,i)=>d[3]<wet.beads[i][3]).length,second.drops.length);
     await drag(half,note);
-    // The card can receive ink on its unseen back and blocks the next sheet.
+    // The card can receive ink on its underside and blocks the next sheet.
     await drag([788,466],lid);
     const covered=await read();
     assert(covered.card[0].back && covered.card[0].mirrored);
@@ -81,6 +81,24 @@ const near=(a,b)=>assert(Math.abs(a-b)<1e-6,a+' != '+b);
     await drag([1178,814],[1499,689]);
     assert.deepEqual((await read()).marks,covered.marks);
     assert.deepEqual((await read()).source,covered.source);
+    // A transfer is only visible when the receiving face is turned up.
+    await drag([1310,540],[563,336]);
+    const visibleInk=()=>page.evaluate(()=>{
+      const i=Hall.entities.get('card'),mark=i.marks[0];
+      const c=document.createElement('canvas').getContext('2d');
+      c.canvas.width=c.canvas.height=128;
+      c.translate(64-mark.x,64-mark.y);
+      Hall.drawMarks(c,i.surface,i.path,i.angle);
+      return c.getImageData(0,0,128,128).data.some(v=>v>0);
+    });
+    assert(!await visibleInk());
+    await click(730,402);
+    assert(await visibleInk());
+    await page.reload();await ready();
+    assert(await visibleInk());
+    await click(730,402);
+    assert(!await visibleInk());
+    assert.deepEqual((await read()).card,covered.card);
     // Repeat on the exterior after closing the box.
     await page.locator('#drawer').click();await page.locator('#reset').click();
     const outside=[1481,815];

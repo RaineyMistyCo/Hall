@@ -90,6 +90,10 @@
         ctx.save();
         ctx.lineWidth=3/factor;ctx.strokeStyle='#42261d';ctx.stroke(path);
         ctx.lineWidth=1.65/factor;ctx.strokeStyle='#fff2a9';ctx.setLineDash([7,4]);ctx.stroke(path);
+        if(item.focusRegion){
+          ctx.setLineDash([]);ctx.strokeStyle='#9b3117';
+          ctx.lineWidth=2/factor;ctx.strokeRect(...item.focusRegion);
+        }
         ctx.restore();
       }
     }
@@ -180,6 +184,9 @@
           !!layer.hidden || node.hidden || resized;
         const moved=poseChanged || layer.z!==z || layer.grip!==grip;
         if(poseChanged || regrouped || layer.revision!==item.revision)changed.add(item);
+        const reverse=!!item.state.reverse;
+        if(item.flip && !resized && !layer.hidden && reverse!==layer.reverse && !desk.reduced.matches)
+          item.flip(layer.face,layer.shadow,reverse);
         if(repaint && !H.appendStroke(layer.face.getContext('2d'),item,!rebuild))
           face(layer,item,outline,factor,resolution);
         if(moved){
@@ -202,7 +209,7 @@
         if(shadeChanged || layer.angle!==item.angle)projectShadow(layer,item.angle);
         if(moved || repaint){
           Object.assign(layer,{x:item.x,y:item.y,w:item.w,h:item.h,angle:item.angle,z,hidden,grip,factor,resolution,
-            revision:item.revision,outline});
+            revision:item.revision,outline,reverse});
         }
       }
       for(const item of underlays)updateUnderlay(item,desk,restacked);

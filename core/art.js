@@ -37,25 +37,31 @@
     }));
     return art;
   };
-  function sprite(object,art) {
+  function sprite(object,art,paint) {
     const bitmap=document.createElement('canvas');
     bitmap.width=object.w*2; bitmap.height=object.h*2;
     const c=bitmap.getContext('2d');
     c.scale(2,2);
     c.clip(object.path,'evenodd');
     c.imageSmoothingQuality='high';
-    object.paint(c,art);
+    paint.call(object,c,art);
     return bitmap;
   }
 
   H.prepare=async(items=H.entities.values())=>{
     const list=[...items];
     const [art]=await Promise.all([H.loadArt(),...list.map(item=>item.ready)]);
-    for(const item of list)item.bitmap=sprite(item,art);
+    for(const item of list){
+      item.bitmap=sprite(item,art,item.paint);
+      if(item.paintBack)item.backBitmap=sprite(item,art,item.paintBack);
+    }
     return art;
   };
   // The desk and the magnifier must see the same occlusion in a joined object.
-  H.drawBitmap=(ctx,item)=>ctx.drawImage(item.composite?.bitmap || item.bitmap,0,0,item.w,item.h);
+  H.drawBitmap=(ctx,item)=>{
+    const back=item.state.reverse && item.backBitmap;
+    ctx.drawImage(item.composite?.bitmap || back || item.bitmap,0,0,item.w,item.h);
+  };
   H.drawFace=(ctx,item,angle=item.angle)=>{
     if(!item.drawSide?.(ctx))H.drawBitmap(ctx,item);
     item.drawRelief?.(ctx,angle);

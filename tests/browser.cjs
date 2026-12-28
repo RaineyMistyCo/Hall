@@ -57,10 +57,6 @@ const folder=process.argv[2];
         const destinations=await page.locator('dialog figure a').evaluateAll(links=>links.map(a=>a.hostname.split('.')[0]));
         assert.deepEqual(destinations.sort(),['guest','museum','play','profile','world']);
       }
-      if(type==='calling'){
-        const vcf=await page.locator('dialog [download]').getAttribute('href');
-        assert(require('node:fs').readFileSync(vcf,'utf8').includes('FN:Tingxu Chen'));
-      }
       await capture(type);
       await page.keyboard.press('Escape');
       await page.waitForSelector('dialog',{state:'hidden'});
@@ -68,7 +64,6 @@ const folder=process.argv[2];
     await enter(page);
     assert.equal(await page.locator('#objects button').count(),19);
     await capture('desktop');
-    await dialog(790,462,'calling');
     await dialog(176,236,'passport');
     // An edge drag is reversible and must not reposition the passport.
     await page.mouse.move(354,242);
@@ -126,16 +121,28 @@ const folder=process.argv[2];
     await page.waitForSelector('dialog',{state:'hidden'});
     assert.deepEqual(await item('passport'),savedBook);
     await page.locator('#drawer').click(); await page.locator('#reset').click();
-    await dialog(253,46,'rail');
+    async function flip(id,x,y){
+      const before=await item(id);
+      await page.mouse.click(x,y);
+      assert(await page.locator('dialog').isHidden());
+      assert.deepEqual(await item(id),{...before,reverse:!before.reverse});
+      await capture(id+(before.reverse?'-front':'-back'));
+    }
+    await flip('card',790,462);
+    const vcf=await page.locator('#objects a[download]:not([hidden])').getAttribute('href');
+    assert(require('node:fs').readFileSync(vcf,'utf8').includes('FN:Tingxu Chen'));
+    await flip('card',790,462);
+    await flip('ticket',253,46);
     await dialog(83,702,'atlas');
     await dialog(1421,235,'sketch');
-    await dialog(733,135,'postcard');
+    await flip('lake',733,135);
     await page.locator('#drawer').click();
     assert.equal(await page.locator('#links a').count(),6);
     await capture('directory');
     await page.locator('#contact').click();
-    assert(await page.locator('dialog.calling').isVisible());
-    await page.keyboard.press('Escape');
+    await page.waitForSelector('dialog',{state:'hidden'});
+    assert((await item('card')).reverse);
+    await flip('card',790,462);
     await page.mouse.move(764,435);
     await page.mouse.down();
     await page.mouse.move(770,458);
@@ -206,10 +213,21 @@ const folder=process.argv[2];
     await page.locator('#drawer').click(); await page.locator('#reset').click();
     for (const [id,site] of [['mill','guest'],['lake','world'],['train','museum'],['passport','profile'],['ticket','play']]){
       await page.locator('#objects button[data-id="'+id+'"]').press('Enter');
-      if(id==='passport')await page.waitForSelector('dialog[data-fold="open"]');
-      assert.equal(await page.locator('dialog[open] .go').getAttribute('href'),'https://'+site+'.raineymisty.com/');
-      await page.keyboard.press('Escape');
-      await page.waitForSelector('dialog',{state:'hidden'});
+      const href='https://'+site+'.raineymisty.com/';
+      if(id==='passport'){
+        await page.waitForSelector('dialog[data-fold="open"]');
+        assert.equal(await page.locator('dialog[open] .go').getAttribute('href'),href);
+        await page.keyboard.press('Escape');
+        await page.waitForSelector('dialog',{state:'hidden'});
+      }else{
+        assert((await item(id)).reverse);
+        assert(await page.locator('dialog').isHidden());
+        await page.keyboard.press('Tab');
+        assert.equal(await page.locator('#objects a:focus').getAttribute('href'),href);
+        await page.keyboard.press('Shift+Tab');
+        await page.keyboard.press('Enter');
+        assert.equal((await item(id)).reverse,false);
+      }
     }
     await page.locator('#objects button').first().focus();
     await page.keyboard.press('ArrowLeft');
@@ -217,8 +235,41 @@ const folder=process.argv[2];
     await page.keyboard.press(']');
     assert((await item('card')).turn>0);
     await page.keyboard.press('Enter');
-    await page.waitForSelector('dialog.calling[open]');
-    await page.keyboard.press('Escape');
+    assert((await item('card')).reverse);
+    assert.equal(await page.locator('#objects a:not([hidden])').count(),4);
+    await page.keyboard.press('Tab');
+    assert.equal(await page.locator('#objects a:focus').getAttribute('href'),'mailto:tic128@pitt.edu');
+    // Exercise the printed links with the card moved and turned. Do not leave the test page.
+    await page.evaluate(()=>{
+      window.visits=[];
+      document.querySelector('#objects').addEventListener('click',e=>{
+        if(e.target.matches('a')){e.preventDefault();visits.push(e.target.getAttribute('href'));}
+      });
+    });
+    const point=async(id,x,y)=>page.evaluate(([id,x,y])=>{
+      const p=Hall.globalPoint(Hall.entities.get(id),{x,y});
+      return [p.x,p.y];
+    },[id,x,y]);
+    for(const [x,y] of [[326,222],[142,288],[305,290],[492,297]])
+      await page.mouse.click(...await point('card',x,y));
+    const email=await point('card',326,222);
+    await drag(...email,email[0],email[1]+85);
+    assert((await item('card')).reverse);
+    for(const [id,x,y] of [['train',65,298],['lake',65,298],['mill',65,298],['ticket',85,81]]){
+      await page.locator('#objects [data-id="'+id+'"]').press('Enter');
+      await page.mouse.click(...await point(id,x,y));
+    }
+    assert.deepEqual(await page.evaluate(()=>visits),[
+      'mailto:tic128@pitt.edu','https://github.com/RaineyMisty','https://www.linkedin.com/in/tingxu-chen-cs/',vcf,
+      ...['museum','world','guest','play'].map(site=>'https://'+site+'.raineymisty.com/')
+    ]);
+    await page.locator('#objects [data-id=card]').press('s');
+    assert((await item('card')).stored);
+    await page.locator('#drawer').click();await page.locator('#contact').click();
+    assert(!(await item('card')).stored && (await item('card')).reverse);
+    await page.reload();await page.waitForSelector('body.ready');
+    assert.equal(await page.locator('#objects a:not([hidden])').count(),8);
+    assert.equal(await page.locator('[data-entity=card] canvas').count(),1);
     await page.locator('#drawer').click(); await page.locator('#reset').click();
     await page.setViewportSize({width:1440,height:900});
     await capture('wide');
@@ -236,9 +287,12 @@ const folder=process.argv[2];
     await touch.locator('.pass-lining').tap();
     await touch.waitForSelector('dialog',{state:'hidden'});
     await touch.touchscreen.tap(198,446);
-    assert(await touch.locator('dialog.calling').isVisible());
-    assert.equal(await touch.locator('dialog').evaluate(d=>getComputedStyle(d).animationName),'none');
-    await touch.locator('#close').tap();
+    assert(await touch.locator('dialog').isHidden());
+    assert(await touch.evaluate(()=>Hall.entities.get('card').state.reverse));
+    await capture('phone-contact',touch);
+    assert.equal(await touch.locator('[data-entity=card]').evaluate(el=>el.getAnimations({subtree:true}).length),0);
+    await touch.touchscreen.tap(198,446);
+    assert(!await touch.evaluate(()=>Hall.entities.get('card').state.reverse));
     await touch.locator('#drawer').tap();
     await capture('phone-menu',touch);
     await touch.locator('#close').tap();

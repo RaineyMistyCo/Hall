@@ -16,6 +16,8 @@
         if(desk.tool){
           const stroke=desk.applyTool(item,point);
           if(stroke)desk.save();
+        }else if(item.setSide){
+          desk.edit(()=>{desk.raise(item);item.setSide(!item.state.reverse);});
         }else desk.interact(item,point).tap?.();
       };
       button.onkeydown=e=>{
@@ -40,10 +42,33 @@
         });
       };
       container.append(button);
+      for(const link of item.backLinks || []){
+        const a=document.createElement('a');
+        a.href=link.to?desk.context(item).link(link.to):link.href;
+        if(link.download)a.download='';
+        a.textContent=link.label;
+        a.onfocus=()=>{
+          item.focusRegion=link.rect;
+          item.invalidate();button.onfocus();
+        };
+        a.onblur=()=>{
+          item.focusRegion=null;
+          item.invalidate();button.onblur();
+        };
+        container.append(a);
+        link.anchor=a;
+      }
       buttons.set(item,button);
     }
     return ()=>{
-      for(const [item,button] of buttons)button.hidden=!desk.items.includes(item);
+      for(const [item,button] of buttons){
+        button.hidden=!desk.items.includes(item);
+        if(!item.backLinks)continue;
+        const back=!!item.state.reverse;
+        button.setAttribute('aria-pressed',String(back));
+        button.setAttribute('aria-label',back?item.backDescription+' · 翻回正面':item.name+' · 翻面');
+        for(const link of item.backLinks)link.anchor.hidden=button.hidden || !back;
+      }
     };
   };
 })();
