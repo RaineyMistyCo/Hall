@@ -47,6 +47,9 @@
       desk.remember();
       g.action.grab?.();
       g.members=desk.raise(g.item);
+      // Keep the grip on the pressed member, but use the anchor's drop behavior.
+      g.source=g.members.find(i=>i.id===desk.bundle.at(-1)) || g.item;
+      if(g.source!==g.item)g.action=interact(g.source,g.source);
       g.mode=mode;
       if(g.item.thumbnail && mode!=='turn'){
         g.over=transfer.dropZone();
@@ -108,20 +111,11 @@
       if(Math.hypot(x+t*dx,y+t*dy)*desk.layout.scale<4)return;
       desk.turn(g.item,Math.atan2(x*dy-y*dx,x*(x+dx)+y*(y+dy)),g.members);
     }
-    function sample(item,probe){
-      const point=probe?H.globalPoint(item,probe):item;
-      const points=probe?.points?.map(p=>H.globalPoint(item,p)) || [point];
-      const radius=(probe?.radius??0)*item.size;
-      const below=desk.items.filter(i=>i!==item && !i.lifted &&
-        points.some(p=>H.contains(i,p,radius/i.size)));
-      return {point,below,hit:desk.contact(below.at(-1),point)};
-    }
-    function contact({item,action}){
-      const {probe}=action;
-      return Array.isArray(probe)?probe.map(p=>sample(item,p)):sample(item,probe);
+    function contact({source,action,members}){
+      return desk.probe(source,action.probe,members);
     }
     function travel(g,p,e){
-      const {item,action}=g;
+      const {item,source,action}=g;
       if(g.mode==='twist'){
         const second=e.pointerId===g.second.id;
         const pivot=second?g.p:g.second.p;
@@ -140,15 +134,15 @@
           label.hidden=!text;
           if(text){
             label.textContent=text;
-            const x=item.x*desk.layout.scale,y=item.y*desk.layout.scale;
+            const x=source.x*desk.layout.scale,y=source.y*desk.layout.scale;
             label.style.left=H.clamp(x,78,innerWidth-78)+'px';
             label.style.top=(y<100?y+68:y-68)+'px';
             label.style.transform='translate(-50%,-50%)';
           }
         }
         if(action.accepts){
-          const target=top(item,item);
-          const next=action.accepts(desk.contact(target,item))?target:null;
+          const target=top(source,source);
+          const next=action.accepts(desk.contact(target,source))?target:null;
           if(next!==desk.target){desk.target=next;redraw();}
         }
       }

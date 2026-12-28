@@ -65,27 +65,34 @@
     hit:new Path2D('M0 79L76 0H96V20L20 99H0Z'),
     group:'clips',properties:H.portable,compose,
     interact(p,ctx){
-      if(ctx.joined())return {
-        hint:'回形针 · 拖动整叠，点一下松开',
-        tap(){
-          ctx.edit(ctx.detach);
-          ctx.say('已松开回形针');
-        }
-      };
+      const joined=ctx.joined();
+      function fasten(sheets){
+        const total=ctx.join(sheets);
+        ctx.say(joined?`又夹住 ${sheets.length} 件 · 共 ${total} 件`:`已夹住 ${total} 件 · 点回形针松开`);
+      }
       return {
         probe:bends,
-        hint:'回形针 · 两端都能夹',
-        tap:()=>ctx.say(tip),
+        hint:joined?'回形针 · 拖到纸边继续夹，点一下松开':'回形针 · 两端都能夹，点一下夹住',
+        tap(){
+          if(joined){
+            ctx.edit(ctx.detach);
+            ctx.say('已松开 · 再点回形针夹住');
+            return;
+          }
+          const {sheets}=caught(ctx.probe(bends));
+          if(!sheets.length){ctx.say(tip);return;}
+          ctx.edit(()=>fasten(sheets));
+        },
         preview(contact){
           const {sheets,both}=caught(contact);
           if(!sheets.length)return '';
+          if(joined)return `松手再夹 ${sheets.length} 件`;
           return both?`两端共夹 ${sheets.length} 件`:`松手夹住 ${sheets.length} 件`;
         },
         drop(contact){
           const {sheets}=caught(contact);
-          if(!sheets.length){ctx.say(tip);return;}
-          ctx.join(sheets);
-          ctx.say(`已夹住 ${sheets.length} 件 · 点回形针松开`);
+          if(sheets.length)fasten(sheets);
+          else if(!joined)ctx.say(tip);
         }
       };
     }

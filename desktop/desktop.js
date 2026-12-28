@@ -45,12 +45,10 @@
         raise:()=>desk.raise(item),
         moveBy:(dx,dy)=>desk.move(item,item.x+dx,item.y+dy),
         rotate:radians=>desk.edit(()=>{desk.raise(item);desk.turn(item,radians);}),
+        probe:shape=>desk.probe(item,shape),
         joined:()=>desk.bundle.includes(item.id),
         detach:()=>{if(desk.bundle.includes(item.id))desk.bundle=[];},
-        join:others=>{
-          desk.bundle=[...others.map(i=>i.id),item.id];
-          desk.raise(item);
-        }
+        join:others=>desk.join(item,others)
       };
     }
     const interact=(item,p)=>item.interact?.(H.localPoint(item,p),context(item)) || {};

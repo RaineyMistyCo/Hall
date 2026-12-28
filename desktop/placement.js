@@ -4,11 +4,19 @@
   H.placement=desk=>{
     const group=item=>desk.bundle.includes(item.id)
       ?desk.items.filter(i=>desk.bundle.includes(i.id)):[item];
-    function raise(item){
-      const set=group(item);
+    function raise(item,set=group(item)){
       if(!set.every((i,n)=>i===desk.items[desk.items.length-set.length+n]))
         desk.items=[...desk.items.filter(i=>!set.includes(i)),...set];
       return set;
+    }
+    function join(item,others){
+      // Preserve the stack order even when the two ends meet it in different orders.
+      const selected=new Set([...group(item),...others]);
+      const members=desk.items.filter(i=>i!==item && selected.has(i));
+      members.push(item); // The joint anchor is always last.
+      desk.bundle=members.map(i=>i.id);
+      raise(item,members);
+      return members.length-1;
     }
     function move(item,x,y,members=group(item)){item.move?.(x,y,members,desk.layout);}
     function turn(item,radians,members=group(item)){item.turn?.(radians,members);}
@@ -28,6 +36,18 @@
       return {surface:item.surface,point:H.localPoint(item,point),angle:item.angle,
         scale:(desk.layout.portrait ? .8 : 1)/item.size};
     }
-    return {group,raise,move,turn,take,place,top,contact};
+    // Taps and drops share the same geometry. A moving group cannot hit itself.
+    function probe(item,shape,members=group(item)){
+      const candidates=desk.items.filter(i=>!i.lifted && !members.includes(i));
+      function sample(part){
+        const point=part?H.globalPoint(item,part):item;
+        const points=part?.points?.map(p=>H.globalPoint(item,p)) || [point];
+        const radius=(part?.radius??0)*item.size;
+        const below=candidates.filter(i=>points.some(p=>H.contains(i,p,radius/i.size)));
+        return {point,below,hit:contact(below.at(-1),point)};
+      }
+      return Array.isArray(shape)?shape.map(sample):sample(shape);
+    }
+    return {group,raise,join,move,turn,take,place,top,contact,probe};
   };
 })();
