@@ -18,8 +18,7 @@
   <link rel="stylesheet" href="hall.css?v=950a4e308b4d">
   <link rel="stylesheet" href="properties/page-tools.css?v=22c2984ef630">
   <link rel="stylesheet" href="entities/map/map.css?v=fbb24ceae8cd">
-  <link rel="stylesheet" href="entities/passport/passport.css?v=4266b794f003">
-  <link rel="stylesheet" href="entities/book/book.css?v=54a1d61e6eeb">
+  <link rel="stylesheet" href="entities/book/book.css?v=d86c67d0e117">
   <link rel="stylesheet" href="inventory/inventory.css?v=ed18781a14e1">
   <script>
     document.documentElement.classList.add('loading');
@@ -39,21 +38,22 @@
   <script defer src="properties/flat.js?v=b33c44877c87"></script>
   <script defer src="properties/storable.js?v=ce9e57d38cfc"></script>
   <script defer src="properties/stampable.js?v=c96097d943e0"></script>
-  <script defer src="properties/reversible.js?v=d361cfb2f585"></script>
+  <script defer src="properties/reversible.js?v=261f5fd2678e"></script>
   <script defer src="properties/writable.js?v=8cdabb38ebfe"></script>
   <script defer src="properties/erasable.js?v=efd0215c5629"></script>
   <script defer src="entities/card/card.js?v=8d3ede7ed61a"></script>
-  <script defer src="entities/passport/paper.js?v=754bd7fdaf95"></script>
-  <script defer src="entities/passport/passport.js?v=3db2f8ee8a9c"></script>
+  <script defer src="entities/passport/print.js?v=fa5adbac10a3"></script>
+  <script defer src="entities/passport/paper.js?v=ca5e863a3cf2"></script>
+  <script defer src="entities/passport/passport.js?v=8419e7938565"></script>
   <script defer src="entities/postcards/postcards.js?v=9c1aedc76001"></script>
   <script defer src="entities/map/map.js?v=b4bfd3cb5c64"></script>
   <script defer src="entities/book/paper.js?v=eee80ed3ff2a"></script>
   <script defer src="entities/book/cover.js?v=add81af60a72"></script>
-  <script defer src="entities/book/book.js?v=8e6d2268a293"></script>
-  <script defer src="entities/note/note.js?v=9d5b55fdbe4d"></script>
+  <script defer src="entities/book/book.js?v=17c46cf8014b"></script>
+  <script defer src="entities/note/note.js?v=da79b0d9f78b"></script>
   <script defer src="entities/ticket/ticket.js?v=5c16fead04c2"></script>
   <script defer src="entities/pencil/body.js?v=ea192616e181"></script>
-  <script defer src="entities/pencil/pencil.js?v=533e371c87c6"></script>
+  <script defer src="entities/pencil/pencil.js?v=8d6c9c36d892"></script>
   <script defer src="entities/stamp/rain-cloud.js?v=a988a8eb01c6"></script>
   <script defer src="entities/stamp/round-wood.js?v=b6d5d077d0a7"></script>
   <script defer src="entities/stamp/press.js?v=fc6842d2ef48"></script>
@@ -61,8 +61,9 @@
   <script defer src="entities/pad/case.js?v=aa13995b7856"></script>
   <script defer src="entities/pad/pad.js?v=da1c2073f503"></script>
   <script defer src="entities/clip/clip.js?v=3b9cba785690"></script>
-  <script defer src="entities/lens/lens.js?v=954716919122"></script>
-  <script defer src="entities/leaf/leaf.js?v=122d2f99b2cb"></script>
+  <script defer src="entities/lens/frame.js?v=d7aac7b1eedf"></script>
+  <script defer src="entities/lens/lens.js?v=7318a21c9889"></script>
+  <script defer src="entities/leaf/leaf.js?v=68f4f68a1b66"></script>
   <script defer src="entities/coins/coins.js?v=63f515c25ff7"></script>
   <script defer src="entities/gear/gear.js?v=a1023ffe855c"></script>
   <script defer src="entities/ink/cap.js?v=cf54f574e4f5"></script>
@@ -72,13 +73,13 @@
   <script defer src="core/history.js?v=29ba75b1ba82"></script>
   <script defer src="desktop/spatial.js?v=aa7eb195df59"></script>
   <script defer src="desktop/placement.js?v=52e730941792"></script>
-  <script defer src="desktop/renderer.js?v=95660d10e5e3"></script>
+  <script defer src="desktop/renderer.js?v=3a72357077f2"></script>
   <script defer src="desktop/desktop.js?v=628ba547bca7"></script>
-  <script defer src="desktop/interaction.js?v=3a8075c00dc7"></script>
-  <script defer src="desktop/keyboard.js?v=c1e0e2f66dfe"></script>
+  <script defer src="desktop/interaction.js?v=b86f323ced53"></script>
+  <script defer src="desktop/keyboard.js?v=fd638e4bbaa1"></script>
   <script defer src="inventory/groups.js?v=4f1b82381b5a"></script>
   <script defer src="inventory/inventory.js?v=820d1682dadd"></script>
-  <script defer src="app.js?v=16e47d6e62d1"></script>
+  <script defer src="app.js?v=2794d8cff80f"></script>
 </head>
 <body>
   <main>
@@ -138,7 +139,7 @@
         <a id="contact" href="mailto:tic128@pitt.edu"><span>Contact</span>联系我</a>
       </nav>
       <div id="help" hidden>
-        <p>轻点名片、明信片或车票翻面，点背面链接打开，点空白处翻回。拖动摆放，双指旋转，或按住 Shift 拖动。轻点护照或从右缘向左翻开，点「翻阅个人档案」访问 Profile，点内页空白处合上。点铅笔或放大镜即可使用。</p>
+        <p>拖动物品摆放，双指旋转或按住 Shift 拖动。轻点纸片或银杏叶翻面，夹住时先点回形针松开。点护照翻开，点右页 Profile 访问档案。点手稿拿起，点书外空白处放回。拿起铅笔后，点笔的另一端或滚动滚轮切换书写和擦除。</p>
         <p>拖动手稿书页或按左右方向键翻页。第一页往前翻、最后一页往后翻都能合书。合上后书仍在手里，点一下书封或反向拖动就能翻开。点 × 或按 Esc 原样放回桌面，收进抽屉后封面朝上。</p>
         <p>点印章拿起，滚轮转动印纹。可以盖在纸边、两张纸的接缝或银杏叶上。点红色印泥补色，点空桌面侧放，点黄铜托碗放回。空手点盒盖开合，拿着印章可以在盖子两面试印。</p>
         <p>把印章放回托碗，拿起时能看到碗底的浅印。把便笺或车票压在盒盖内侧的印迹上，翻面看看纸背。大纸片会被边沿架住，可以试试合上盒盖，在外侧转印。</p>

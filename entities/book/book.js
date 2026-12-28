@@ -90,18 +90,20 @@
   }
   function read(ctx){
     const {root,signal,viewer,onClose}=ctx.show('sketch','<h2 id="title" class="sr">机械鸟手稿</h2>'+
-      '<figure aria-label="左右拖动或按方向键翻页。合书后可点按或拖动硬封重新打开，按 Esc 放回桌面。"></figure>'+
+      '<figure aria-label="点按或拖动书封打开，左右拖动或按方向键翻页。点书外空白处或按 Esc 放回桌面。"></figure>'+
       '<span class="sr" aria-live="polite"></span>');
     const figure=root.querySelector('figure');
     const status=root.querySelector('span');
     const reduced=matchMedia('(prefers-reduced-motion: reduce)');
     const options={signal};
+    const outline=document.createElement('canvas').getContext('2d');
+    const topEdge=paper.local(0,0).y;
     let drag,leaf,frame,flight;
     const openingSide=()=>book.state.cover==='front'?1:-1;
     function announce(){
       if(book.state.cover){
         const front=book.state.cover==='front';
-        status.textContent=(front?'封面朝上，向左':'封底朝上，向右')+'翻开，按 Esc 放回桌面';
+        status.textContent=(front?'封面朝上，向左':'封底朝上，向右')+'翻开，点空白处或按 Esc 放回桌面';
         figure.dataset.cover=book.state.cover;
         delete figure.dataset.page;
         return;
@@ -127,19 +129,30 @@
       figure.dataset.turn=side>0?'next':'previous';
     }
     // Move just the folded volume between the reader and its real desk pose.
-    function travel(node,enter,done){
-      if(reduced.matches || !ctx.origin)return done();
+    function travel(enter){
+      if(reduced.matches || !ctx.origin){
+        if(!enter)viewer.close();
+        return;
+      }
+      if(flight){flight.playbackRate=-1;return;}
       const origin=ctx.origin(),b=figure.getBoundingClientRect();
       const dx=origin.x-b.left-b.width/2,dy=origin.y-b.top-b.height/2;
       const pose='translate('+dx+'px,'+dy+'px) rotate('+origin.angle+'rad) scale('+origin.scale*spreadWidth/b.width+')';
-      flight=node.animate([{transform:pose},{transform:'none'}],{
-        duration:225,easing:'ease-in-out',direction:enter?'normal':'reverse',fill:'both'
+      flight=book.face.animate([{transform:pose},{transform:'none'}],{
+        duration:225,easing:'ease-in-out',fill:'both'
       });
+      if(!enter){flight.currentTime=225;flight.playbackRate=-1;}
       flight.onfinish=()=>{
         if(!viewer.open || signal.aborted)return;
+        const returning=flight.playbackRate<0;
         flight.cancel();
-        flight=null;done();
+        flight=null;
+        if(returning)viewer.close();
       };
+    }
+    function putBack(){
+      if(!book.state.cover || drag || leaf)return viewer.close();
+      travel(false);
     }
     function finish(commit){
       cancelAnimationFrame(frame);frame=0;
@@ -178,6 +191,11 @@
       const rect=figure.getBoundingClientRect();
       return paper.local((e.clientX-rect.left)*spreadWidth/rect.width,(e.clientY-rect.top)*book.h/rect.height);
     }
+    // The figure always has room for a full spread. Only the visible binding,
+    // pages and ribbon count as book, including when the cover is centred.
+    function onBook(p){
+      return outline.isPointInPath(book.path,p.x+book.w/2,p.y-topEdge);
+    }
     function direction(p){
       if(book.state.cover){
         return Math.abs(p.x)<cover.w/2 && Math.abs(p.y)<paper.top?openingSide():0;
@@ -188,7 +206,7 @@
     function move(e){
       const p=position(e);
       if(!drag){
-        if(!leaf && e.pointerType!=='touch')figure.style.cursor=direction(p)?'grab':'';
+        if(!leaf && e.pointerType!=='touch')figure.style.cursor=direction(p) && onBook(p)?'grab':'';
         return;
       }
       if(drag.id!==e.pointerId)return;
@@ -208,20 +226,26 @@
       });
     }
     figure.addEventListener('pointerdown',e=>{
-      if(drag || leaf || flight || !e.isPrimary || e.button!==0)return;
-      const origin=position(e),side=direction(origin);
-      if(!side)return;
+      if(drag || leaf || !e.isPrimary || e.button!==0)return;
+      const origin=position(e),inside=onBook(origin);
+      const side=inside?direction(origin):0;
+      if(inside && (!side || flight))return;
       e.preventDefault();
       figure.setPointerCapture(e.pointerId);
-      drag={id:e.pointerId,origin,side};
-      figure.style.cursor='grabbing';
+      drag={id:e.pointerId,origin,side,pressX:e.clientX,pressY:e.clientY};
+      if(side)figure.style.cursor='grabbing';
     },options);
     figure.addEventListener('pointermove',move,options);
     figure.addEventListener('pointerup',e=>{
       if(drag?.id!==e.pointerId)return;
       move(e);
-      const {origin,side}=drag;
+      const {origin,side,pressX,pressY}=drag;
       const p=position(e);
+      if(!side){
+        drag=null;
+        if(!onBook(p) && Math.hypot(e.clientX-pressX,e.clientY-pressY)<10)putBack();
+        return;
+      }
       const tap=!leaf && (book.state.cover || Math.abs(origin.x)>paper.width*.83) &&
         Math.hypot(p.x-origin.x,p.y-origin.y)<6;
       if(tap)start(side,origin.y);
@@ -236,16 +260,12 @@
       e.preventDefault();
       start(side,205);settle(true);
     },options);
-    onClose(()=>{
-      if(!book.state.cover || drag || leaf)return viewer.close();
-      if(!flight)travel(book.face,false,()=>viewer.close());
-    });
+    onClose(putBack);
     signal.addEventListener('abort',()=>finish(false));
     announce();
     if(book.state.cover){
       viewer.classList.add('case-entry');
-      board(-openingSide(),true);
-      travel(leaf.rig,true,()=>settle(true));
+      travel(true);
     }
   }
 })();

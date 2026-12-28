@@ -81,6 +81,7 @@
       if(item.shortcut)el(item.shortcut).onclick=e=>{
         e.preventDefault();
         el('viewer').close();inventory.close();desk.activate(null);
+        if(desk.bundle.includes(item.id) && !item.state.reverse)return desk.say('先点回形针松开，再翻面查看');
         desk.edit(()=>{
           if(inventory.items.includes(item))desk.place(inventory.remove(item));
           desk.raise(item);

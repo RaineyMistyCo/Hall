@@ -30,11 +30,7 @@
   border-radius:6%;
 }
 .sketch-hard.back .sketch-cast { background:linear-gradient(to left,#281306a6,#3e1a0855 80%,transparent); }
-#viewer.sketch #close { top:-.55rem;right:-.35rem; }
-@media(max-width:590px){
-  #viewer.sketch #close { top:-3rem;right:0; }
-}
+#viewer.sketch #close { display:none; }
 @media(max-height:510px) and (orientation:landscape) {
   #viewer.sketch figure { width:min(88vw,124dvh); }
-  #viewer.sketch #close { top:0;right:-.7rem; }
 }

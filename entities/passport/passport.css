@@ -1,7 +1,0 @@
-/* Only the paper casts a shadow while the leaf crosses the spine. */
-.desk-pieces > div:has(> [data-entity="passport"]:is([data-fold="opening"],[data-fold="closing"],[data-fold="dragging"])) > .desk-shadow {
-  visibility:hidden;
-}
-.desk-pieces [data-entity="passport"]:is([data-fold="opening"],[data-fold="closing"],[data-fold="dragging"]) canvas {
-  filter:drop-shadow(2px 3px 3px #3215046b);
-}

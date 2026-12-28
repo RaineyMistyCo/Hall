@@ -8,9 +8,9 @@
   },
   "app.js": {
     "status": "editable",
-    "version": "2.0.32",
+    "version": "2.0.33",
     "files": {
-      "app.js": "16e47d6e62d19d338eb33b0a0d4387083921616424aa94b0f0ad6ae042f1dd0d"
+      "app.js": "2794d8cff80f80f8453e8af871507f2001ea71b037289825a1781e302c1be601"
     }
   },
   "art/book": {
@@ -107,16 +107,16 @@
   },
   "desktop/interaction": {
     "status": "preserve",
-    "version": "2.0.32",
+    "version": "2.0.33",
     "files": {
-      "desktop/interaction.js": "3a8075c00dc7e92eac4d340b11770463d6a797ce4f265898ba56418a5825f3dc"
+      "desktop/interaction.js": "b86f323ced5382b7c33978b3ad73e3245a9f74d59e5b259a09af6ffec8d2562e"
     }
   },
   "desktop/keyboard": {
     "status": "preserve",
-    "version": "2.0.27",
+    "version": "2.0.33",
     "files": {
-      "desktop/keyboard.js": "c1e0e2f66dfe26031e42075da95f77b54eb0d2b27c482ab180e00f41c0c4a03d"
+      "desktop/keyboard.js": "fd638e4bbaa1365ab2f372da485656d1591befd7305d2cf723e3d11b6097286e"
     }
   },
   "desktop/placement": {
@@ -128,9 +128,9 @@
   },
   "desktop/renderer": {
     "status": "locked",
-    "version": "2.0.27",
+    "version": "2.0.33",
     "files": {
-      "desktop/renderer.js": "95660d10e5e3821a0a1ff6c1113b427493d182dbe3fc916f7afdf196a7a429db"
+      "desktop/renderer.js": "3a72357077f27812f4672534196e8b861682228c6358a93c08da92b84fc238dc"
     }
   },
   "desktop/spatial": {
@@ -142,11 +142,11 @@
   },
   "entities/book": {
     "status": "locked",
-    "version": "2.0.26",
+    "version": "2.0.33",
     "files": {
       "entities/book/binding.webp": "eb3081a88379c8d4055fa353c1831e293b0cb26d45b0dca092dc33361b4953c1",
-      "entities/book/book.css": "54a1d61e6eebafd0676f0f35a65c3d915ec82c3a8a5d2c6df756cc24e094d574",
-      "entities/book/book.js": "8e6d2268a293d2495dd0d3a1ce8eab1b728326fbc29f829fef96904aef4247e1",
+      "entities/book/book.css": "d86c67d0e117ff4d8cd1eac14d74add312d2d578e2b781d7dda0a5050196a625",
+      "entities/book/book.js": "17c46cf8014b04748d0dc1f378bebfecea2e239d597a3a7f94a2fc51c61ae007",
       "entities/book/cover.js": "add81af60a726472c4b6aae2849b2ea819c6fdba18ddf258ca2e542e30a74857",
       "entities/book/paper.js": "eee80ed3ff2a83061666532807fb0b21621fe7b2c9493e46abd7f8430cf8e69e"
     }
@@ -192,16 +192,18 @@
   },
   "entities/leaf": {
     "status": "locked",
-    "version": "2.0.11",
+    "version": "2.0.33",
     "files": {
-      "entities/leaf/leaf.js": "122d2f99b2cb747fe11f3fdad1d7a000008fd426b23bd2f86cfc87221ac7c05d"
+      "entities/leaf/leaf.js": "68f4f68a1b663153c2aa81e0e8b5752b84119ad23383584ba04ddaff9700bdc7"
     }
   },
   "entities/lens": {
     "status": "locked",
-    "version": "2.0.22",
+    "version": "2.0.33",
     "files": {
-      "entities/lens/lens.js": "954716919122f6815b161a4fe6a980ae8b54128b1bdac6b183377da01c6b591d"
+      "entities/lens/frame.js": "d7aac7b1eedf0db828548e99ca9c42641eeaf035792629db53948854e85b47a3",
+      "entities/lens/lens.js": "7318a21c988910543fe8db64c958d051016d127af7ae0ff4f396a8da82de72ac",
+      "entities/lens/materials.webp": "c04a1c92f77fcdff502d5af9d24bcf87bf01462f8e18ddbd839516139469dc6b"
     }
   },
   "entities/map": {
@@ -214,9 +216,9 @@
   },
   "entities/note": {
     "status": "locked",
-    "version": "2.0.0",
+    "version": "2.0.33",
     "files": {
-      "entities/note/note.js": "9d5b55fdbe4d62e979b984367f5a175c53b7dbf55eb17149e3dfc0404d76d4a0"
+      "entities/note/note.js": "da79b0d9f78b6fc8bfe31c82d675a169f586c56ae3d1012bbe096ccf8196c4b2"
     }
   },
   "entities/pad": {
@@ -230,20 +232,21 @@
   },
   "entities/passport": {
     "status": "locked",
-    "version": "2.0.32",
+    "version": "2.0.33",
     "files": {
       "entities/passport/cover.webp": "2bbdd028456e5edf26f73b6decc8878e1e70db31fceb5f7d9be659758c399ea1",
-      "entities/passport/paper.js": "754bd7fdaf95ec4f711fcf6a3e7f4ffa2f177929a1a7f0161d4b5319eccc6995",
-      "entities/passport/passport.css": "4266b794f003a0b222c243cfa054c9162374b5090430bc7e526e03cc984ced49",
-      "entities/passport/passport.js": "3db2f8ee8a9c0391974479c2f6a9aadd18765f89c7c786cdc293f362b68ced0d"
+      "entities/passport/paper.js": "ca5e863a3cf2f6d8da0d63f4072894898484afae0d730297f15df0c129e6c020",
+      "entities/passport/passport.js": "8419e7938565fea5fb328f803650c0a3cf3e3eb441d6583b68e571df818a22d3",
+      "entities/passport/print.js": "fa5adbac10a3b5964c842fee4d1f8b92e323b644011b5ce0fe6d8232323cea94",
+      "entities/passport/traveler.webp": "5da46de835d4994cf3e23856098f237481437359eb4db36d1f20eb2d7ff50cc0"
     }
   },
   "entities/pencil": {
     "status": "locked",
-    "version": "2.0.32",
+    "version": "2.0.33",
     "files": {
       "entities/pencil/body.js": "ea192616e18135195d0c91bce276afeb9dcfa2612f1cd160b8821c8776f3abbf",
-      "entities/pencil/pencil.js": "533e371c87c62635d5a8f83fcefdda6c0406d4f0834650e725ed07a2131da658",
+      "entities/pencil/pencil.js": "8d6c9c36d892c27507802da0ff172539197a2364339763f602354535f7beddc3",
       "entities/pencil/pencil.webp": "88eb485f608c3e5397ddaafc1d35473b7ff6a743efebdb2aaa04f36171763978"
     }
   },
@@ -283,9 +286,9 @@
   },
   "index.html": {
     "status": "preserve",
-    "version": "2.0.32",
+    "version": "2.0.33",
     "files": {
-      "index.html": "512290275e6f289276ecf2f7a4c96464577c65a9142368e6ccaf67cc9d743921"
+      "index.html": "2b92420636c67966288b622daa59ac38edb8c911881c965b1b262a8921e369f9"
     }
   },
   "inventory/groups": {
@@ -312,9 +315,9 @@
   },
   "previews": {
     "status": "editable",
-    "version": "2.0.32",
+    "version": "2.0.33",
     "files": {
-      "previews/objects.html": "23994016c0bd051dc71d9601c398efefdaa360ae33b7997467b083e079f6e928"
+      "previews/objects.html": "e62305a3c19c598e95d261d87d09e9058f0f210a962ae857a4c95261c0283079"
     }
   },
   "properties/erasable": {
@@ -376,9 +379,9 @@
   },
   "properties/reversible": {
     "status": "preserve",
-    "version": "2.0.20",
+    "version": "2.0.33",
     "files": {
-      "properties/reversible.js": "d361cfb2f58569173c99b284e627e8da1f8415bc9ec0c5b4a7f7201523022e91"
+      "properties/reversible.js": "261f5fd2678ed0283e3e575ea51390643a201d1965f20f133dd51d30f18ab4f0"
     }
   },
   "properties/rotatable": {
@@ -411,19 +414,19 @@
   },
   "tests": {
     "status": "preserve",
-    "version": "2.0.32",
+    "version": "2.0.33",
     "files": {
       "tests/blot.cjs": "e33c69ccb12e0ed5385ce3a9e812f8c0a6f10c3089da5a4fcbf7f1fb161d2aee",
-      "tests/book.cjs": "ca7bfbfe14d19fadb175f556386087ab4e3762f6c029f588da689593ed30a02a",
+      "tests/book.cjs": "eb98a77f52cade51c4911fd40d70cbe678ec4d804e27533e95f049cf7832b321",
       "tests/boundaries.cjs": "8987690a9755fa8e419b16f38b8cced87dabb38b6a19fd1be18b446023b5c4a3",
-      "tests/browser.cjs": "811967961626dbeb6a777e9ee04379fe971f8075864fb34cf9c34d1065b33698",
+      "tests/browser.cjs": "9d505d513146af1b535c57a4586cf3c96277886be652418b5b65007af306faae",
       "tests/cache.cjs": "a02bde8a9fb88c9e4027c04e516edd8bd48a9d18ce202cf9e43b3a6673d1058a",
-      "tests/clip.cjs": "e09058e8a0acbc09ac80bd12a446e80ae45c93a8f7e8e746d21fd9355ae120a3",
-      "tests/gestures.cjs": "f6dcb24db13474a14fb905732a8fd597e8a9e28069770995886b0e830fe6f1ff",
+      "tests/clip.cjs": "55a10d720c4c58499bc549fff58ef55cfeb6ff35c49299c30dd3ea59d71fd7fd",
+      "tests/gestures.cjs": "9f4790121506f440353a89c69d77adb8b0cc51811716202a9a2a4ee74b628ba0",
       "tests/ink.cjs": "17960eeb4e3b1b7d3be567ca7d75f105aab5bb34d511024855a89b7226f34e1a",
-      "tests/inventory.cjs": "65d231644df8d026fc2cb9f2e2931991fed3c45e87b926e1984ff66b07e72c58",
+      "tests/inventory.cjs": "edc4a047cbdfc36569e3c778462594b0948a01a4ea95097582e3cfe9f1362db9",
       "tests/pad.cjs": "17ad7d6bbeace8a91245e3dd641ef796b4b2cbd167da8357c4b4b6236467b240",
-      "tests/pencil.cjs": "6ed97e7a16072dd2d14db2f761c4a54bb5abdbdc33959b3ec9dddaf175d3e06e",
+      "tests/pencil.cjs": "dbadb5d74d20d324563855ebf81cc2642ba74da5dbb5ac81f970d6489abcaa6b",
       "tests/press.cjs": "e9d3cad7019330e1623bfac560ca3613360232781c37f17b5c4f28b78b07ef09",
       "tests/stamp.cjs": "a97f68e8ea2e7790a14fcd1f40739ffd99d9528751e6531d611916cc1f5e805c"
     }

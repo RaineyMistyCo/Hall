@@ -1,4 +1,4 @@
-// Both sides share one pose, one outline and the sheet's two sets of marks.
+// Both sides share one pose and keep their marks separate.
 (() => {
   'use strict';
   const H=window.Hall;
@@ -35,6 +35,7 @@
       const link=back && links.find(({rect:[x,y,w,h]})=>
         p.x>=x && p.x<=x+w && p.y>=y && p.y<=y+h);
       if(link)return {cursor:'pointer',hint:link.label,tap:()=>link.anchor.click()};
+      if(ctx.joined())return {hint:'已夹住 · 拖动整叠'};
       return {
         hint:item.name.split(' · ')[0]+(back?' · 翻回正面':' · 翻面'),
         tap:()=>ctx.edit(()=>{ctx.raise();item.setSide(!back);})

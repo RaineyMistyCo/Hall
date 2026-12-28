@@ -17,6 +17,7 @@
           const stroke=desk.applyTool(item,point);
           if(stroke)desk.save();
         }else if(item.setSide){
+          if(desk.bundle.includes(item.id))return;
           desk.edit(()=>{desk.raise(item);item.setSide(!item.state.reverse);});
         }else desk.interact(item,point).tap?.();
       };
@@ -69,8 +70,9 @@
         }
         if(!item.backLinks)continue;
         const back=!!item.state.reverse;
+        const side=back?item.backDescription:item.name;
         button.setAttribute('aria-pressed',String(back));
-        button.setAttribute('aria-label',back?item.backDescription+' · 翻回正面':item.name+' · 翻面');
+        button.setAttribute('aria-label',side+' · '+(desk.bundle.includes(item.id)?'已夹住':back?'翻回正面':'翻面'));
         for(const link of item.backLinks)link.anchor.hidden=button.hidden || !back;
       }
     };

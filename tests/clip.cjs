@@ -39,6 +39,11 @@ const key='rm.hall.desk.1';
     await mouse.click(788,692);
     assert.deepEqual((await state()).bundle,[],'Tapping an outer rim miss cannot force a grip');
     await place(788,692,788,672,one,/1 件/);
+    const clipped=await state();
+    await mouse.click(788,466);
+    await page.locator('[data-id=card]').press('Enter');
+    await page.locator('#drawer').click();await page.locator('#contact').click();
+    assert.deepEqual(await state(),clipped,'Neither tapping nor shortcuts can flip a clipped card');
     await mouse.click(788,672);
     assert.deepEqual((await state()).bundle,[]);
     await page.touchscreen.tap(788,672);
@@ -59,6 +64,8 @@ const key='rm.hall.desk.1';
     await page.locator('#drawer').click();await page.locator('#reset').click();
     const leaf=['leaf','clip'],pair=['train',...leaf],trio=['card',...pair],four=['mill',...trio];
     await place(888,786,1030,789,leaf,/1 件/);
+    await page.touchscreen.tap(1000,727);
+    assert.equal((await state()).items.find(i=>i.id==='leaf').reverse,false);
     // Grab the leaf away from the clip. The preview belongs to the clip and
     // crossing a postcard is reversible all the way up to pointer release.
     const startLeaf=await positions();
@@ -126,6 +133,10 @@ const key='rm.hall.desk.1';
     await drag(1140,698,1140,704);
     const bundle=['note','ticket','lake','train','mill','card','map','clip'];
     assert.deepEqual((await state()).bundle,bundle,'The single bend can lead after a half turn');
+    const locked=await state();
+    for(const id of ['note','ticket','lake','train','mill','card'])
+      await page.locator('#objects [data-id='+id+']').press('Enter');
+    assert.deepEqual(await state(),locked,'No sheet can turn over inside the stack');
     await mouse.click(1140,704);
     await rotate(1164,680,[1164,728],[1116,728]);
     // The train postcard spans both hooks until the clip moves closer to the edge.

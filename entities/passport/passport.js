@@ -39,9 +39,11 @@
       },
       page(){return item.composite?binding:item;},
       drawSide(c){
+        const phase=turn?.phase || (item.state.open?'open':'closed');
+        if(item.element.dataset.fold!==phase)item.element.dataset.fold=phase;
         if(!item.composite)return false;
         c.save();c.transform(opened.a,opened.b,opened.c,opened.d,opened.e,opened.f);
-        if(turn)paper.draw(c,turn.faces,turn.t);
+        if(turn)paper.draw(c,turn.faces,turn.fold);
         else{
           c.drawImage(art.right,0,0,w,h);H.drawMarks(c,identity,paper.right);
           c.translate(-w,0);c.drawImage(art.left,0,0,w,h);H.drawMarks(c,lining,paper.left);
@@ -58,29 +60,46 @@
       interact
     });
   const lining=H.page(item,'lining',H.paper);
-  const identity=H.page(item,'identity',{stampable:true});
+  const identity=H.page(item,'identity',H.paper);
+  // Split a single gesture at the spine. Both halves keep page coordinates
+  // and the same pressure samples, and the whole gesture undoes in one step.
+  function acrossPages(width){
+    const writers=[lining,identity].map(page=>page.write(width));
+    let previous,side;
+    return (point,sample)=>{
+      if(!point){
+        if(previous)writers[side](null);
+        previous=null;
+        return;
+      }
+      const p=toRecord.transformPoint(point),next=Number(p.x>=0);
+      if(previous && next!==side){
+        const y=previous.y+(p.y-previous.y)*(-previous.x/(p.x-previous.x));
+        writers[side]({x:side?0:w,y},sample);
+        writers[side](null);
+        writers[next]({x:next?0:w,y},sample);
+      }
+      writers[next]({x:p.x+(next?0:w),y:p.y},sample);
+      previous=p;side=next;
+    };
+  }
+  function erase(point){
+    if(!point)return;
+    const {x,y}=toRecord.transformPoint(point);
+    (x<0?lining:identity).erase({x:x<0?x+w:x,y});
+  }
   // Desk tools report object coordinates. Convert them once at the paper
   // boundary, so old page-local marks and new desk marks stay interchangeable.
   function region(page,outline,matrix){
     const path=new Path2D();path.addPath(outline,matrix);
     const inverse=matrix.inverse();
-    const local=p=>{
-      if(!p)return null;
-      const {x,y}=inverse.transformPoint(p);
-      return {x,y};
-    };
     const surface={
-      imprintKind:page.imprintKind,
-      stamp:(p,mark)=>page.stamp(local(p),{...mark,angle:mark.angle+r})
+      imprintKind:page.imprintKind,write:acrossPages,erase,
+      stamp(p,mark){
+        const {x,y}=inverse.transformPoint(p);
+        page.stamp({x,y},{...mark,angle:mark.angle+r});
+      }
     };
-    if(page.write)surface.write=width=>{
-      const write=page.write(width);
-      return (p,sample)=>{
-        const q=local(p);
-        write(q && q.x>=0 && q.x<=w && q.y>=0 && q.y<=h?q:null,sample);
-      };
-    };
-    if(page.erase)surface.erase=p=>page.erase(local(p));
     return {path,surface};
   }
   const regions=[region(lining,paper.left,opened.translate(-w,0)),region(identity,paper.right,opened)];
@@ -89,6 +108,18 @@
   const linkPath=new Path2D();linkPath.rect(...paper.go);
   profile.path=new Path2D();profile.path.addPath(linkPath,opened);
 
+  function fold(t){
+    turn.t=t;
+    turn.fold=paper.fold(t);
+    // Cast the desk shadow from this frame's silhouette. A folded-away page
+    // never leaves a full-width mask behind the closing cover.
+    item.path=regions[1].path;
+    if(t>.5){
+      item.path=new Path2D(item.path);
+      item.path.addPath(paper.left,opened.multiply(turn.fold.matrix));
+    }
+    item.invalidate();
+  }
   function shape(){
     const wide=item.state.open || !!turn;
     Object.assign(item,wide?spread:compact);
@@ -96,8 +127,8 @@
     item.crop=wide?[3*w,h]:[w,h];
     item.path=wide?outline:front;
     item.regions=wide?regions:null;
-    item.element.dataset.fold=turn?.phase || (wide?'open':'closed');
-    item.invalidate();
+    if(turn)fold(turn.t);
+    else item.invalidate();
   }
   function setOpen(open){item.state.open=open;shape();}
   const reset=item.reset.bind(item);
@@ -124,8 +155,8 @@
       const t=clamp((now-start)/duration);
       if(t===1)finish();
       else{
-        turn.t=from+(Number(open)-from)*t*t*(3-2*t);
-        item.invalidate();frame=requestAnimationFrame(tick);
+        fold(from+(Number(open)-from)*t*t*(3-2*t));
+        frame=requestAnimationFrame(tick);
       }
       ctx.redraw();
     }
@@ -157,8 +188,8 @@
         },
         move(p){
           const progress=clamp(distance(p)/(2*grip));
-          turn.t=open?1-progress:progress;
-          item.invalidate();ctx.redraw();
+          fold(open?1-progress:progress);
+          ctx.redraw();
         },
         end(p){settle(ctx,distance(p)>grip*.55?!open:open);},
         cancel(){settle(ctx,open);}

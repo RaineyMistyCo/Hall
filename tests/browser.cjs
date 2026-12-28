@@ -78,11 +78,26 @@ const folder=process.argv[2];
       const b=Hall.entities.get('passport');return [b.x,b.y,b.size,b.angle];
     });
     const homePose=await pose(page);
+    const canvasSizes=()=>page.evaluate(()=>{
+      const p=Hall.entities.get('passport');
+      return [p.face.width,p.element.parentNode.querySelector('.desk-shadow').width];
+    });
+    const compact=await canvasSizes();
     await page.mouse.click(176,236);await folded(page,'open');
     assert.deepEqual(await pose(page),homePose);
     assert((await spot(page,-290,202))[0]<0,'The left page is allowed off screen');
     await capture('passport');
+    await page.evaluate(()=>{
+      const p=Hall.entities.get('passport');
+      const observer=new MutationObserver(()=>{
+        if(p.element.dataset.fold!=='closed')return;
+        window.closedSizes=[p.face.width,p.element.parentNode.querySelector('.desk-shadow').width];
+        observer.disconnect();
+      });
+      observer.observe(p.element,{attributes:true,attributeFilter:['data-fold']});
+    });
     await page.mouse.click(176,236);await folded(page,'closed');
+    assert.deepEqual(await page.evaluate(()=>window.closedSizes),compact,'No stale spread shadow on the first closed frame');
     // A right-edge drag can be reversed before release without changing the desk.
     const savedPose=await state();
     await page.mouse.move(354,242);
@@ -245,7 +260,7 @@ const folder=process.argv[2];
     });
     await page.locator('#objects [data-id=passport]').press('Enter');
     await folded(page,'open');
-    await page.mouse.click(...await spot(page,104,309));
+    await page.mouse.click(...await spot(page,202,297));
     assert.deepEqual(await page.evaluate(()=>visits.splice(0)),['https://profile.raineymisty.com/']);
     await page.keyboard.press('Escape');await folded(page,'closed');
     const point=async(id,x,y)=>page.evaluate(([id,x,y])=>{

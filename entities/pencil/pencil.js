@@ -3,7 +3,9 @@
   const H=window.Hall,body=H.pencilBody;
   const item=H.shapes.piece('pencil','铅笔 · 自由涂写',body.w,body.h,body.path,body.paint,{
     ready:body.ready,properties:H.portable,drawRelief:body.light,detail:1.8,
-    interact(p,ctx){return {tap:()=>ctx.activate(pencil,H.globalPoint(item,p))};}
+    interact(p,ctx){
+      return {tap:input=>ctx.activate(input==='touch' && p.y>=body.h-26?eraser:pencil,H.globalPoint(item,p))};
+    }
   });
 
   // Keep the midpoint fixed relative to the mouse throughout a half-turn.
@@ -16,6 +18,16 @@
       item.angle=tool.angle();
       ctx.moveBy(p.x+held.center.x*item.size-item.x,p.y+held.center.y*item.size-item.y);
       ctx.raise();
+    },
+    touchTap(p,anchor,scale,tool){
+      const local=H.localPoint({
+        x:anchor.x+held.center.x*item.size,y:anchor.y+held.center.y*item.size,
+        w:body.w,h:body.h,size:item.size,angle:tool.angle()
+      },p);
+      // Give the free end a fingertip-sized target, never the writing contact.
+      const y=tool===pencil?H.clamp(local.y,body.h-22,body.h):H.clamp(local.y,0,42);
+      const radius=Math.max(15/(scale*item.size),body.w/2);
+      if(Math.hypot(local.x-body.w/2,local.y-y)<=radius)return ctx=>flip(tool,ctx);
     },
     wheel,settle,release
   };
@@ -31,6 +43,20 @@
     release();
     if(flip)ctx.activate(tool===pencil?eraser:pencil);
     else ctx.redraw();
+  }
+  function flip(tool,ctx){
+    release();
+    if(ctx.reduced){ctx.activate(tool===pencil?eraser:pencil);return;}
+    const start=performance.now();
+    requested=tool===pencil?-Math.PI:Math.PI;
+    function tick(now){
+      const t=H.clamp((now-start)/220,0,1);
+      if(t===1)return settle(tool,ctx);
+      swing=requested*t*t*(3-2*t);
+      ctx.redraw();
+      frame=requestAnimationFrame(tick);
+    }
+    frame=requestAnimationFrame(tick);
   }
   function wheel(pixels,tool,ctx){
     cancelAnimationFrame(frame);
@@ -54,9 +80,10 @@
     }
     frame=requestAnimationFrame(tick);
   }
-  const hint=matchMedia('(any-hover: hover)').matches?' · 滚轮翻转 · 右键放下':' · 点桌面放下';
+  const hint=(action,end)=>matchMedia('(any-hover: hover)').matches?
+    action+' · 滚轮翻转 · 右键放下':'点'+end+'翻转 · 点桌面放下';
   const pencil={
-    owner:item,name:'铅笔',usage:'在纸上写画'+hint,
+    owner:item,name:'铅笔',usage:hint('在纸上写画','橡皮'),
     held,pointerStyle:'default',angle:()=>slope-Math.PI/2+swing,
     accepts:hit=>!!hit?.surface.write,
     apply({surface,point,scale},ctx,sample){
@@ -66,7 +93,7 @@
     }
   };
   const eraser={
-    owner:item,name:'橡皮',usage:'擦除铅笔线'+hint,
+    owner:item,name:'橡皮',usage:hint('擦除铅笔线','笔尖'),
     held,pointerStyle:'default',angle:()=>slope+Math.PI/2+swing,
     accepts:hit=>!!hit?.surface.erase,
     apply({surface,point}){

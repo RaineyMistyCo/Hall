@@ -17,6 +17,7 @@
       return true;
     },
     interact(p,ctx){
+      if(ctx.joined())return {hint:'已夹住 · 拖动整叠'};
       return {tap:()=>ctx.edit(()=>{
         this.state.reverse=!this.state.reverse;
         this.revision++;

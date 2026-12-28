@@ -39,6 +39,32 @@ const key='rm.hall.desk.1';
       const leaf=Hall.entities.get('leaf');
       return leaf.properties.stampable && !leaf.properties.writable && !leaf.properties.erasable;
     }));
+    const leafPose=()=>page.evaluate(()=>{
+      const i=Hall.entities.get('leaf');
+      const hit=x=>Hall.contains(i,Hall.globalPoint(i,{x,y:220}));
+      return [i.state.reverse,i.angle,hit(7),hit(i.w-7)];
+    });
+    const front=await leafPose();
+    assert.deepEqual(front.slice(2),[true,false]);
+    await page.mouse.click(1000,727);await frames();
+    assert.deepEqual(await leafPose(),[true,front[1],false,true]);
+    await undo();await frames();
+    assert.deepEqual(await leafPose(),front);
+    // Sample just the lighting layer in desk coordinates, without scenery.
+    assert(await page.evaluate(()=>{
+      const lens=Hall.entities.get('lens'),{x,y}=lens.underlay;
+      const c=document.createElement('canvas').getContext('2d',{willReadFrequently:true});
+      c.canvas.width=c.canvas.height=220;
+      const sample=angle=>{
+        c.clearRect(0,0,220,220);c.save();
+        c.translate(110,110);c.rotate(angle);c.translate(-x,-y);
+        lens.drawRelief(c,angle);c.restore();
+        return [c.getImageData(83,53,1,1).data[3],c.getImageData(137,167,1,1).data[3]];
+      };
+      const reference=sample(0);
+      return reference[0]>reference[1]+80 && [.47,Math.PI/2,Math.PI,-2.6].every(a=>
+        sample(a).every((v,i)=>Math.abs(v-reference[i])<3));
+    }),'The reflected window must stay fixed in desk coordinates');
     // The exposed part of the lake postcard can turn while its bottom stays under the card.
     const stack=()=>page.evaluate(()=>[...Hall.entities.values()]
       .sort((a,b)=>a.element.parentElement.style.zIndex-b.element.parentElement.style.zIndex)

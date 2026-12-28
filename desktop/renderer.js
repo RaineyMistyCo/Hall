@@ -212,11 +212,11 @@
             node.style.height=h+'px';
           }
         }
-        const shadeChanged=resized || regrouped || !!layer.grip!==!!grip;
+        const shadeChanged=resized || regrouped || layer.path!==item.path || !!layer.grip!==!!grip;
         if(shadeChanged)shade(layer,item,scale,!!grip);
         if(shadeChanged || layer.angle!==item.angle)projectShadow(layer,item.angle);
         if(moved || repaint){
-          Object.assign(layer,{x:item.x,y:item.y,w:item.w,h:item.h,angle:item.angle,z,hidden,grip,factor,resolution,
+          Object.assign(layer,{x:item.x,y:item.y,w:item.w,h:item.h,path:item.path,angle:item.angle,z,hidden,grip,factor,resolution,
             revision:item.revision,outline,reverse});
         }
       }

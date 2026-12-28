@@ -46,7 +46,7 @@
     }
     function cancel(){
       if(active?.mode==='custom')active.action.drag.cancel?.();
-      else if(active && active.mode!=='pressed')desk.rollback();
+      else if(active && active.mode!=='pressed' && active.mode!=='toolTap')desk.rollback();
       clear();
     }
     // A phone's browser chrome can resize the viewport just as a stroke starts.
@@ -85,6 +85,11 @@
       g.dx=p.x-g.item.x;
       g.dy=p.y-g.item.y;
     }
+    function useTool(e,p){
+      if(desk.tool.held){desk.pointer=p;redraw([]);}
+      const item=top(p),move=desk.applyTool(item,p,e.button===2,sample(e));
+      if(move)active={mode:'stroke',id:e.pointerId,item,move,p};
+    }
     function down(e){
       if(e.button!==0 && e.button!==2)return;
       hideTip();desk.focus=null;
@@ -105,13 +110,15 @@
       }
       if(!e.isPrimary || transfer.busy())return;
       canvas.setPointerCapture(e.pointerId);
+      const touch=e.pointerType==='touch';
       if(desk.tool){
-        if(desk.tool.held){desk.pointer=p;redraw([]);}
-        const item=top(p),move=desk.applyTool(item,p,e.button===2,sample(e));
-        if(move)active={mode:'stroke',id:e.pointerId,item,move,p};
+        // Test the held artwork before moving its contact to the new finger.
+        const tool=desk.tool;
+        const tap=touch && desk.pointer && tool.held?.touchTap?.(p,desk.pointer,desk.layout.scale,tool);
+        if(tap)active={mode:'toolTap',id:e.pointerId,p,tap,tool,down:e};
+        else useTool(e,p);
         return;
       }
-      const touch=e.pointerType==='touch';
       const item=top(p) || (touch && top(p,null,8/desk.layout.scale));
       if(!item){transfer.close();return;}
       const action=interact(item,p);
@@ -170,6 +177,15 @@
     }
     function advance(g,e,p){
       const {item,mode,action}=g;
+      if(mode==='toolTap'){
+        if(distance(p,g.p)*desk.layout.scale<10)return;
+        // A stroke starting under a control still gets its original first sample.
+        active=null;
+        if(desk.tool!==g.tool)return;
+        useTool(g.down,g.p);
+        if(active)advance(active,e,p);
+        return;
+      }
       if(mode==='stroke'){
         if(desk.tool?.held)desk.pointer=p;
         const trace=(q,event)=>{
@@ -225,8 +241,8 @@
       if(action.doubleTap && lastTap?.item===item && e.timeStamp-lastTap.time<330){
         clearTimeout(lastTap.timer);lastTap=null;action.doubleTap();
       }else if(action.doubleTap){
-        lastTap={item,time:e.timeStamp,timer:setTimeout(()=>action.tap?.(),330)};
-      }else action.tap?.();
+        lastTap={item,time:e.timeStamp,timer:setTimeout(()=>action.tap?.(e.pointerType),330)};
+      }else action.tap?.(e.pointerType);
     }
     function drop(g,e){
       const {item,action}=g;
@@ -246,7 +262,12 @@
       // The final pointer sample can arrive only on pointerup.
       if(g.mode!=='custom' && (p.x!==last.x || p.y!==last.y))advance(g,e,p);
       if(!active)return;
-      if(g.mode==='stroke'){finishStroke();return;}
+      if(active.mode==='stroke'){finishStroke();return;}
+      if(g.mode==='toolTap'){
+        clear();
+        if(desk.tool===g.tool)g.tap(context(g.tool.owner));
+        return;
+      }
       if(g.mode==='twist'){
         const survivor=g.id===e.pointerId?g.second:g;
         grip(g,survivor.id,survivor.p);
