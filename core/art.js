@@ -53,8 +53,10 @@
     for(const item of items)item.bitmap=sprite(item,art);
     return art;
   };
+  // The desk and the magnifier must see the same occlusion in a joined object.
+  H.drawBitmap=(ctx,item)=>ctx.drawImage(item.composite?.bitmap || item.bitmap,0,0,item.w,item.h);
   H.drawFace=(ctx,item)=>{
-    if(!item.drawSide?.(ctx))ctx.drawImage(item.bitmap,0,0,item.w,item.h);
+    if(!item.drawSide?.(ctx))H.drawBitmap(ctx,item);
     H.drawMarks(ctx,item.surface,item.path);
   };
   H.drawOverlay=(ctx,item)=>{

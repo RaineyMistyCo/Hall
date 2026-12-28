@@ -4,7 +4,7 @@
   const defaultShadow={
     rest:{height:1.2,blur:9.6,color:'#240900aa'},
     raised:{height:2.7,blur:21.6,color:'#24090080'},
-    draw(ctx,item){ctx.drawImage(item.bitmap,0,0,item.w,item.h);}
+    draw:H.drawBitmap
   };
   H.createRenderer=(canvas,art)=>{
     const c=canvas.getContext('2d',{alpha:false});
@@ -32,7 +32,7 @@
       const shadow=document.createElement('canvas');
       shadow.className='desk-shadow';
       node.append(shadow);
-      const layer={node,bitmap:item.bitmap,face:item.face,shadow};
+      const layer={node,face:item.face,shadow};
       if(item.underlay){
         const glass=document.createElement('canvas');
         layer.glass=glass.getContext('2d');
@@ -58,7 +58,7 @@
     }
     function shade(layer,item,scale,held){
       const shadow=item.shadow || defaultShadow;
-      const {height,blur,color}=held?shadow.raised:shadow.rest;
+      const {height,blur,color}=item.composite?.shadow || (held?shadow.raised:shadow.rest);
       // A soft silhouette only needs half a pixel per desk unit. Draw the
       // source one canvas width offscreen so only its centred shadow remains.
       const pad=2*blur/item.size;
@@ -84,12 +84,13 @@
       const pad=24/item.size;
       const ctx=layer.face.getContext('2d');
       raster(ctx,-pad,-pad,item.w+pad*2,item.h+pad*2,factor,resolution);
-      ctx.drawImage(layer.bitmap,0,0,item.w,item.h);
+      H.drawBitmap(ctx,item);
       H.drawOverlay(ctx,item);
       if(outline){
+        const path=item.composite?.outline || item.path;
         ctx.save();
-        ctx.lineWidth=3/factor;ctx.strokeStyle='#42261d';ctx.stroke(item.path);
-        ctx.lineWidth=1.65/factor;ctx.strokeStyle='#fff2a9';ctx.setLineDash([7,4]);ctx.stroke(item.path);
+        ctx.lineWidth=3/factor;ctx.strokeStyle='#42261d';ctx.stroke(path);
+        ctx.lineWidth=1.65/factor;ctx.strokeStyle='#fff2a9';ctx.setLineDash([7,4]);ctx.stroke(path);
         ctx.restore();
       }
     }
@@ -156,11 +157,13 @@
       const {scale}=desk.layout;
       const restacked=desk.items!==order;
       if(restacked)syncOrder(desk.items);
+      const liftingGroup=desk.grab && desk.bundle.includes(desk.grab.item.id);
       changed.clear();
       for(const item of (restacked || full ? order : pending)){
         const layer=layers.get(item),z=layer.index;
         const {node}=layer;
-        const grip=desk.grab?.item===item?desk.grab:null;
+        const held=desk.grab?.item===item || (liftingGroup && desk.bundle.includes(item.id));
+        const grip=held?desk.grab:null;
         const outline=desk.focus===item || desk.target===item || desk.tool?.owner===item;
         const hidden=item.lifted;
         if(hidden){
@@ -171,12 +174,20 @@
         const factor=item.size*scale;
         const resolution=Math.min(2,factor*density*(item.detail||1.35));
         const resized=factor!==layer.factor || resolution!==layer.resolution;
-        const rebuild=layer.hidden || layer.outline!==outline || resized;
+        // Members keep their relative pose through a rigid move or turn. Rebuild
+        // their shared artwork only on joining, separation or layout restore.
+        const regrouped=item.compose && (layer.bundle!==desk.bundle || resized);
+        if(regrouped){
+          const peers=desk.group(item).filter(i=>i!==item);
+          item.composite=peers.length?item.compose(peers):null;
+          layer.bundle=desk.bundle;
+        }
+        const rebuild=layer.hidden || layer.outline!==outline || resized || regrouped;
         const repaint=rebuild || layer.revision!==item.revision;
         const poseChanged=layer.x!==item.x || layer.y!==item.y || layer.angle!==item.angle ||
           !!layer.hidden || node.hidden || resized;
         const moved=poseChanged || layer.z!==z || layer.grip!==grip;
-        if(poseChanged || layer.revision!==item.revision)changed.add(item);
+        if(poseChanged || regrouped || layer.revision!==item.revision)changed.add(item);
         if(repaint && !H.appendStroke(layer.face.getContext('2d'),item,!rebuild))
           face(layer,item,outline,factor,resolution);
         if(moved){
@@ -184,17 +195,17 @@
           node.style.zIndex=z;
           const w=factor*item.w, h=factor*item.h;
           const lift=grip && !desk.reduced.matches && !item.underlay ? 1.024 : 1;
-          // Keep the grabbed point under the pointer as the familiar lift scales up.
+          // Scale the entire group about the same grip, including a grip on its anchor.
           const offset=(1-lift)*scale;
-          const x=item.x*scale-w/2+(grip?.dx??0)*offset;
-          const y=item.y*scale-h/2+(grip?.dy??0)*offset;
+          const x=item.x*scale-w/2+(grip?grip.item.x-item.x+(grip.dx??0):0)*offset;
+          const y=item.y*scale-h/2+(grip?grip.item.y-item.y+(grip.dy??0):0)*offset;
           node.style.transform=`translate3d(${x}px,${y}px,0) rotate(${item.angle}rad) scale(${lift})`;
           if(layer.factor!==factor){
             node.style.width=w+'px';
             node.style.height=h+'px';
           }
         }
-        const shadeChanged=resized || !!layer.grip!==!!grip;
+        const shadeChanged=resized || regrouped || !!layer.grip!==!!grip;
         if(shadeChanged)shade(layer,item,scale,!!grip);
         if(shadeChanged || layer.angle!==item.angle)projectShadow(layer,item.angle);
         if(moved || repaint){

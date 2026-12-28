@@ -30,7 +30,7 @@
   </script>
   <script defer src="core/entity.js?v=8f9e1975e7ad"></script>
   <script defer src="core/properties.js?v=88db96ae765a"></script>
-  <script defer src="core/art.js?v=316b2d7dc208"></script>
+  <script defer src="core/art.js?v=d3ed68fbfdc7"></script>
   <script defer src="core/view.js?v=5122b0446f3f"></script>
   <script defer src="properties/marks.js?v=c708e8c83a60"></script>
   <script defer src="properties/movable.js?v=93fa938d2dae"></script>
@@ -51,7 +51,7 @@
   <script defer src="entities/pencil/pencil.js?v=e1147b89f379"></script>
   <script defer src="entities/stamp/stamp.js?v=7abee9b4ebb0"></script>
   <script defer src="entities/pad/pad.js?v=fa9885a00ba1"></script>
-  <script defer src="entities/clip/clip.js?v=748de77109e9"></script>
+  <script defer src="entities/clip/clip.js?v=80bf0977b617"></script>
   <script defer src="entities/lens/lens.js?v=bfcd1d431664"></script>
   <script defer src="entities/leaf/leaf.js?v=85da35fe8f70"></script>
   <script defer src="entities/coins/coins.js?v=63f515c25ff7"></script>
@@ -60,13 +60,13 @@
   <script defer src="core/history.js?v=9e94c01d524f"></script>
   <script defer src="desktop/spatial.js?v=9c8222b4706f"></script>
   <script defer src="desktop/placement.js?v=3db3524bf54b"></script>
-  <script defer src="desktop/renderer.js?v=c7e0c660abe9"></script>
+  <script defer src="desktop/renderer.js?v=5279c486a23d"></script>
   <script defer src="desktop/desktop.js?v=53cac035af85"></script>
-  <script defer src="desktop/interaction.js?v=c3adc3a7042e"></script>
+  <script defer src="desktop/interaction.js?v=feb3a4d97f1b"></script>
   <script defer src="desktop/keyboard.js?v=c4efc93b5b13"></script>
   <script defer src="inventory/groups.js?v=4f1b82381b5a"></script>
   <script defer src="inventory/inventory.js?v=bb1cee5bc6ce"></script>
-  <script defer src="app.js?v=d72ad1747837"></script>
+  <script defer src="app.js?v=24f155a8c998"></script>
 </head>
 <body>
   <main>
@@ -126,7 +126,9 @@
         <a id="contact" href="mailto:tic128@pitt.edu"><span>Contact</span>联系我</a>
       </nav>
       <div id="help" hidden>
-        <p>轻点翻看，拖动摆放。双指旋转，或按住 Shift 拖动。捏住护照右缘向左翻，向右滑合上。点印章、铅笔或放大镜即可使用。把回形针中心对准多张纸的重叠处，松手夹住，轻点回形针松开。拖到背包图标收纳，也可以在抽屉的「桌面」中点选。按 I 开关抽屉，选中物品按 S 收纳。</p>
+        <p>轻点翻看，拖动摆放。双指旋转，或按住 Shift 拖动。捏住护照右缘向左翻，向右滑合上。点印章、铅笔或放大镜即可使用。</p>
+        <p>对齐两张或更多纸的边缘，把回形针的双弯端朝纸内送，单弯端留在外面。看到张数后松手夹住。拖动回形针或纸张可移动整叠，轻点回形针松开。</p>
+        <p>拖到背包图标收纳，也可以在抽屉的「桌面」中点选。夹好的纸请先松开。按 I 开关抽屉，选中物品按 S 收纳。</p>
         <div class="actions"><button id="undo">撤销上一步</button><button id="reset">整理桌面</button></div>
         <small>摆放和笔迹只保存在当前浏览器。整理后可撤销。</small>
       </div>

@@ -57,26 +57,33 @@ const fixture=`
     await page.reload();await page.waitForSelector('body.ready');
     assert(await paper.isVisible());
     assert(await page.evaluate(()=>Hall.entities.get('test-paper').marks.length===1));
-    // Stack the postcard and a writable book over the card and the non-writable flat fixture.
+    // A rigid cover blocks the edge. The flat fixture can be clipped even without writing.
     const bundle=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('rm.hall.desk.1')).bundle);
-    async function stackAtCard(x,y){
+    async function drag(x,y,u,v){
       await page.mouse.move(x,y);await page.mouse.down();
-      await page.mouse.move(825,473,{steps:5});await page.mouse.up();
+      await page.mouse.move(u,v,{steps:5});await page.mouse.up();
     }
-    await stackAtCard(767,185);
-    await stackAtCard(1568,300);
-    await stackAtCard(888,786);
-    const clipped=['card','test-paper','lake','clip'];
-    assert.deepEqual(await bundle(),clipped,'Clip every flat layer, including a non-writable one, and skip the book');
+    await drag(767,185,825,390);
+    await drag(580,466,580,378);
+    await drag(1568,300,825,473);
+    await drag(888,786,825,548);
+    assert.deepEqual(await bundle(),[],'Cannot reach a stack through the book');
+    await drag(825,473,1568,300);
+    await drag(825,548,825,556);
+    const clipped=['test-paper','lake','card','clip'];
+    assert.deepEqual(await bundle(),clipped);
     await page.reload();await page.waitForSelector('body.ready');
     assert.deepEqual(await bundle(),clipped);
-    await page.mouse.click(825,473);
+    await page.mouse.click(825,556);
     assert.deepEqual(await bundle(),[]);
     await page.keyboard.press('Control+z');
     assert.deepEqual(await bundle(),clipped);
     await paper.press('s');
+    assert.deepEqual(await bundle(),clipped,'Storage cannot unfasten the stack');
+    await page.mouse.click(825,556);
+    await paper.press('s');
     assert((await state()).stored);
-    assert.deepEqual(await bundle(),[],'Storing a member releases the bundle');
+    assert.deepEqual(await bundle(),[]);
     assert.deepEqual(errors,[]);
     console.log('Hall OK: removed passport, inserted isolated paper, moved, refused rotation, stamped, restored, stored.');
   }finally{await browser.close();}

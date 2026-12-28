@@ -37,6 +37,10 @@
     Object.assign(desk,history);
     function store(item,duringDrag=false){
       if(!item.thumbnail || !desk.items.includes(item) || busy())return;
+      if(desk.bundle.includes(item.id)){
+        desk.say('请先松开这一叠，再收纳单件物品');
+        return;
+      }
       if(!duringDrag)desk.remember();
       desk.activate(null);
       desk.take(item);

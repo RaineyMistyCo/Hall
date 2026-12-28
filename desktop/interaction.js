@@ -11,6 +11,7 @@
     let active,tipTimer,holdTimer,lastTap;
     function hideTip(){
       clearTimeout(tipTimer);label.hidden=true;delete label.dataset.item;
+      label.style.transform='';
     }
     function hover(e,p){
       if(e.pointerType==='touch')return;
@@ -30,6 +31,7 @@
     }
     function clear(){
       clearTimeout(holdTimer);
+      hideTip();
       canvas.style.cursor='';
       active=desk.grab=desk.target=null;
       transfer.highlight(false);
@@ -73,6 +75,7 @@
         if(g.mode==='pressed')begin(g,'twist');
         else{g.mode='twist';desk.grab={item:g.item};}
         g.second={id:e.pointerId,p};
+        hideTip();
         desk.target=null;
         transfer.highlight(false);
         redraw();
@@ -105,6 +108,11 @@
       if(Math.hypot(x+t*dx,y+t*dy)*desk.layout.scale<4)return;
       desk.turn(g.item,Math.atan2(x*dy-y*dx,x*(x+dx)+y*(y+dy)),g.members);
     }
+    function contact({item,action}){
+      const point=action.probe?H.globalPoint(item,action.probe):item;
+      const below=desk.items.filter(i=>i!==item && !i.lifted && H.contains(i,point));
+      return {below,hit:desk.contact(below.at(-1),point)};
+    }
     function travel(g,p,e){
       const {item,action}=g;
       if(g.mode==='twist'){
@@ -118,7 +126,19 @@
       }else{
         desk.move(item,p.x-g.dx,p.y-g.dy,g.members);
         g.p=p;
-        transfer.highlight(!!g.over?.(e));
+        const storing=!!g.over?.(e);
+        transfer.highlight(storing && g.members.length===1);
+        if(action.preview){
+          const text=!storing && action.preview(contact(g));
+          label.hidden=!text;
+          if(text){
+            label.textContent=text;
+            const x=item.x*desk.layout.scale,y=item.y*desk.layout.scale;
+            label.style.left=H.clamp(x,78,innerWidth-78)+'px';
+            label.style.top=(y<100?y+68:y-68)+'px';
+            label.style.transform='translate(-50%,-50%)';
+          }
+        }
         if(action.accepts){
           const target=top(item,item);
           const next=action.accepts(desk.contact(target,item))?target:null;
@@ -184,10 +204,7 @@
         // Leave the rest of the group where it was before the transfer.
         for(const [i,x,y,angle] of g.origins){i.x=x;i.y=y;i.angle=angle;}
         transfer.store(item);
-      }else if(action.drop){
-        const below=desk.items.filter(i=>i!==item && H.contains(i,item));
-        action.drop({below,hit:desk.contact(below.at(-1),item)});
-      }
+      }else if(action.drop)action.drop(contact(g));
     }
     function end(e){
       if(!owns(e))return;

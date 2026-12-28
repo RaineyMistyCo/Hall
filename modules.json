@@ -1,9 +1,9 @@
 {
   "app.js": {
     "status": "editable",
-    "version": "2.0.2",
+    "version": "2.0.6",
     "files": {
-      "app.js": "d72ad17478371c7e318336602a33c4241b795be33be54c748bd8ec864fdffd72"
+      "app.js": "24f155a8c9983058008bb6e421cda244b3582bedd8b555ab1dcf4dbce792c757"
     }
   },
   "art/book": {
@@ -57,9 +57,9 @@
   },
   "core/art": {
     "status": "locked",
-    "version": "2.0.0",
+    "version": "2.0.6",
     "files": {
-      "core/art.js": "316b2d7dc2087d4f30fe4f9aa4d1dbffa8fc6c9ae95dd996729b8af8ead7ae3f"
+      "core/art.js": "d3ed68fbfdc72eba915e7e493c202077cb7a366ccc8aced77915d2505cfef089"
     }
   },
   "core/entity": {
@@ -100,9 +100,9 @@
   },
   "desktop/interaction": {
     "status": "preserve",
-    "version": "2.0.4",
+    "version": "2.0.6",
     "files": {
-      "desktop/interaction.js": "c3adc3a7042ed954eb8c83d9f7465d3973310b893447a5d2e6a0de5f10d2fb32"
+      "desktop/interaction.js": "feb3a4d97f1b29d0f29ceaf3a30763f39870e02f4321e1474d03514a8b0222b9"
     }
   },
   "desktop/keyboard": {
@@ -121,9 +121,9 @@
   },
   "desktop/renderer": {
     "status": "locked",
-    "version": "2.0.3",
+    "version": "2.0.6",
     "files": {
-      "desktop/renderer.js": "c7e0c660abe9e84046584edc161bbc27245d8e15aa4d74945a428b3a2c79ad08"
+      "desktop/renderer.js": "5279c486a23d1dd018a10b29e47f12db9df420ef62763bfc593c325addf3a6aa"
     }
   },
   "desktop/spatial": {
@@ -151,9 +151,9 @@
   },
   "entities/clip": {
     "status": "locked",
-    "version": "2.0.5",
+    "version": "2.0.6",
     "files": {
-      "entities/clip/clip.js": "748de77109e99b14c842dda6b97c47c54ab576d8bae413c99bc6e6913a6cdcfc"
+      "entities/clip/clip.js": "80bf0977b617cc208040053f3d7a648484d3ffd7fc74ed72df1a09b3a3ab46da"
     }
   },
   "entities/coins": {
@@ -253,9 +253,9 @@
   },
   "index.html": {
     "status": "preserve",
-    "version": "2.0.5",
+    "version": "2.0.6",
     "files": {
-      "index.html": "cc068dc8a080fdef24cf08fe2e634d09a58ce2875cefc6a9ab9bdc4884b6439b"
+      "index.html": "4bbb269be16261ba32a8bccb2df1436b47374436f410fb7b8447f178fad19908"
     }
   },
   "inventory/groups": {
@@ -282,9 +282,9 @@
   },
   "previews": {
     "status": "editable",
-    "version": "2.0.5",
+    "version": "2.0.6",
     "files": {
-      "previews/objects.html": "c346bd4e7b3cb3b13613d917a8e4218039c444376d9134051982c3341bab7037"
+      "previews/objects.html": "24aae6e21f619bb2e3cc921d5cfd915951fd060de6ac5cd0ba4d352c386453c2"
     }
   },
   "properties/erasable": {
@@ -353,11 +353,12 @@
   },
   "tests": {
     "status": "preserve",
-    "version": "2.0.5",
+    "version": "2.0.6",
     "files": {
-      "tests/boundaries.cjs": "98debf216d9eee623341fd6976ae68cfc96583932672f0de1813b0b2c89a120a",
-      "tests/browser.cjs": "089f7107e87411e68a037c5e9b6be518e087faa176adf677218863a6ed5c37ce",
+      "tests/boundaries.cjs": "e9a1ff615525bb3a50cae2338a0ac09ca2163c7f7f69915049cfd502c43d3838",
+      "tests/browser.cjs": "ff0d8cf55beee7f4e234fa2742c83667e567186935be22e0752d4c0823ce266b",
       "tests/cache.cjs": "6f37d79958de9ac027c1b15ade6319f4ecc85adea8e8baa07d1e8da520592bbb",
+      "tests/clip.cjs": "7ad378c0d2b1ed7f069c4d11f90f1d1c0c86f839f37bf673c4e985e31c95a98a",
       "tests/gestures.cjs": "c852d135211a720ae1106e750d385bbcaf0e9d8f955210ceca30eb133b18d3a3",
       "tests/inventory.cjs": "bd0329003444e094888aafd9487f4976599bac329a33b394ff080e054eaa4229"
     }
