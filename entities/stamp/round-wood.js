@@ -68,13 +68,14 @@
       c.restore();
       c.translate(1239,662);
       c.rotate(axis);
-      // Mirror the artwork in the die's local frame, then turn it with
-      // the guide before projecting it onto the fixed ellipse.
+      // At zero, express the print in the handle frame and flip it over
+      // the long rim of the die. Then spin with the guide before projection.
       c.scale(3.10,1.93);
       c.rotate(angle);
-      c.scale(-1,1);
-      // Compensate for the mirrored x axis when offsetting the relief light.
-      relief(c,design,[['#541512',2.4],['#ff9c72',-1.1],['#c44930',0]],-angle);
+      c.scale(1,-1);
+      c.rotate(-axis);
+      // Keep the relief light fixed along the handle through the same flip.
+      relief(c,design,[['#541512',2.4],['#ff9c72',-1.1],['#c44930',0]],Math.PI-axis-angle);
       c.restore();
     }};
   }

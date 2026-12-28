@@ -38,6 +38,13 @@ const key='rm.hall.desk.1';
       const c=document.createElement('canvas').getContext('2d');
       const faceAt=angle=>{side.draw(c,angle);return matrices.at(-1);};
       const rest=faceAt(0),turned=faceAt(tool.angle());
+      // Fold the face down along the handle (1485,211) -> (1239,662).
+      // At zero, the rim tangent stays put and the handle direction flips.
+      const follows=(x,y,sign)=>{
+        const v=rest.transformPoint({x,y,w:0});
+        return Math.abs(x*v.y-y*v.x)<.0001 && sign*(x*v.x+y*v.y)>0;
+      };
+      if(!follows(451,246,1) || !follows(-246,451,-1))return false;
       const guide=document.querySelector('.desk-pieces>.tool-guide');
       const g=new DOMMatrix(getComputedStyle(guide).transform);
       const projected=rest.scale(-1,1).multiply(g).scale(-1,1);
