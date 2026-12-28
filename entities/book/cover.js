@@ -83,6 +83,45 @@
     c.fillRect(-89,186,178,1);
     c.font='18px Georgia, serif';c.fillText('RaineyMisty & Co.',0,223);
   }
+  // A tile of shallow, irregular leather pores. Light the ridges once, before
+  // adding the foil, so neither the grain nor its highlights crawl during a turn.
+  let grain;
+  function leatherGrain(){
+    if(grain)return grain;
+    const n=384,cols=39,rows=53;
+    const tile=canvas(n/2,n/2),image=tile.createImageData(n,n);
+    let seed=23;
+    const random=()=>((seed=Math.imul(seed,1664525)+1013904223|0)>>>0)/4294967296;
+    const sites=Float32Array.from({length:2*cols*rows},random);
+    const height=new Float32Array(n*n);
+    const bend=Float32Array.from({length:n},(_,i)=>
+      .19*Math.sin(i*14*Math.PI/n)+.06*Math.sin(i*38*Math.PI/n));
+    for(let y=0;y<n;y++)for(let x=0;x<n;x++){
+      const u=x*cols/n+bend[y]+random()*.08,v=y*rows/n+bend[x]+random()*.08;
+      let near=Infinity,next=Infinity;
+      const ix=Math.floor(u),iy=Math.floor(v);
+      for(let j=iy-1;j<=iy+1;j++)for(let i=ix-1;i<=ix+1;i++){
+        const k=2*((j+rows)%rows*cols+(i+cols)%cols);
+        const d=(u-i-sites[k])**2+(v-j-sites[k+1])**2;
+        if(d<near){next=near;near=d;}
+        else if(d<next)next=d;
+      }
+      const edge=Math.min(1,3.2*(Math.sqrt(next)-Math.sqrt(near)));
+      height[y*n+x]=edge*(2-edge)*.7-.28*near+random()*.28;
+    }
+    for(let y=0;y<n;y++)for(let x=0;x<n;x++){
+      const k=y*n+x;
+      const slope=height[y*n+(x+1)%n]-height[y*n+(x+n-1)%n]+
+        height[((y+1)%n)*n+x]-height[((y+n-1)%n)*n+x];
+      const light=slope>0;
+      image.data[k*4]=light?222:3;
+      image.data[k*4+1]=light?218:10;
+      image.data[k*4+2]=light?178:12;
+      image.data[k*4+3]=light?22*slope:-85*slope;
+    }
+    tile.putImageData(image,0,0);
+    return grain=tile.canvas;
+  }
   function bitmap(name,stock){
     if(cache[name])return cache[name];
     const c=canvas(w,h),front=name==='front';
@@ -102,6 +141,17 @@
     for(const [t,col] of [[0,'#150e09'],[.12,'#082229'],[.29,'#d2d7be33'],[.56,'#06202988'],
       [.67,'#110e07cb'],[.74,'#d8bd7450'],[1,'#15252900']])spine.addColorStop(t,col);
     c.fillStyle=spine;c.fillRect(0,0,46,boardHeight);
+    c.save();
+    c.scale(.5,.5);
+    c.fillStyle=c.createPattern(leatherGrain(),'repeat');
+    c.fillRect(0,0,w*2,boardHeight*2);
+    c.restore();
+    const groove=new Path2D();
+    groove.roundRect(42,19,398,530,24);
+    c.save();
+    c.lineWidth=2.5;c.strokeStyle='#07141599';c.stroke(groove);
+    c.translate(0,1.6);c.lineWidth=1;c.strokeStyle='#ffe4a943';c.stroke(groove);
+    c.restore();
     for(const y of [42,101,465,524]){
       c.fillStyle='#100c08aa';c.fillRect(0,y,29,8);
       c.fillStyle='#bb9459';c.fillRect(1,y,27,2);c.fillRect(2,y+5,26,1);
@@ -113,16 +163,6 @@
       gold.addColorStop(p,col);
     c.save();c.translate(0,1.6);tooling(c,front,'#0c1416');c.restore();
     c.save();tooling(c,front,gold);c.restore();
-    // Fixed, fine grain so the gilt and cloth share the same worn surface.
-    const grain=canvas(128,128);
-    let seed=23;
-    for(let i=0;i<2400;i++){
-      seed=Math.imul(seed,1664525)+1013904223|0;
-      grain.fillStyle=seed<0?'#e8ce9320':'#0f0b0a40';
-      grain.fillRect((seed&65535)/512,((seed>>>16)&32767)/256,1.3,.75);
-    }
-    c.scale(.5,.5);
-    c.fillStyle=c.createPattern(grain.canvas,'repeat');c.fillRect(0,0,w*2,boardHeight*2);
     return cache[name]=c.canvas;
   }
 
@@ -146,8 +186,11 @@
     figure.append(rig);
     const depth=figure.clientWidth*3.5;
     rig.style.perspective=depth+'px';
+    rig.style.transformOrigin=(side<0?'75%':'25%')+' 50%';
     function draw(t){
       const angle=Math.acos(H.clamp(1-2*t,-1,1)),lift=Math.sin(angle);
+      // Bring the resting half to the centre as the boards meet.
+      rig.style.translate=side*25*t+'% 0';
       board.style.transform='rotateY('+(-side*angle)+'rad)';
       board.style.setProperty('--dim',String(.42*lift));
       shadow.style.opacity=String(lift*.7);

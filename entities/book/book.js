@@ -89,15 +89,24 @@
     return copy;
   }
   function read(ctx){
-    const {root,signal,viewer}=ctx.show('sketch','<h2 id="title" class="sr">机械鸟手稿</h2>'+
-      '<figure aria-label="左右拖动或按方向键翻页。从第一页向前翻、末页向后翻可合上书。"></figure>'+
+    const {root,signal,viewer,onClose}=ctx.show('sketch','<h2 id="title" class="sr">机械鸟手稿</h2>'+
+      '<figure aria-label="左右拖动或按方向键翻页。合书后可点按或拖动硬封重新打开，按 Esc 放回桌面。"></figure>'+
       '<span class="sr" aria-live="polite"></span>');
     const figure=root.querySelector('figure');
     const status=root.querySelector('span');
     const reduced=matchMedia('(prefers-reduced-motion: reduce)');
     const options={signal};
     let drag,leaf,frame,flight;
+    const openingSide=()=>book.state.cover==='front'?1:-1;
     function announce(){
+      if(book.state.cover){
+        const front=book.state.cover==='front';
+        status.textContent=(front?'封面朝上，向左':'封底朝上，向右')+'翻开，按 Esc 放回桌面';
+        figure.dataset.cover=book.state.cover;
+        delete figure.dataset.page;
+        return;
+      }
+      delete figure.dataset.cover;
       status.textContent='第 '+(book.state.page+1)+' 跨页，共 '+pages.length+' 跨页';
       figure.dataset.page=book.state.page;
     }
@@ -110,6 +119,7 @@
       leaf.draw(0);
     }
     function start(side,grip){
+      if(book.state.cover)return board(-side,true);
       const index=book.state.page+side;
       if(!pages[index])return board(side,false);
       const target=picture(index);
@@ -117,19 +127,17 @@
       figure.dataset.turn=side>0?'next':'previous';
     }
     // Move just the folded volume between the reader and its real desk pose.
-    function travel(enter,done){
+    function travel(node,enter,done){
       if(reduced.matches || !ctx.origin)return done();
       const origin=ctx.origin(),b=figure.getBoundingClientRect();
-      const u=leaf.side<0 ? .75 : .25;
-      const dx=origin.x-b.left-b.width*u,dy=origin.y-b.top-b.height/2;
+      const dx=origin.x-b.left-b.width/2,dy=origin.y-b.top-b.height/2;
       const pose='translate('+dx+'px,'+dy+'px) rotate('+origin.angle+'rad) scale('+origin.scale*spreadWidth/b.width+')';
-      leaf.rig.style.transformOrigin=u*100+'% 50%';
-      flight=leaf.rig.animate([{transform:pose},{transform:'none'}],{
+      flight=node.animate([{transform:pose},{transform:'none'}],{
         duration:225,easing:'ease-in-out',direction:enter?'normal':'reverse',fill:'both'
       });
       flight.onfinish=()=>{
         if(!viewer.open || signal.aborted)return;
-        if(enter)flight.cancel();
+        flight.cancel();
         flight=null;done();
       };
     }
@@ -143,30 +151,23 @@
           if(leaf.name)setCover(closing?leaf.name:null);
           else{book.state.page=leaf.index;book.invalidate();}
         });
-        if(closing)viewer.close();
-        else{H.picture(book,book.face);announce();}
+        H.picture(book,book.face);announce();
       }
       leaf?.remove();leaf=null;
       delete figure.dataset.turn;delete figure.dataset.hard;
       figure.style.cursor='';
     }
-    function landed(commit){
-      if(commit && leaf.name && !leaf.opening){
-        leaf.draw(1);
-        travel(false,()=>finish(true));
-      }else finish(commit);
-    }
     function settle(commit){
       cancelAnimationFrame(frame);
       drag=null;
-      if(!leaf || leaf.t===Number(commit) || reduced.matches)return landed(commit);
+      if(!leaf || leaf.t===Number(commit) || reduced.matches)return finish(commit);
       const {t,dy,grip}=leaf,end=Number(commit);
       const duration=leaf.name?160+Math.abs(end-t)*400:110+Math.abs(end-t)*315;
       const begin=performance.now();
       const tick=now=>{
         if(!viewer.open)return finish(false);
         const p=H.clamp((now-begin)/duration,0,1);
-        if(p===1)return landed(commit);
+        if(p===1)return finish(commit);
         const f=leaf.name?(1-Math.cos(Math.PI*p))/2:t===0?p*p*(3-2*p):1-(1-p)**3;
         leaf.draw(t+(end-t)*f,grip,dy*(1-f));
         frame=requestAnimationFrame(tick);
@@ -175,9 +176,12 @@
     }
     function position(e){
       const rect=figure.getBoundingClientRect();
-      return paper.local((e.clientX-rect.left)*book.w/rect.width,(e.clientY-rect.top)*book.h/rect.height);
+      return paper.local((e.clientX-rect.left)*spreadWidth/rect.width,(e.clientY-rect.top)*book.h/rect.height);
     }
     function direction(p){
+      if(book.state.cover){
+        return Math.abs(p.x)<cover.w/2 && Math.abs(p.y)<paper.top?openingSide():0;
+      }
       const side=Math.sign(p.x);
       return Math.abs(p.x)>12 && Math.abs(p.x)<=paper.width+26 && Math.abs(p.y)<paper.top?side:0;
     }
@@ -194,14 +198,17 @@
         if(distance<4)return;
         start(side,origin.y);
       }
-      leaf.t=H.clamp(distance/(paper.width+Math.abs(origin.x)),0,1);
+      // The free edge lands a half-board from centre when folded, a full
+      // board away when reopened. Paper always lands on the opposite page.
+      const reach=leaf.name?(leaf.opening?cover.w:cover.w/2):paper.width;
+      leaf.t=H.clamp(distance/(reach+side*origin.x),0,1);
       leaf.dy=H.clamp(p.y-origin.y,-185,185);
       if(!frame)frame=requestAnimationFrame(()=>{
         frame=0;leaf.draw(leaf.t,leaf.grip,leaf.dy);
       });
     }
     figure.addEventListener('pointerdown',e=>{
-      if(drag || leaf || !e.isPrimary || e.button!==0)return;
+      if(drag || leaf || flight || !e.isPrimary || e.button!==0)return;
       const origin=position(e),side=direction(origin);
       if(!side)return;
       e.preventDefault();
@@ -215,7 +222,8 @@
       move(e);
       const {origin,side}=drag;
       const p=position(e);
-      const tap=!leaf && Math.abs(origin.x)>paper.width*.83 && Math.hypot(p.x-origin.x,p.y-origin.y)<6;
+      const tap=!leaf && (book.state.cover || Math.abs(origin.x)>paper.width*.83) &&
+        Math.hypot(p.x-origin.x,p.y-origin.y)<6;
       if(tap)start(side,origin.y);
       settle(tap || !!leaf && leaf.t>=.45);
     },options);
@@ -224,15 +232,20 @@
     }
     viewer.addEventListener('keydown',e=>{
       const side=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0;
-      if(!side || drag || leaf)return;
+      if(!side || drag || leaf || flight || (book.state.cover && side!==openingSide()))return;
       e.preventDefault();
       start(side,205);settle(true);
     },options);
+    onClose(()=>{
+      if(!book.state.cover || drag || leaf)return viewer.close();
+      if(!flight)travel(book.face,false,()=>viewer.close());
+    });
     signal.addEventListener('abort',()=>finish(false));
+    announce();
     if(book.state.cover){
       viewer.classList.add('case-entry');
-      board(book.state.cover==='front'?-1:1,true);
-      travel(true,()=>settle(true));
-    }else announce();
+      board(-openingSide(),true);
+      travel(leaf.rig,true,()=>settle(true));
+    }
   }
 })();

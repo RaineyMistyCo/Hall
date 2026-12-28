@@ -8,6 +8,7 @@
   position:absolute;max-width:none;pointer-events:none;
 }
 #viewer.sketch.case-entry { animation:none; }
+#viewer.sketch figure[data-cover]>canvas { width:50%;margin-inline:auto; }
 #viewer.sketch figure[data-hard] { aspect-ratio:916/610; }
 #viewer.sketch figure[data-hard]>canvas { visibility:hidden;position:absolute; }
 .sketch-hard {

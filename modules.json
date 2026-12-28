@@ -142,11 +142,11 @@
   },
   "entities/book": {
     "status": "locked",
-    "version": "2.0.24",
+    "version": "2.0.25",
     "files": {
-      "entities/book/book.css": "d190a7d369d020c5ad28bcec4726b6eeea697f44c48480632a4549ab06ecea29",
-      "entities/book/book.js": "161566e8a6bc9d3d599c8b28ed7c70f3510f8e2a74e4b9c1a66100efab2097c2",
-      "entities/book/cover.js": "52bbf0944691990373d1d50e623c0f3882f66320e8a028a117df61e061b90239",
+      "entities/book/book.css": "75205cf5d8f57fdaeaf5d6340e571d29d5dfbdfc656d3ca0ead10b68245fc23b",
+      "entities/book/book.js": "50ca9c855bed44bd9a79f366d48a3ee2ac48b4f04fe4415e5cb84c39c16f9eac",
+      "entities/book/cover.js": "967eaf980ce2cd44ec0675eb9a355e7e1179e6b4b6059a39baed37202feb151d",
       "entities/book/paper.js": "eee80ed3ff2a83061666532807fb0b21621fe7b2c9493e46abd7f8430cf8e69e"
     }
   },
@@ -267,9 +267,9 @@
   },
   "index.html": {
     "status": "preserve",
-    "version": "2.0.24",
+    "version": "2.0.25",
     "files": {
-      "index.html": "3831670511843f72760ccb2d159c3919e2e0610b5d0e1c2aa15305eca981aa1d"
+      "index.html": "68a7aba0a0af1ec3b1748a0a7e5a8874ed616803b5cdb6abe43da5c49eaf9d6e"
     }
   },
   "inventory/groups": {
@@ -296,9 +296,9 @@
   },
   "previews": {
     "status": "editable",
-    "version": "2.0.24",
+    "version": "2.0.25",
     "files": {
-      "previews/objects.html": "85758a2dd2a5d85146e2b9ae5fee752220a0996ddcc00b1f2c296702dadcabbd"
+      "previews/objects.html": "e327b482665367bda5e6f5559ef0b60ef6deba5485aed1970db12f0952d3d242"
     }
   },
   "properties/erasable": {
@@ -388,10 +388,10 @@
   },
   "tests": {
     "status": "preserve",
-    "version": "2.0.24",
+    "version": "2.0.25",
     "files": {
       "tests/blot.cjs": "e33c69ccb12e0ed5385ce3a9e812f8c0a6f10c3089da5a4fcbf7f1fb161d2aee",
-      "tests/book.cjs": "2e0be21bef059b855d52345f2aca6f1c690b65985bfca3cd94fb7498c9aae633",
+      "tests/book.cjs": "01828d841b2642f5e344f5f23ce1d965253557e171d6cf1ea09d72a44d38b161",
       "tests/boundaries.cjs": "f115f3e132d413e40f243f9a31bda28398f1f95f942d8320a16443dc1ad16202",
       "tests/browser.cjs": "ff969fb7b575a1a3e83924967bc2e9efc8f3640dc0e8d346a1cf7ed0dd1b7686",
       "tests/cache.cjs": "6f37d79958de9ac027c1b15ade6319f4ecc85adea8e8baa07d1e8da520592bbb",

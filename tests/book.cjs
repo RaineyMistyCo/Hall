@@ -38,6 +38,15 @@ const home=path.resolve('index.html');
       assert.equal((await original()).page,index);
       assert.equal(await figure.getAttribute('data-page'),String(index));
     };
+    const held=async name=>{
+      await hard.waitFor({state:'detached'});
+      assert(await figure.isVisible());
+      assert(await page.evaluate(()=>Hall.entities.get('book').lifted));
+      assert.equal(await figure.getAttribute('data-cover'),name);
+      assert.equal((await original()).cover,name);
+      const face=await figure.locator(':scope > canvas').boundingBox();
+      assert(Math.abs(face.width-b.width/2)<1 && Math.abs(face.x-b.x-b.width/4)<1);
+    };
     const closed=async name=>{
       await figure.waitFor({state:'hidden'});
       await page.waitForFunction(()=>!Hall.entities.get('book').lifted);
@@ -46,7 +55,7 @@ const home=path.resolve('index.html');
       assert.equal(state.page,name==='front'?0:2);
       assert(await page.evaluate(()=>{
         const b=Hall.entities.get('book');
-        return b.w===458 && b.thumbnail().width<b.thumbnail().height &&
+        return b.w===458 && !b.face.getAnimations().length && b.thumbnail().width<b.thumbnail().height &&
           !Hall.contains(b,Hall.globalPoint(b,{x:550,y:300}));
       }));
     };
@@ -103,7 +112,13 @@ const home=path.resolve('index.html');
     assert.equal(await plane.evaluate(el=>el.style.transform),angle);
     await move(.1,.4);await mouse.up();await settled(0);
     assert.equal((await original()).cover,null);
-    await begin(.08,.28);await move(.76,.59);await mouse.up();await closed('front');
+    await begin(.08,.28);await move(.76,.59);await mouse.up();await held('front');
+    const folded=await saved();
+    await begin(.69,.54);await move(.61,.52);await mouse.up();await held('front');
+    assert.equal(await saved(),folded,'An unfinished opening stays folded in hand');
+    await begin(.69,.54);await move(.14,.52);await mouse.up();await settled(0);
+    await page.keyboard.press('ArrowLeft');await held('front');
+    await close();await closed('front');
     const stampCover=async name=>{
       await page.locator('#objects [data-id=stamp]').press('Enter');
       await bookButton.press('Enter');
@@ -117,11 +132,17 @@ const home=path.resolve('index.html');
     b=await open();await settled(0);
     await mouse.click(...point(.92,.4));await settled(1);
     await page.keyboard.press('ArrowRight');await settled(2);
-    await begin(.92,.73);await move(.18,.55);await mouse.up();await closed('back');
+    await begin(.92,.73);await move(.18,.55);await mouse.up();await held('back');
+    await page.keyboard.press('ArrowRight');await held('back');
+    await page.keyboard.press('ArrowLeft');await settled(2);
+    await page.keyboard.press('ArrowRight');await held('back');
+    await mouse.click(...point(.5,.48));await settled(2);
+    await page.keyboard.press('ArrowRight');await held('back');
+    await page.locator('#close').click();await closed('back');
     await stampCover('back');
     assert.equal((await original()).pages.front.length,1);
     b=await open();await settled(2);
-    await page.keyboard.press('ArrowRight');await closed('back');
+    await page.keyboard.press('ArrowRight');await held('back');await close();await closed('back');
     await bookButton.press('s');
     assert.equal((await original()).cover,'front');
     assert.equal((await original()).pages.back.length,1);
@@ -150,8 +171,10 @@ const home=path.resolve('index.html');
     await settled(1);
     await page.keyboard.press('ArrowLeft');await settled(0);
     await send('touchStart',.09,.66);await send('touchMove',.71,.55);await send('touchEnd');
-    await closed('front');await open();await settled(0);await close();
+    await held('front');
+    await send('touchStart',.7,.52);await send('touchMove',.2,.5);await send('touchEnd');
+    await settled(0);await close();
     assert.deepEqual(errors,[]);
-    console.log('Hall book OK: curl, rigid covers, distinct marks, drawer, interruptions, undo, reload and touch.');
+    console.log('Hall book OK: curl, hold and reopen both covers, distinct marks, drawer, interruptions, undo, reload and touch.');
   }finally{await browser.close();}
 })();
