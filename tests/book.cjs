@@ -103,16 +103,38 @@ const home=path.resolve('index.html');
     b=await open();
     await begin(.9,.21);await move(.21,.42);await mouse.up();await settled(1);
     await begin(.08,.7);await move(.77,.6);await mouse.up();await settled(0);
-    // Both covers pivot as boards, independent of the vertical grab position.
+    // Both faces contract to zero at the spine. The woven tab is a single
+    // unscaled strip running underneath the book, never a gap or a second edge.
+    const checkHinge=async side=>{
+      const origin=.5+side*.42;
+      await begin(origin,.25);
+      for(const t of [.03,.25,.5,.75,1]){
+        await move(origin-side*.67*t,.2);await frame();
+        const [block,lining,cloth,tab]=await Promise.all(
+          ['block','lining','board','ribbon'].map(cls=>hard.locator('.sketch-'+cls).boundingBox()));
+        const unit=b.width/916;
+        assert(Math.abs(tab.width-24*unit)<1);
+        assert(tab.y<block.y+block.height && tab.y+tab.height>block.y+block.height);
+        if(t>=.5)assert(tab.x>=block.x-1 && tab.x+tab.width<=block.x+block.width+1);
+        const span=(1-2*t)*b.width/2;
+        assert(Math.abs((lining?.width||0)-Math.max(0,span))<1);
+        assert(Math.abs((cloth?.width||0)-Math.max(0,-span))<1);
+      }
+      const tab=await hard.locator('.sketch-ribbon').boundingBox();
+      await mouse.up();await held(side<0?'front':'back');
+      const face=await figure.locator(':scope > canvas').boundingBox();
+      assert(Math.abs(tab.x-face.x-(side<0?8:426)*b.width/916)<1);
+    };
+    // Rigid boards are independent of the vertical grab position.
     await begin(.08,.25);await move(.4,.2);await frame();
-    const plane=hard.locator('.sketch-board');
+    const plane=hard.locator('.sketch-lining');
     const angle=await plane.evaluate(el=>el.style.transform);
-    assert(angle.includes('rotateY') && !await curl.count());
+    assert(angle.includes('scaleX') && !await curl.count());
     await move(.4,.73);await frame();
     assert.equal(await plane.evaluate(el=>el.style.transform),angle);
     await move(.1,.4);await mouse.up();await settled(0);
     assert.equal((await original()).cover,null);
-    await begin(.08,.28);await move(.76,.59);await mouse.up();await held('front');
+    await checkHinge(-1);
     const folded=await saved();
     await begin(.69,.54);await move(.61,.52);await mouse.up();await held('front');
     assert.equal(await saved(),folded,'An unfinished opening stays folded in hand');
@@ -132,7 +154,7 @@ const home=path.resolve('index.html');
     b=await open();await settled(0);
     await mouse.click(...point(.92,.4));await settled(1);
     await page.keyboard.press('ArrowRight');await settled(2);
-    await begin(.92,.73);await move(.18,.55);await mouse.up();await held('back');
+    await checkHinge(1);
     await page.keyboard.press('ArrowRight');await held('back');
     await page.keyboard.press('ArrowLeft');await settled(2);
     await page.keyboard.press('ArrowRight');await held('back');

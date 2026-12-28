@@ -11,7 +11,7 @@
       stock=a.stationery;
       c.drawImage(a.book,30,31,1476,983,0,0,916,610);
     },{
-      properties:{...H.portable,...H.paper},state:{page:0,cover:null},
+      ready:cover.ready,properties:{...H.portable,...H.paper},state:{page:0,cover:null},
       page(){return boards[this.state.cover] || pages[this.state.page] || this;},
       drawSide(c){
         if(this.state.cover || this.surface===this)return false;
@@ -31,7 +31,7 @@
     if(name)book.state.page=name==='front'?0:pages.length-1;
     book.w=name?cover.w:spreadWidth;
     book.path=name?cover.paths[name]:openPath;
-    book.composite=name?{bitmap:cover.bitmap(name,stock)}:null;
+    book.composite=name?{bitmap:cover.bitmap(name,book.bitmap)}:null;
     book.invalidate();
   }
   const reset=book.reset.bind(book);
@@ -80,7 +80,7 @@
     return canvas;
   }
   function jacket(name){
-    const base=cover.bitmap(name,stock);
+    const base=cover.bitmap(name,book.bitmap);
     if(!book.state.pages?.[name]?.length)return base;
     const copy=base.cloneNode();
     const c=copy.getContext('2d');
