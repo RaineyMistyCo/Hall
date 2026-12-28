@@ -40,6 +40,8 @@ Hall.shapes.piece('memo','信纸',250,160,Hall.shapes.deckle(250,160),c=>{
 - `interact(point,ctx)` 接收物品局部坐标。返回的操作可包含 `tap`、`doubleTap`、`hold`、`drag`、`grab`、`drop`。悬停时也会查询，副作用写在操作回调中。拖动开始时自定义 `drag.start` 返回 false 即交还默认移动。手势期间保持最初的目标。
 - 拖放时由桌面给出接触点、相对朝向、下方物品。最上层物品挡住下方纸面。印章和铅笔根据接触面的能力工作。回形针从重叠对象中选择两张纸。收纳组合中的一件会解除组合，其余物品留在原位。
 - 需要保存的物品数据放在 `item.state`，用 `ctx.edit(fn)` 记录可撤销的变化。自定义外观变化后调用 `item.invalidate()`。连续输入在开始时调用 `ctx.remember()`，结束时调用 `ctx.save()`。移动只更新合成图层，铅笔增量追加笔迹。
+- 桌面移动时用 `desk.redraw(members)` 指定变化的物品，重排或整体变化时用 `desk.redraw()`。增减或重排物品要替换 `desk.items` 数组，这样渲染器只在顺序变化时重建图层索引。放大镜用 `underlay.covers` 筛选取样对象，进入或离开镜片的物品都会触发更新。
+- 滚轮连续旋转同一物品时即时更新角度，停下 250 毫秒后合并写入一次。切换编辑目标或离开页面会提前保存。双指旋转结束后，剩下一指继续拖动即可执行放下操作。
 - 保留旧键 `rm.hall.desk.1`。存档记录顺序、相对坐标、旋转、收纳位置、夹点、两面印迹和各自的状态。加载时跳过已移除的 ID，新增物品按默认位置加入。撤销历史只在内存中，最多 24 步。存储被禁止时仍可操作。
 
 ## 访客操作
@@ -63,6 +65,7 @@ Hall.shapes.piece('memo','信纸',250,160,Hall.shapes.deckle(250,160),c=>{
 node check-modules.cjs
 node tests/boundaries.cjs
 node tests/browser.cjs
+node tests/gestures.cjs
 node tests/inventory.cjs
 node tests/cache.cjs
 ```

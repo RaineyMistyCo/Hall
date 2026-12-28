@@ -1,9 +1,9 @@
 {
   "app.js": {
     "status": "editable",
-    "version": "2.0.0",
+    "version": "2.0.2",
     "files": {
-      "app.js": "2adb0cf51fe01485e97efb2e7a5e2eacdf5e7bdcfdb57b907a1caeefa4d4c71b"
+      "app.js": "d72ad17478371c7e318336602a33c4241b795be33be54c748bd8ec864fdffd72"
     }
   },
   "art/book": {
@@ -71,9 +71,9 @@
   },
   "core/history": {
     "status": "preserve",
-    "version": "2.0.0",
+    "version": "2.0.2",
     "files": {
-      "core/history.js": "888c462874514e6b96cb7332243386c71ca7cfc5ccbf570fda5ef086c1935f8e"
+      "core/history.js": "9e94c01d524fbd24eaa82773ed02e6151bee28250738aa2b9f49ba6eca89d3c0"
     }
   },
   "core/properties": {
@@ -93,16 +93,16 @@
   },
   "desktop/desktop": {
     "status": "preserve",
-    "version": "2.0.0",
+    "version": "2.0.2",
     "files": {
-      "desktop/desktop.js": "a34f48eb970ffbc66749a4916253eca1b5ea890e49037c2975f857f52189f0a2"
+      "desktop/desktop.js": "53cac035af8541b3435c023b51c1626613c1c9b15d056f5ecf467c46587f077b"
     }
   },
   "desktop/interaction": {
     "status": "preserve",
-    "version": "2.0.0",
+    "version": "2.0.2",
     "files": {
-      "desktop/interaction.js": "46ea041084044afc9d3cb160f0e95121b9d0de80228ef1ff1953c29e8d845853"
+      "desktop/interaction.js": "94f9aee010729f1d7d8d5b7779d053546a6320790e61fe4c00ef77a7824152f6"
     }
   },
   "desktop/keyboard": {
@@ -114,23 +114,23 @@
   },
   "desktop/placement": {
     "status": "preserve",
-    "version": "2.0.0",
+    "version": "2.0.2",
     "files": {
-      "desktop/placement.js": "ceace8ca1bc3de739e6c4ce3ecdb07ec3ae8c1a70bb2062503cba970d4a6678d"
+      "desktop/placement.js": "3db3524bf54b6798b94fd94f7c6e6b3961197edfdfe7818b571a443c74ecf134"
     }
   },
   "desktop/renderer": {
     "status": "locked",
-    "version": "2.0.0",
+    "version": "2.0.2",
     "files": {
-      "desktop/renderer.js": "4233891583231f00cf0e96f90f45660cb12f96e0f06fb082ad3ea7f1f5588450"
+      "desktop/renderer.js": "06b6318cdf5e9a265842ee7d90432d0015ac6f419ba3ab41c10358de133b7fd0"
     }
   },
   "desktop/spatial": {
     "status": "preserve",
-    "version": "2.0.0",
+    "version": "2.0.2",
     "files": {
-      "desktop/spatial.js": "63838c7ec31d51276409609925a58f53165c3fca0f989a7b268ecf1a8182e714"
+      "desktop/spatial.js": "9c8222b4706fe0eac1bc741037a34dcb1dda1a9b52344cbc1f7fc326e0172a8d"
     }
   },
   "entities/book": {
@@ -179,9 +179,9 @@
   },
   "entities/lens": {
     "status": "locked",
-    "version": "2.0.0",
+    "version": "2.0.2",
     "files": {
-      "entities/lens/lens.js": "36a1f72c82b5d480f630c52266118a6e19ce9d2f41e1a11adbf267d01c76366f"
+      "entities/lens/lens.js": "bfcd1d43166441e5a20b5f6adb29f88745cc75eeb0e2baf85cb09cc7ac51d116"
     }
   },
   "entities/map": {
@@ -253,9 +253,9 @@
   },
   "index.html": {
     "status": "preserve",
-    "version": "2.0.1",
+    "version": "2.0.2",
     "files": {
-      "index.html": "a1451c4d0163b1dc4665a3e11d0e2e040cda519a4b05fdff6f41bcfc12af6262"
+      "index.html": "de346b2ce182c7ccf6942bbb9a2975b906f722632b50c6737c937b02d9d4cf7f"
     }
   },
   "inventory/groups": {
@@ -267,10 +267,10 @@
   },
   "inventory/inventory": {
     "status": "preserve",
-    "version": "2.0.0",
+    "version": "2.0.2",
     "files": {
       "inventory/inventory.css": "ed18781a14e1a2288b7f55d63156e7578cc38dc14b941507dd8acd024eb4d0a3",
-      "inventory/inventory.js": "3795accf7ac7e45e8ee8d74b46ffcd489be78dc3b06ac3e33733472b83204e98"
+      "inventory/inventory.js": "bb1cee5bc6ce69a5c6d16fdf4bcd3816cf4396e6f5a1596a3f7323a454da27aa"
     }
   },
   "layout": {
@@ -282,9 +282,9 @@
   },
   "previews": {
     "status": "editable",
-    "version": "2.0.0",
+    "version": "2.0.2",
     "files": {
-      "previews/objects.html": "7f4c596d76148e7ad17f914da553fbff50e4f2cd3f11a5352e51cf8800ef0c88"
+      "previews/objects.html": "d6100276935f4aa3d8a42e30a05638ec550dad9dd1b4432c3b10deae514bf21b"
     }
   },
   "properties/erasable": {
@@ -303,9 +303,9 @@
   },
   "properties/movable": {
     "status": "preserve",
-    "version": "2.0.0",
+    "version": "2.0.2",
     "files": {
-      "properties/movable.js": "76d428a12d22151cb69d9987e5cd6f4478230d8d4c18f39fc91e37a0d6b3f498"
+      "properties/movable.js": "93fa938d2daecc3c3818c91d42a7b372c4a26d373107b4cd125f8f3b23a769e0"
     }
   },
   "properties/page-tools": {
@@ -346,11 +346,12 @@
   },
   "tests": {
     "status": "preserve",
-    "version": "2.0.1",
+    "version": "2.0.2",
     "files": {
       "tests/boundaries.cjs": "f4806eb4912bb9e11030ac65f37a4e59bf0bff6f06af94f3419992b996c2e287",
       "tests/browser.cjs": "051235700aad5f92d29a051085d237424d55d5099d8016fb281a1948b80367eb",
       "tests/cache.cjs": "6f37d79958de9ac027c1b15ade6319f4ecc85adea8e8baa07d1e8da520592bbb",
+      "tests/gestures.cjs": "1a0d9124e89cb7398f46b7614761c8a0ee9c2a6471bfd4afdbcffc4859d22055",
       "tests/inventory.cjs": "bd0329003444e094888aafd9487f4976599bac329a33b394ff080e054eaa4229"
     }
   },

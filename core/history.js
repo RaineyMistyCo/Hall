@@ -12,6 +12,7 @@
   }
   H.history=(desk,inventory,entities,changed)=>{
     const history=[];
+    let batch,timer;
     const origin=i=>desk.layout.base[i.id] || {
       x:desk.layout.width/2,y:desk.layout.height/2,angle:0,size:1
     };
@@ -42,10 +43,10 @@
         const pos=origin(item);
         const {dx=0,dy=0,turn=0,marks,reverse,state}=record;
         const valid=[dx,dy,turn].every(Number.isFinite);
-        const m=Math.min(42,Math.min(item.w,item.h)*pos.size/3);
         item.size=pos.size;
-        item.x=H.clamp(pos.x+(valid?dx*width:0),Math.min(m,pos.x),Math.max(width-m,pos.x));
-        item.y=H.clamp(pos.y+(valid?dy*height:0),Math.min(m,pos.y),Math.max(height-m,pos.y));
+        const bounds=H.positionBounds(item,desk.layout);
+        item.x=H.clamp(pos.x+(valid?dx*width:0),bounds.left,bounds.right);
+        item.y=H.clamp(pos.y+(valid?dy*height:0),bounds.top,bounds.bottom);
         item.angle=pos.angle+(valid?turn:0);
         if(!posesOnly){
           const saved={...item.legacy?.(data),...state};
@@ -75,14 +76,33 @@
       changed(false);
     }
     function remember(){
-      history.push(snapshot());
+      const before=snapshot();
+      if(batch)persist(before);
+      history.push(before);
       while(history.length>24 || (history.length>1 && history.reduce((n,s)=>n+s.length,0)>4500000))history.shift();
+    }
+    function persist(data){
+      clearTimeout(timer);
+      batch=null;
+      try{localStorage.setItem(key,data);}
+      catch{desk.say('无法保存到浏览器，本次仍可继续摆放');}
     }
     function save(){
       changed(!!history.length);
-      try{localStorage.setItem(key,snapshot());}
-      catch{desk.say('无法保存到浏览器，本次仍可继续摆放');}
+      persist(snapshot());
     }
+    function flush(){if(batch)persist(snapshot());}
+    // A burst has one undo point. Only the final pose needs a storage write.
+    function coalesce(item,delay,apply){
+      const first=batch!==item;
+      if(first){remember();batch=item;}
+      apply(first);
+      if(first)changed(true);
+      clearTimeout(timer);
+      timer=setTimeout(flush,delay);
+    }
+    window.addEventListener('pagehide',flush);
+    document.addEventListener('visibilitychange',()=>{if(document.hidden)flush();});
     function edit(fn){remember();fn();save();}
     function rollback(){
       if(history.length)restore(JSON.parse(history.pop()));
@@ -90,8 +110,8 @@
     }
     function undo(){
       if(!history.length)return;
-      rollback();save();desk.say('已撤销');
+      rollback();persist(snapshot());desk.say('已撤销');
     }
-    return {snapshot,restore,load,remember,rollback,save,edit,undo};
+    return {snapshot,restore,load,remember,rollback,save,edit,coalesce,undo};
   };
 })();

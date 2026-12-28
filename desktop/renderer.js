@@ -82,64 +82,105 @@
       pointer.style.width=pointer.style.height=size+'px';
       pointer.style.transform=`translate3d(${p.x*layout.scale-size/2}px,${p.y*layout.scale-size/2}px,0) rotate(${angle}rad)`;
     }
+    let order,full=false;
+    const pending=new Set(),changed=new Set(),underlays=new Set();
+    // Placement replaces the array on insert, removal or a change of stacking.
+    // Moving an existing layer requires no membership or z-order scan.
+    function syncOrder(items){
+      const present=new Set(items);
+      for(const [item,layer] of layers){
+        if(!present.has(item))layer.node.hidden=true;
+      }
+      order=items;
+      underlays.clear();
+      items.forEach((item,z)=>{
+        const layer=layers.get(item)||createLayer(item);
+        layer.index=z;
+        if(layer.glass)underlays.add(item);
+      });
+    }
+    function updateUnderlay(item,desk,restacked){
+      const layer=layers.get(item);
+      if(item.lifted)return;
+      const {x,y,r,covers,draw}=item.underlay;
+      const visible=other=>!other.lifted && (!covers || covers(item,other));
+      // Both leaving and entering the sampled area invalidate the previous image.
+      if(!restacked && !changed.has(item)){
+        let affected=false;
+        for(const other of changed){
+          if(layers.get(other).index<layer.index && (layer.sources.includes(other) || visible(other))){
+            affected=true;break;
+          }
+        }
+        if(!affected)return;
+      }
+      const sources=order.slice(0,layer.index).filter(visible);
+      if(!changed.has(item) && layer.sources?.length===sources.length &&
+         sources.every((other,i)=>other===layer.sources[i] && !changed.has(other)))return;
+      layer.sources=sources;
+      const radius=r+2,ctx=layer.glass;
+      if(layer.glassFactor!==layer.factor || layer.glassResolution!==layer.resolution){
+        raster(ctx,x-radius,y-radius,2*radius,2*radius,layer.factor,layer.resolution);
+        layer.glassFactor=layer.factor;layer.glassResolution=layer.resolution;
+      }else ctx.clearRect(x-radius,y-radius,2*radius,2*radius);
+      draw(ctx,item,sources,desk.layout,art);
+    }
     function draw(desk) {
       const {scale}=desk.layout;
-      let changedBelow=false;
-      for(const [item,{node}] of layers){
-        if(!desk.items.includes(item) && !node.hidden){node.hidden=true;changedBelow=true;}
-      }
-      for(let z=0;z<desk.items.length;z++){
-        const item=desk.items[z];
-        const layer=layers.get(item)||createLayer(item);
+      const restacked=desk.items!==order;
+      if(restacked)syncOrder(desk.items);
+      changed.clear();
+      for(const item of (restacked || full ? order : pending)){
+        const layer=layers.get(item),z=layer.index;
         const {node}=layer;
-        const raised=desk.grab===item;
+        const grip=desk.grab?.item===item?desk.grab:null;
         const outline=desk.focus===item || desk.target===item || desk.tool?.owner===item;
         const hidden=item.lifted;
-        if(hidden){layer.hidden=true;changedBelow=true;continue;}
+        if(hidden){if(!layer.hidden)changed.add(item);layer.hidden=true;continue;}
         const factor=item.size*scale;
         const resolution=Math.min(2,factor*density*(item.detail||1.35));
         const resized=factor!==layer.factor || resolution!==layer.resolution;
         const rebuild=layer.hidden || layer.outline!==outline || resized;
         const repaint=rebuild || layer.revision!==item.revision;
-        const moved=layer.x!==item.x || layer.y!==item.y || layer.angle!==item.angle ||
-          layer.z!==z || layer.hidden!==hidden || node.hidden || layer.raised!==raised || resized;
+        const poseChanged=layer.x!==item.x || layer.y!==item.y || layer.angle!==item.angle ||
+          !!layer.hidden || node.hidden || resized;
+        const moved=poseChanged || layer.z!==z || layer.grip!==grip;
+        if(poseChanged || layer.revision!==item.revision)changed.add(item);
         if(repaint && !H.appendStroke(layer.face.getContext('2d'),item,!rebuild))
           face(layer,item,outline,factor,resolution);
         if(moved){
           node.hidden=false;
           node.style.zIndex=z;
           const w=factor*item.w, h=factor*item.h;
-          const lift=raised && !desk.reduced.matches && !item.underlay ? 1.024 : 1;
-          const x=item.x*scale-w/2,y=item.y*scale-h/2;
+          const lift=grip && !desk.reduced.matches && !item.underlay ? 1.024 : 1;
+          // Keep the grabbed point under the pointer as the familiar lift scales up.
+          const offset=(1-lift)*scale;
+          const x=item.x*scale-w/2+(grip?.dx??0)*offset;
+          const y=item.y*scale-h/2+(grip?.dy??0)*offset;
           node.style.transform=`translate3d(${x}px,${y}px,0) rotate(${item.angle}rad) scale(${lift})`;
           if(layer.factor!==factor){
             node.style.width=w+'px';
             node.style.height=h+'px';
           }
         }
-        if(layer.raised!==raised){
-          layer.face.style.filter=raised?`drop-shadow(${9*scale}px ${14*scale}px ${10*scale}px #27120066)`:'';
-        }
-        if(layer.glass && (changedBelow || moved)){
-          const {x,y,r}=item.underlay;
-          const radius=r+2;
-          const ctx=layer.glass;
-          if(resized)raster(ctx,x-radius,y-radius,2*radius,2*radius,factor,resolution);
-          else ctx.clearRect(x-radius,y-radius,2*radius,2*radius);
-          item.underlay.draw(ctx,item,desk.items.slice(0,z),desk.layout,art);
+        if(!!layer.grip!==!!grip){
+          layer.face.style.filter=grip?`drop-shadow(${9*scale}px ${14*scale}px ${10*scale}px #27120066)`:'';
         }
         if(moved || repaint){
-          changedBelow=true;
-          Object.assign(layer,{x:item.x,y:item.y,angle:item.angle,z,hidden,raised,factor,resolution,
+          Object.assign(layer,{x:item.x,y:item.y,angle:item.angle,z,hidden,grip,factor,resolution,
             revision:item.revision,outline});
         }
       }
+      for(const item of underlays)updateUnderlay(item,desk,restacked);
       cursor(desk);
+      pending.clear();
+      full=false;
     }
-    function request(desk) {
-      if (!frame) frame=requestAnimationFrame(()=>{frame=0;draw(desk);});
+    function request(desk,items) {
+      if(!items)full=true;
+      else if(!full)for(const item of items)pending.add(item);
+      if(!frame)frame=requestAnimationFrame(()=>{frame=0;draw(desk);});
     }
-
     return {request,resize};
   };
 })();

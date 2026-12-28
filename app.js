@@ -23,7 +23,7 @@
       undo
     });
     const input=H.input(canvas,desk,{
-      busy:inventory.busy,over:inventory.over,highlight:inventory.highlight,close:inventory.close,
+      busy:inventory.busy,dropZone:inventory.dropZone,highlight:inventory.highlight,close:inventory.close,
       store:item=>store(item,true)
     });
     const busy=()=>input.busy() || inventory.busy();
@@ -50,7 +50,6 @@
     }
     function undo(){
       if(busy())return;
-      input.breakWheel();
       if(desk.tool?.follow)desk.activate(null);
       desk.undo();
       if(desk.tool && !desk.items.includes(desk.tool.owner))desk.activate(null);

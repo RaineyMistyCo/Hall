@@ -2,10 +2,17 @@
   'use strict';
   const H=window.Hall;
   const {piece,circle}=H.shapes;
+  const magnification=1.81;
+  function covers(item,below){
+    const center=H.globalPoint(item,item.underlay);
+    const {x,y}=H.localPoint(below,center);
+    const margin=(item.underlay.r+1)*item.size/(magnification*below.size);
+    return x>=-margin && x<=below.w+margin && y>=-margin && y<=below.h+margin;
+  }
   function magnify(c,item,items,layout,art) {
     const {x,y,r}=item.underlay;
     const center=H.globalPoint(item,item.underlay);
-    const zoom=1.81/item.size;
+    const zoom=magnification/item.size;
     c.save();
     c.beginPath(); c.arc(x,y,r+1,0,Math.PI*2); c.clip();
     // Re-render the artwork under the lens in its own coordinate system.
@@ -17,10 +24,6 @@
     c.translate(-center.x,-center.y);
     c.drawImage(art.wood,0,0,layout.width,layout.height);
     for (const below of items) {
-      if(below.lifted)continue;
-      const local=H.localPoint(below,center);
-      const margin=r/(zoom*below.size);
-      if(local.x < -margin || local.x > below.w+margin || local.y < -margin || local.y > below.h+margin) continue;
       c.save();
       c.translate(below.x,below.y);
       c.rotate(below.angle); c.scale(below.size,below.size);
@@ -51,7 +54,7 @@
     c.restore();
     c.drawImage(a.original,-146,-651);
   },{
-    underlay:{...lens,draw:magnify},hit:circle(lens.x,lens.y,101),
+    underlay:{...lens,covers,draw:magnify},hit:circle(lens.x,lens.y,101),
     detail:1.65,properties:H.portable,
     interact(p,ctx){return {tap:()=>ctx.activate(observe)};}
   });

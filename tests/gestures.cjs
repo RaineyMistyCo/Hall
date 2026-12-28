@@ -1,0 +1,114 @@
+// Run from Hall/ with Playwright and Edge. All storage belongs to fresh contexts.
+const {chromium}=require('playwright');
+const path=require('node:path');
+const assert=require('node:assert/strict');
+const home=path.resolve('index.html');
+const key='rm.hall.desk.1';
+(async()=>{
+  const browser=await chromium.launch({channel:'msedge'});
+  try{
+    const errors=[];
+    const page=await browser.newPage({viewport:{width:1672,height:941}});
+    page.on('pageerror',e=>errors.push(e.message));
+    page.setDefaultTimeout(4000);
+    const ready=()=>page.waitForSelector('body.ready');
+    const pose=()=>page.evaluate(()=>{
+      const {x,y,angle}=Hall.entities.get('card');
+      return {x,y,angle};
+    });
+    const frames=()=>page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done))));
+    const undo=()=>page.keyboard.press('Control+z');
+    await page.goto(home);await ready();
+    const cd=await page.context().newCDPSession(page);
+    const mouse=(type,x,y=466)=>cd.send('Input.dispatchMouseEvent',{
+      type,x,y,button:'left',buttons:type==='mouseReleased'?0:1,clickCount:1
+    });
+    await page.evaluate(()=>{
+      window.metrics={reads:0,writes:0};
+      const toggle=document.getElementById('inventory-toggle');
+      const measure=toggle.getBoundingClientRect.bind(toggle);
+      toggle.getBoundingClientRect=()=>{metrics.reads++;return measure();};
+      const save=Storage.prototype.setItem;
+      Storage.prototype.setItem=function(...args){metrics.writes++;return save.apply(this,args);};
+    });
+    const metric=name=>page.evaluate(name=>metrics[name],name);
+    await mouse('mousePressed',1088);
+    for(let x=1093;x<=1138;x+=5)await mouse('mouseMoved',x);
+    await frames();
+    const anchor=await page.locator('[data-entity=card]').evaluate(el=>{
+      const r=el.parentElement.getBoundingClientRect();
+      return r.left+r.width*(.5+300/652);
+    });
+    assert(Math.abs(anchor-1138)<.1,'Lifting from the edge must keep the grip fixed');
+    await mouse('mouseReleased',1156);
+    assert.equal((await pose()).x,856,'Release uses the last pointerup coordinate');
+    assert.equal(await metric('reads'),1,'One measurement per drag');
+    await undo();
+    await page.keyboard.down('Shift');
+    await page.mouse.move(791,466);await page.mouse.down();
+    await page.mouse.move(785,466);await page.mouse.up();await page.keyboard.up('Shift');
+    assert.equal((await pose()).angle,0,'Crossing the centre must not flip the item');
+    await page.mouse.move(888,466);await page.mouse.down({button:'right'});
+    await page.mouse.move(788,566);await page.mouse.up({button:'right'});
+    assert(Math.abs((await pose()).angle-Math.PI/2)<1e-6);
+    await undo();
+    const before=await metric('writes');
+    await page.mouse.move(820,465);
+    for(let i=0;i<12;i++)await page.mouse.wheel(0,10);
+    await page.waitForFunction(()=>metrics.writes>0 && Math.abs(Hall.entities.get('card').angle-.108)<.00001);
+    await page.waitForTimeout(320);
+    assert.equal(await metric('writes')-before,1,'A wheel burst saves once');
+    await undo();assert.equal((await pose()).angle,0);
+    await page.mouse.wheel(0,100);
+    await page.waitForFunction(()=>Hall.entities.get('card').angle>.08);
+    await undo();await page.waitForTimeout(320);
+    assert.equal((await pose()).angle,0,'Undo cancels a pending save');
+    await page.mouse.wheel(0,100);
+    await page.waitForFunction(()=>Hall.entities.get('card').angle>.08);
+    await page.reload();await ready();
+    assert(Math.abs((await pose()).angle-.09)<1e-6,'Flush pending rotation on pagehide');
+    await mouse('mousePressed',788);await mouse('mouseMoved',1);await mouse('mouseReleased',1);
+    const edge=await pose();
+    await page.reload();await ready();
+    assert.deepEqual(await pose(),edge,'Reload must preserve a pose on the boundary');
+    await page.locator('#drawer').click();await page.locator('#reset').click();await frames();
+    await page.evaluate(()=>{
+      window.draws=0;
+      const lens=Hall.entities.get('lens').underlay;
+      const draw=lens.draw;
+      lens.draw=(...args)=>{draws++;draw(...args);};
+    });
+    await page.mouse.click(1281,677);await page.mouse.click(500,225);await frames();
+    assert.equal(await page.evaluate(()=>draws),0,'A distant seal cannot affect the lens');
+    await page.locator('#put-down').click();
+    await page.locator('#objects [data-id=map]').press('ArrowRight');await frames();
+    assert.equal(await page.evaluate(()=>draws),1,'The map leaving the lens must clear it');
+    await undo();await frames();
+    assert.equal(await page.evaluate(()=>draws),2,'Undo restores the lens image');
+
+    const touch=await browser.newPage({hasTouch:true,isMobile:true,viewport:{width:390,height:844}});
+    touch.on('pageerror',e=>errors.push(e.message));
+    await touch.goto(home);await touch.waitForSelector('body.ready');
+    await touch.evaluate(()=>{
+      window.fingers=[];
+      document.addEventListener('pointerdown',e=>fingers.push(e.pointerId));
+    });
+    const session=await touch.context().newCDPSession(touch);
+    const send=(type,...touchPoints)=>session.send('Input.dispatchTouchEvent',{type,touchPoints});
+    const a={x:170,y:445,id:1},b={x:240,y:450,id:2};
+    const r=await touch.locator('#inventory-toggle').boundingBox();
+    await send('touchStart',a);await send('touchStart',a,b);
+    await send('touchMove',a,{...b,y:480});
+    // CDP touchEnd releases all contacts. Deliver just the second release first.
+    await touch.evaluate(()=>document.getElementById('desk').dispatchEvent(new PointerEvent('pointerup',{
+      pointerType:'touch',pointerId:fingers[1],clientX:240,clientY:480
+    })));
+    await send('touchMove',{...a,x:r.x+r.width/2,y:r.y+r.height/2});
+    await send('touchEnd');
+    await touch.waitForFunction(key=>JSON.parse(localStorage.getItem(key))?.items.some(i=>i.id==='card'&&i.stored),key,{timeout:3000});
+    await touch.keyboard.press('Control+z');
+    assert(await touch.locator('#objects [data-id=card]').isVisible());
+    assert.deepEqual(errors,[]);
+    console.log('Hall gestures OK: grip, final sample, pivot, 12 wheel events to 1 write, undo, reload, edge, lens, touch handoff.');
+  }finally{await browser.close();}
+})();

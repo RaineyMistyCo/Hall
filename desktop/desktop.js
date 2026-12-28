@@ -4,7 +4,7 @@
   const el=id=>document.getElementById(id);
   H.createDesktop=(canvas,renderer,view,link)=>{
     const desk={items:[],bundle:[],reduced:matchMedia('(prefers-reduced-motion: reduce)'),tool:null};
-    const redraw=()=>renderer.request(desk);
+    const redraw=items=>renderer.request(desk,items);
     Object.assign(desk,H.placement(desk));
     const point=e=>({x:e.clientX/desk.layout.scale,y:e.clientY/desk.layout.scale});
     let timer;

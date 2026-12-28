@@ -6,16 +6,18 @@
       ?desk.items.filter(i=>desk.bundle.includes(i.id)):[item];
     function raise(item){
       const set=group(item);
-      desk.items=[...desk.items.filter(i=>!set.includes(i)),...set];
+      if(!set.every((i,n)=>i===desk.items[desk.items.length-set.length+n]))
+        desk.items=[...desk.items.filter(i=>!set.includes(i)),...set];
+      return set;
     }
-    function move(item,x,y){item.move?.(x,y,group(item),desk.layout);}
-    function turn(item,radians){item.turn?.(radians,group(item));}
+    function move(item,x,y,members=group(item)){item.move?.(x,y,members,desk.layout);}
+    function turn(item,radians,members=group(item)){item.turn?.(radians,members);}
     function take(item){
       if(desk.bundle.includes(item.id))desk.bundle=[];
       desk.items=desk.items.filter(other=>other!==item);
     }
     function place(item,point){
-      desk.items.push(item);
+      desk.items=[...desk.items,item];
       if(point)move(item,point.x,point.y);
     }
     function top(point,except,extra=0){
@@ -26,6 +28,6 @@
       return {surface:item.surface,point:H.localPoint(item,point),angle:item.angle,
         scale:(desk.layout.portrait ? .8 : 1)/item.size};
     }
-    return {raise,move,turn,take,place,top,contact};
+    return {group,raise,move,turn,take,place,top,contact};
   };
 })();

@@ -3,8 +3,7 @@
   const H=window.Hall;
   const el=id=>document.getElementById(id);
   const label=item=>item.name.split(' · ')[0];
-  const inside=(e,node,pad=0)=>{
-    const r=node.getBoundingClientRect();
+  const inside=(e,r,pad=0)=>{
     return e.clientX>=r.left-pad && e.clientX<=r.right+pad && e.clientY>=r.top-pad && e.clientY<=r.bottom+pad;
   };
   H.createInventory=({available,store,place,undo})=>{
@@ -143,10 +142,16 @@
       panel.hidden=true;
       toggle.setAttribute('aria-expanded','false');
     }
-    function over(e){
-      return inside(e,toggle,12) || (!panel.hidden && inside(e,panel));
+    // Measure once per drag. The highlights don't change either box.
+    function dropZone(){
+      const handle=toggle.getBoundingClientRect();
+      const shelf=panel.hidden?null:panel.getBoundingClientRect();
+      return e=>inside(e,handle,12) || !!(shelf && inside(e,shelf));
     }
+    let highlighted=false;
     function highlight(on){
+      if(highlighted===on)return;
+      highlighted=on;
       document.getElementById('dock').classList.toggle('receiving',on);
       panel.classList.toggle('receiving',on);
     }
@@ -167,18 +172,19 @@
         if(!drag.ghost){
           const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
           if(Math.hypot(dx,dy)<8)return;
+          drag.over=dropZone();
           drag.ghost=item.thumbnail();
           drag.ghost.className='unpack-preview';
           document.body.append(drag.ghost);
         }
-        panel.classList.toggle('unpacking',!over(e));
+        panel.classList.toggle('unpacking',!drag.over(e));
         drag.ghost.style.transform=`translate3d(${e.clientX}px,${e.clientY}px,0) translate(-50%,-50%)`;
       };
       node.onpointerup=e=>{
         if(drag?.id!==e.pointerId)return;
-        const moved=!!drag.ghost;
+        const over=drag.over;
         finish();
-        if(!moved)return;
+        if(!over)return;
         // Swallow the click synthesized after a captured drag, even on cancel.
         const suppress=ev=>ev.stopImmediatePropagation();
         node.addEventListener('click',suppress,{capture:true,once:true});
@@ -208,7 +214,8 @@
     el('shelf-undo').onclick=undo;
     back.onclick=escape;
     el('shelf-close').onclick=close;
-    return Object.assign(inventory,{add,remove,render,show,close,escape,highlight,over,
+    window.addEventListener('resize',finish);
+    return Object.assign(inventory,{add,remove,render,show,close,escape,highlight,dropZone,
       busy:()=>!!drag,opened:()=>!panel.hidden});
   };
 })();

@@ -10,6 +10,18 @@
     return {x:item.x+dx*Math.cos(item.angle)-dy*Math.sin(item.angle),
             y:item.y+dy*Math.cos(item.angle)+dx*Math.sin(item.angle)};
   };
+  // Authored pieces can overhang an edge, especially in portrait. Use the
+  // same permitted centre range for dragging, undo and reloading.
+  Hall.positionBounds=(item,{width,height,base})=>{
+    const margin=Math.min(38,Math.min(item.w,item.h)*item.size*.28);
+    const home=base[item.id];
+    return {
+      left:Math.min(margin,home?.x??margin),
+      top:Math.min(margin,home?.y??margin),
+      right:Math.max(width-margin,home?.x??0),
+      bottom:Math.max(height-margin,home?.y??0)
+    };
+  };
 
   const ctx=document.createElement('canvas').getContext('2d');
   Hall.contains=(item,point,extra=0)=>{
