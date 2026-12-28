@@ -54,6 +54,13 @@
       pose(item.state.lying,item.state.heading??item.angle??0);
     };
     item.releaseSupport=()=>pose(true,angle());
+    // Pair by presence, even if the two pieces were put away separately.
+    // There is no pressure on the die when packing or unpacking a set.
+    item.onPacked=items=>{
+      const lying=!items.includes(tray);
+      if(lying!==item.state.lying)pose(lying,angle());
+      if(!lying){item.x=tray.x;item.y=tray.y;}
+    };
     item.onPlaced=items=>{
       const seated=tray && items.findLast(i=>i!==item && !i.lifted && H.contains(i,item))===tray;
       pose(!seated,angle());

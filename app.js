@@ -15,10 +15,10 @@
       place(item,event){
         if(!inventory.items.includes(item) || input.busy())return;
         desk.edit(()=>{
-          inventory.remove(item);
-          desk.place(item,event?desk.point(event):undefined);
+          const members=inventory.remove(item);
+          desk.place(members,event?desk.point(event):undefined);
+          desk.say('已取出 · '+inventory.describe(members));
         });
-        desk.say('已取出 · '+item.name.split(' · ')[0]);
       },
       undo
     });
@@ -36,21 +36,19 @@
     });
     Object.assign(desk,history);
     function store(item,duringDrag=false){
-      if(!item.thumbnail || !desk.items.includes(item) || busy())return;
-      if(desk.bundle.includes(item.id)){
-        desk.say('请先松开这一叠，再收纳单件物品');
-        return;
-      }
+      if(!desk.items.includes(item) || busy())return;
+      const members=desk.group(item);
+      if(!members.every(i=>i.thumbnail))return;
       if(!duringDrag)desk.remember();
       desk.activate(null);
-      desk.take(item);
-      inventory.add(item);
-      if(desk.focus===item){
+      desk.take(members);
+      inventory.add(members);
+      if(members.includes(desk.focus)){
         desk.focus=null;
         el('inventory-toggle').focus({preventScroll:true});
       }
       if(!duringDrag)desk.save();
-      desk.say('已收入抽屉 · '+item.name.split(' · ')[0]);
+      desk.say('已收入抽屉 · '+inventory.describe(members));
     }
     function undo(){
       if(busy())return;
@@ -83,7 +81,7 @@
         e.preventDefault();
         el('viewer').close();inventory.close();desk.activate(null);
         desk.edit(()=>{
-          if(inventory.items.includes(item)){inventory.remove(item);desk.place(item);}
+          if(inventory.items.includes(item))desk.place(inventory.remove(item));
           desk.raise(item);
           item.setSide(true);
         });

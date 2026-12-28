@@ -51,7 +51,7 @@
       g.source=g.members.find(i=>i.id===desk.bundle.at(-1)) || g.item;
       if(g.source!==g.item)g.action=interact(g.source,g.source);
       g.mode=mode;
-      if(g.item.thumbnail && mode!=='turn'){
+      if(mode!=='turn' && g.members.every(i=>i.thumbnail)){
         g.over=transfer.dropZone();
         g.origins=g.members.map(i=>[i,i.x,i.y,i.angle]);
       }
@@ -129,7 +129,7 @@
         desk.move(item,p.x-g.dx,p.y-g.dy,g.members);
         g.p=p;
         const storing=!!g.over?.(e);
-        transfer.highlight(storing && g.members.length===1);
+        transfer.highlight(storing);
         if(action.preview){
           const text=!storing && action.preview(contact(g));
           label.hidden=!text;
@@ -203,7 +203,7 @@
     function drop(g,e){
       const {item,action}=g;
       if(g.over?.(e)){
-        // Leave the rest of the group where it was before the transfer.
+        // Keep every member's original return position, not the drawer's location.
         for(const [i,x,y,angle] of g.origins){i.x=x;i.y=y;i.angle=angle;}
         transfer.store(item);
       }else{

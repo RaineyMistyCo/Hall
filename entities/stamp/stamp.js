@@ -5,7 +5,7 @@
   brass.src=new URL('brass-tray.webp',document.currentScript.src);
   const tray=H.shapes.piece('tray','黄铜印章托碗',130,130,H.shapes.circle(65,65,65),
     c=>c.drawImage(brass,113,105,1003,1033,0,0,130,130),{
-      ready:brass.decode(),properties:{
+      ready:brass.decode(),setName:'印章套装',properties:{
         movable:true,storable:true,stampable:{kind:'metal',restOnly:true},
         wetInk:{recessArea:Math.PI*65**2}
       }

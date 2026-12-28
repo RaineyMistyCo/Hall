@@ -64,6 +64,7 @@
         if(item.thumbnail && (record.stored ?? !base[item.id]))inventory.items.push(item);
         else desk.items.push(item);
       }
+      inventory.repack();
       // An older save may predate a support, placing it after its occupant.
       for(const item of [...desk.items]){
         const support=item.support;

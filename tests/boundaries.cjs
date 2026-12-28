@@ -79,7 +79,11 @@ const fixture=`
     await page.keyboard.press('Control+z');
     assert.deepEqual(await bundle(),clipped);
     await paper.press('s');
-    assert.deepEqual(await bundle(),clipped,'Storage cannot unfasten the stack');
+    assert.deepEqual(await bundle(),[],'Storing any sheet releases the whole stack');
+    assert.deepEqual(await page.evaluate(()=>JSON.parse(localStorage.getItem('rm.hall.desk.1')).items
+      .filter(i=>i.stored).map(i=>i.id)),clipped);
+    await page.keyboard.press('Control+z');
+    assert.deepEqual(await bundle(),clipped);
     await page.mouse.click(825,556);
     await paper.press('s');
     assert((await state()).stored);

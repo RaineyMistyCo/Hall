@@ -20,16 +20,20 @@
     }
     function move(item,x,y,members=group(item)){item.move?.(x,y,members,desk.layout);}
     function turn(item,radians,members=group(item)){item.turn?.(radians,members);}
-    function take(item){
-      for(const i of desk.items)if(i.support===item)i.releaseSupport();
-      if(desk.bundle.includes(item.id))desk.bundle=[];
-      desk.items=desk.items.filter(other=>other!==item);
+    function take(members){
+      if(members.some(i=>desk.bundle.includes(i.id))){
+        desk.bundle=[];
+        // The desk's composite hides the wire behind the sheets.
+        for(const i of members)if(i.compose)i.composite=null;
+      }
+      desk.items=desk.items.filter(i=>!members.includes(i));
     }
-    function place(item,point){
-      desk.items=[...desk.items,item];
-      if(point)move(item,point.x,point.y);
-      item.onPlaced?.(desk.items);
-      land([item]);
+    function place(members,point){
+      desk.items=[...desk.items,...members];
+      if(point)move(members[0],point.x,point.y,members);
+      // Occupants already seated on a support make no new contact with it.
+      for(const i of members)if(!members.includes(i.support))i.onPlaced?.(desk.items);
+      land(members);
     }
     // Only a newly lowered object can receive a contact. The first physical
     // layer above each point blocks all higher layers, including in a stack.

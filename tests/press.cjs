@@ -129,9 +129,52 @@ const key='rm.hall.desk.1';
     await drag(1343,644,1373,635);
     for(const id of ['tray','stamp'])assert.equal((await pose(id)).x,1320);
     assert.equal((await pose('tray')).marks.length,1);
+    const object=id=>page.locator('#objects [data-id="'+id+'"]');
+    const shelf=page.locator('#inventory-toggle'),close=page.locator('#shelf-close');
+    const stored=()=>page.evaluate(key=>JSON.parse(localStorage.getItem(key)).items
+      .filter(i=>i.stored).map(i=>i.id).sort(),key);
+    const together=async()=>{
+      assert.deepEqual(await stored(),['stamp','tray']);
+      assert.equal(await page.locator('#pockets .slot').count(),1);
+      assert.equal(await page.locator('[data-take=tray] canvas').count(),1);
+      assert(await page.evaluate(()=>Hall.entities.get('stamp').support===Hall.entities.get('tray')));
+    };
+    // Pick up the rim. Neither transfer creates another metal imprint.
+    const bowl=await pose('tray'),die=await pose('stamp');
+    const dock=await shelf.boundingBox();
+    await drag(1373,635,dock.x+dock.width/2,dock.y+dock.height/2);
+    assert(await object('stamp').isHidden() && await object('tray').isHidden());
+    await shelf.click();await together();
+    await page.locator('#shelf-undo').click();
+    assert.deepEqual(await stored(),[]);
+    await page.locator('#table-tab').click();await page.locator('[data-store=tray]').click();
+    await page.reload();await ready();await shelf.click();await together();
+    await page.locator('[data-take=tray]').click();await close.click();
+    assert.deepEqual(await stored(),[]);
+    assert.deepEqual(await pose('tray'),bowl);
+    assert.deepEqual(await pose('stamp'),die);
     await click(1320,635);await click(1180,603);
     assert.equal((await pose('tray')).x,1320);
     assert.equal((await pose('stamp')).x,1180);
+    // The drawer pairs the two in either order, even when they started apart.
+    for(const [first,second] of [['tray','stamp'],['stamp','tray']]){
+      await object(first).press('s');await shelf.click();
+      assert.deepEqual(await stored(),[first]);
+      assert(await page.locator('[data-take='+first+']').isVisible());
+      assert(await object(second).isVisible());
+      await close.click();await object(second).press('s');await shelf.click();await together();
+      await page.locator('#shelf-undo').click();
+      assert.deepEqual(await stored(),[first]);
+      assert(await page.locator('[data-take='+first+']').isVisible());
+      await close.click();await object(second).press('s');await shelf.click();await together();
+      const icon=await page.locator('[data-take=tray]').boundingBox();
+      await drag(icon.x+icon.width/2,icon.y+icon.height/2,1320,635);
+      await close.click();
+      assert.deepEqual(await stored(),[]);
+      assert.deepEqual(await pose('tray'),bowl);
+      assert.deepEqual(await pose('stamp'),die);
+      await click(1320,635);await click(1180,603);
+    }
     await page.evaluate(key=>localStorage.setItem(key,JSON.stringify({
       items:[{id:'stamp',dx:0,dy:0,turn:.2,marks:[],state:{ink:.32}}]
     })),key);
