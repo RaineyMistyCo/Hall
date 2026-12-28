@@ -1,0 +1,105 @@
+// Drag the real paper in both directions. No toolbar or separate reader state.
+const {chromium}=require('playwright');
+const assert=require('node:assert/strict');
+const path=require('node:path');
+const home=path.resolve('index.html');
+(async()=>{
+  const browser=await chromium.launch({channel:'msedge'});
+  try{
+    const errors=[];
+    const page=await browser.newPage({viewport:{width:1280,height:850},hasTouch:true});
+    page.on('pageerror',e=>errors.push(e.message));
+    page.setDefaultTimeout(4000);
+    const ready=()=>page.waitForSelector('body.ready');
+    const original=()=>page.evaluate(()=>Hall.entities.get('book').state);
+    const saved=()=>page.evaluate(()=>localStorage.getItem('rm.hall.desk.1'));
+    const frame=()=>page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
+    const figure=page.locator('dialog.sketch figure');
+    const curl=page.locator('.sketch-leaf');
+    const open=async()=>{
+      await page.locator('#objects [data-id=book]').press('Enter');
+      await figure.waitFor();
+      await page.locator('dialog').evaluate(el=>Promise.all(el.getAnimations().map(a=>a.finished)));
+      assert.equal(await page.locator('.sketch .paper-tools,.sketch [data-entity] button').count(),0);
+      return figure.boundingBox();
+    };
+    const close=async()=>{
+      await page.keyboard.press('Escape');
+      await figure.waitFor({state:'hidden'});await frame();
+      assert.equal(await curl.count(),0);
+    };
+    const settled=async index=>{
+      await curl.waitFor({state:'detached'});
+      assert.equal((await original()).page,index);
+      assert.equal(await figure.getAttribute('data-page'),String(index));
+    };
+    await page.goto(home);await ready();
+    // Distinct asymmetric ink on the two halves identifies both the reverse
+    // of the turning leaf and the page exposed underneath it.
+    assert(await page.evaluate(()=>{
+      const book=Hall.entities.get('book');
+      const target=document.createElement('canvas');
+      target.width=book.w;target.height=book.h;
+      const c=target.getContext('2d');
+      return [1,-1].every(side=>{
+        c.fillStyle='lime';c.fillRect(0,0,book.w,book.h);
+        c.fillStyle='red';c.fillRect(458-side*320-10,270,20,20);
+        c.fillStyle='blue';c.fillRect(458-side*260-10,270,20,20);
+        const wrap={clientWidth:book.w,append(node){this.canvas=node;}};
+        const leaf=Hall.bookPaper.turn(wrap,book,target,side);
+        leaf.draw(.75,0,0);
+        const ctx=wrap.canvas.getContext('2d');
+        const sample=offset=>{
+          const p=ctx.getTransform().transformPoint({x:offset,y:0});
+          return ctx.getImageData(p.x,p.y,1,1).data;
+        };
+        const ok=sample(-110)[0]>240 && sample(-50)[2]>240 && sample(240)[1]>240;
+        leaf.remove();return ok;
+      });
+    }),'The paper back must be the correct half, without flipped lettering');
+    let b=await open();
+    const point=(x,y)=>[b.x+x*b.width,b.y+y*b.height];
+    const mouse=page.mouse,move=(x,y)=>mouse.move(...point(x,y));
+    const begin=async(x,y)=>{await move(x,y);await mouse.down();};
+    const first=await saved();
+    await begin(.92,.83);await move(.55,.64);await frame();
+    assert(await curl.isVisible());
+    const half=await figure.screenshot();
+    await move(.55,.82);await frame();
+    assert(!half.equals(await figure.screenshot()),'Vertical movement must reshape the curl');
+    assert.equal(await saved(),first);
+    assert.equal((await original()).page,0);
+    await move(.89,.81);await mouse.up();await settled(0);
+    assert.equal(await saved(),first,'Returning the edge cannot create an undo step');
+    await begin(.89,.2);await move(.24,.4);await frame();
+    await close();await mouse.up();
+    assert.equal(await saved(),first,'Closing mid-drag must cancel');
+    b=await open();
+    await begin(.9,.21);await move(.21,.42);await mouse.up();await settled(1);
+    await begin(.08,.7);await move(.77,.6);await mouse.up();await settled(0);
+    await page.keyboard.press('ArrowLeft');await settled(0);
+    await mouse.click(...point(.92,.4));await settled(1);
+    await page.keyboard.press('ArrowRight');await settled(2);
+    await page.keyboard.press('ArrowRight');await settled(2);
+    await close();await page.keyboard.press('Control+z');
+    assert.equal((await original()).page,1,'Undo rolls back one completed turn');
+    await page.reload();await ready();
+    await page.setViewportSize({width:390,height:844});
+    await page.emulateMedia({reducedMotion:'reduce'});
+    b=await open();await settled(1);
+    const cd=await page.context().newCDPSession(page);
+    const send=(type,u,v)=>cd.send('Input.dispatchTouchEvent',{
+      type,touchPoints:u?[{x:point(u,v)[0],y:point(u,v)[1],id:1}]:[]
+    });
+    await send('touchStart',.91,.76);await send('touchMove',.38,.6);await frame();
+    assert(await curl.isVisible());
+    await send('touchCancel');await settled(1);
+    await send('touchStart',.91,.76);await send('touchMove',.24,.6);await send('touchEnd');
+    await settled(2);
+    await send('touchStart',.08,.3);await send('touchMove',.76,.35);await send('touchEnd');
+    await settled(1);
+    await close();
+    assert.deepEqual(errors,[]);
+    console.log('Hall book OK: continuous curl, reversal, interruptions, arrows, bounds, undo, reload and touch.');
+  }finally{await browser.close();}
+})();

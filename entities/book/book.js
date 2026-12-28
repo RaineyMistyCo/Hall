@@ -2,80 +2,168 @@
   'use strict';
   const H=window.Hall;
   const {piece}=H.shapes;
+  const paper=H.bookPaper;
+  let stock;
   const book=piece('book','手稿 · 机械鸟',916,610,new Path2D(
     'M0 45 Q0 1 46 1 L420 1 Q447 1 458 7 Q472 1 497 1 L870 1 Q916 1 916 47 L916 527 Q916 574 871 574 L472 574 L472 606 L460 601 L449 606 L448 574 L43 574 Q1 574 0 529Z'),
-    (c,a)=>c.drawImage(a.book,30,31,1476,983,0,0,916,610),{
+    (c,a)=>{
+      stock=a.stationery;
+      c.drawImage(a.book,30,31,1476,983,0,0,916,610);
+    },{
       properties:{...H.portable,...H.paper},state:{page:0},
       page(){return pages[this.state.page] || this;},
       drawSide(c){
         if(this.surface===this)return false;
-        c.drawImage(this.bitmap,0,0,this.w,this.h);
-        c.save();
-        const g=c.createLinearGradient(0,0,this.w,0);
-        for(const [x,color] of [[0,'#e4bd86'],[.08,'#fae3b9'],[.43,'#f5dcb3'],[.5,'#aa7747'],
-          [.54,'#e9ca9b'],[.65,'#fae4be'],[1,'#eed1a4']])g.addColorStop(x,color);
-        c.fillStyle=g;
-        c.beginPath();c.roundRect(17,14,882,536,28);c.fill();
-        c.strokeStyle='#8e5f3445';c.lineWidth=1;
-        for(const x of [51,491]){
-          for(let y=82;y<505;y+=26)c.strokeRect(x,y,372,.2);
-          if(this.state.page===2)for(let j=x;j<x+374;j+=26)c.strokeRect(j,82,.2,416);
-        }
-        c.fillStyle='#80552d';c.font='italic 18px Georgia';
-        c.fillText('RaineyMisty & Co.',52,56);
-        c.fillText('No. 0'+(this.state.page+1),810,56);
-        c.restore();
+        paint(c,this.state.page);
         return true;
       },
       interact(p,ctx){return {tap:()=>read(ctx)};}
     });
   const pages=[book,H.page(book,'lines',H.paper),H.page(book,'grid',H.paper)];
 
+  // All spreads use the same binding and leave the painted page block exposed.
+  function paint(c,index){
+    c.drawImage(book.bitmap,0,0,book.w,book.h);
+    if(index===0)return;
+    for(const side of [-1,1]){
+      c.save();paper.binding(c,side);
+      c.clip(paper.page);
+      c.drawImage(stock,side<0?125:776,110,620,710,0,-paper.top,paper.width,2*paper.top);
+      const g=c.createLinearGradient(0,0,paper.width,0);
+      for(const [x,color] of [[0,'#502310aa'],[.014,'#92552052'],[.07,'#a6692f16'],
+        [.24,'#fff8d630'],[.91,'#d6974f0d'],[1,'#8c4e222c']])g.addColorStop(x,color);
+      c.fillStyle=g;c.fillRect(0,-paper.top,paper.width,2*paper.top);
+      c.lineWidth=1.8;c.strokeStyle='#794526a0';c.stroke(paper.page);
+      c.fillStyle='#5e331b';
+      for(let y=-214;y<260;y+=82){
+        c.beginPath();c.arc(0,y,1.8,0,2*Math.PI);c.fill();
+      }
+      c.beginPath();
+      for(let y=-211;y<=205;y+=26){c.moveTo(32,y);c.lineTo(382,y);}
+      if(index===2)for(let j=33;j<=382;j+=26){c.moveTo(j,-211);c.lineTo(j,205);}
+      c.strokeStyle='#8e5f345e';c.lineWidth=.85;c.stroke();
+      c.scale(side,1);c.fillStyle='#80552d';c.font='italic 18px Georgia, serif';
+      c.textAlign=side<0?'left':'right';
+      c.fillText(side<0?'RaineyMisty & Co.':'No. 0'+(index+1),side*380,-230);
+      c.restore();
+    }
+  }
+  // Compose the next spread without touching the current page or its saved ink.
+  function picture(index){
+    const canvas=document.createElement('canvas');
+    canvas.width=book.w*2;canvas.height=book.h*2;
+    const c=canvas.getContext('2d');
+    c.scale(2,2);paint(c,index);
+    if(index===0 || book.state.pages?.[index===1?'lines':'grid'])
+      H.drawMarks(c,pages[index],book.path);
+    return canvas;
+  }
   function read(ctx){
-    const view=ctx.show('sketch','<h2 id="title" class="sr">机械鸟手稿</h2><figure></figure>');
-    const {root,signal}=view;
+    const {root,signal,viewer}=ctx.show('sketch','<h2 id="title" class="sr">机械鸟手稿</h2>'+
+      '<figure aria-label="拖动右页向左翻，拖动左页向右翻，或用左右方向键翻页。"></figure>'+
+      '<span class="sr" aria-live="polite"></span>');
     const figure=root.querySelector('figure');
-    function refresh(incremental=false){
-      const ctx=book.face.getContext('2d');
-      if(!H.appendStroke(ctx,book,incremental))H.picture(book,book.face);
+    const status=root.querySelector('span');
+    const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+    const options={signal};
+    let drag,leaf,frame;
+    const available=side=>!!pages[book.state.page+side];
+    function announce(){
+      status.textContent='第 '+(book.state.page+1)+' 跨页，共 '+pages.length+' 跨页';
+      figure.dataset.page=book.state.page;
     }
-    const bar=H.pageTools(view,ctx,[{node:book.face,w:book.w,h:book.h,surface:()=>book.surface,refresh}]);
-    const prev=document.createElement('button'),next=document.createElement('button');
-    prev.textContent='‹ 上一页';next.textContent='下一页 ›';
-    bar.prepend(prev);bar.append(next);
-    function update(){
-      prev.disabled=!book.state.page;
-      next.disabled=book.state.page===pages.length-1;
+    function start(side,grip){
+      const index=book.state.page+side;
+      const target=picture(index);
+      leaf={...paper.turn(figure,book,target,side),index,grip,t:0,dy:0};
+      figure.dataset.turn=side>0?'next':'previous';
     }
-    let leaf;
-    function turn(step){
-      const target=book.state.page+step;
-      if(!pages[target] || leaf)return;
-      if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
-        leaf=document.createElement('canvas');
-        leaf.width=book.w;leaf.height=2*book.h;leaf.className='sketch-leaf';
-        const side=step>0?'right':'left';
-        leaf.style[side]='0';
-        leaf.style.transformOrigin=step>0?'left':'right';
-        leaf.getContext('2d').drawImage(book.face,step>0?-book.w:0,0);
-        figure.append(leaf);
-        const animation=leaf.animate([
-          {transform:'rotateY(0deg)'},
-          {transform:`rotateY(${-step*86}deg)`,filter:'brightness(.75)',opacity:1},
-          {transform:`rotateY(${-step*176}deg)`,opacity:0}
-        ],{duration:410,easing:'ease-in-out'});
-        animation.onfinish=()=>{leaf?.remove();leaf=null;};
+    function finish(commit){
+      cancelAnimationFrame(frame);frame=0;
+      drag=null;
+      if(commit){
+        ctx.edit(()=>{book.state.page=leaf.index;book.invalidate();});
+        H.picture(book,book.face);
+        announce();
       }
-      ctx.edit(()=>{book.state.page=target;book.revision++;});
-      refresh();update();
+      leaf?.remove();leaf=null;
+      delete figure.dataset.turn;
+      figure.style.cursor='';
     }
-    update();
-    prev.onclick=()=>turn(-1);next.onclick=()=>turn(1);
-    view.viewer.addEventListener('keydown',e=>{
-      if(['ArrowLeft','ArrowRight'].includes(e.key)){
-        e.preventDefault();turn(e.key==='ArrowRight'?1:-1);
+    function settle(commit){
+      cancelAnimationFrame(frame);
+      drag=null;
+      if(!leaf || leaf.t===Number(commit) || reduced.matches)return finish(commit);
+      const {t,dy,grip}=leaf,end=Number(commit);
+      const duration=110+Math.abs(end-t)*315;
+      const begin=performance.now();
+      const tick=now=>{
+        if(!viewer.open)return finish(false);
+        const p=H.clamp((now-begin)/duration,0,1);
+        if(p===1)return finish(commit);
+        const f=t===0?p*p*(3-2*p):1-(1-p)**3;
+        leaf.draw(t+(end-t)*f,grip,dy*(1-f));
+        frame=requestAnimationFrame(tick);
+      };
+      frame=requestAnimationFrame(tick);
+    }
+    function position(e){
+      const rect=figure.getBoundingClientRect();
+      return paper.local((e.clientX-rect.left)*book.w/rect.width,(e.clientY-rect.top)*book.h/rect.height);
+    }
+    function direction(p){
+      const side=Math.sign(p.x);
+      return Math.abs(p.x)>12 && Math.abs(p.x)<=paper.width+26 &&
+        Math.abs(p.y)<paper.top && available(side)?side:0;
+    }
+    function move(e){
+      const p=position(e);
+      if(!drag){
+        if(!leaf && e.pointerType!=='touch')figure.style.cursor=direction(p)?'grab':'';
+        return;
       }
-    },{signal});
-    signal.addEventListener('abort',()=>leaf?.remove());
+      if(drag.id!==e.pointerId)return;
+      const {side,origin}=drag;
+      const distance=side*(origin.x-p.x);
+      if(!leaf){
+        if(distance<4)return;
+        start(side,origin.y);
+      }
+      leaf.t=H.clamp(distance/(paper.width+Math.abs(origin.x)),0,1);
+      leaf.dy=H.clamp(p.y-origin.y,-185,185);
+      if(!frame)frame=requestAnimationFrame(()=>{
+        frame=0;leaf.draw(leaf.t,leaf.grip,leaf.dy);
+      });
+    }
+    figure.addEventListener('pointerdown',e=>{
+      if(drag || leaf || !e.isPrimary || e.button!==0)return;
+      const origin=position(e),side=direction(origin);
+      if(!side)return;
+      e.preventDefault();
+      figure.setPointerCapture(e.pointerId);
+      drag={id:e.pointerId,origin,side};
+      figure.style.cursor='grabbing';
+    },options);
+    figure.addEventListener('pointermove',move,options);
+    figure.addEventListener('pointerup',e=>{
+      if(drag?.id!==e.pointerId)return;
+      move(e);
+      const {origin,side}=drag;
+      const p=position(e);
+      const tap=!leaf && Math.abs(origin.x)>paper.width*.83 && Math.hypot(p.x-origin.x,p.y-origin.y)<6;
+      if(tap)start(side,origin.y);
+      settle(tap || !!leaf && leaf.t>=.45);
+    },options);
+    for(const type of ['pointercancel','lostpointercapture']){
+      figure.addEventListener(type,e=>{if(drag?.id===e.pointerId)settle(false);},options);
+    }
+    viewer.addEventListener('keydown',e=>{
+      const side=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0;
+      if(!side || drag || leaf || !available(side))return;
+      e.preventDefault();
+      start(side,205);settle(true);
+    },options);
+    signal.addEventListener('abort',()=>finish(false));
+    announce();
   }
 })();
