@@ -25,6 +25,7 @@
       desk.target=null;
       el('tools').hidden=!tool;
       el('usage').textContent=tool?.usage || '';
+      el('put-down').textContent=tool?.held?.drop?'放回原位':'放下';
       const alternate=tool?.owner.tools?.find(t=>t!==tool);
       const change=el('switch-tool');
       change.hidden=!alternate;
@@ -67,7 +68,7 @@
       activate(null);
       desk.save();
     }
-    function applyTool(target,p){
+    function applyTool(target,p,secondary=false,sample){
       // A stroke starts with the end that has just settled under the pointer.
       desk.tool.held?.settle?.(desk.tool,context(desk.tool.owner));
       const tool=desk.tool;
@@ -81,12 +82,20 @@
         tool.place(p,contact,context(tool.owner));
         return;
       }
-      if(!tool.accepts(contact)){say('请在可用的纸面上操作');return;}
+      const accepted=tool.accepts(contact);
+      if(tool.held?.drop && (secondary || !accepted)){
+        desk.edit(()=>{
+          tool.held.drop(p,tool,context(tool.owner));
+          activate(null);
+        });
+        return;
+      }
+      if(!accepted){say('请在可用的纸面上操作');return;}
       const blocked=tool.blocked?.(contact);
       if(blocked){say(blocked);return;}
       desk.remember();
       desk.pointer=tool.held?p:null;
-      const move=tool.apply(contact,context(tool.owner));
+      const move=tool.apply(contact,context(tool.owner),sample);
       if(!move)desk.save();
       redraw();
       return move;

@@ -38,11 +38,13 @@
     }
     c.restore();
   }
-  function graphite(c,m) {
+  function graphite(c,m,start=0) {
+    if(m.pressure)return Hall.graphite(c,m,start);
+    // Preserve the constant-width strokes in older saves.
     c.lineCap=c.lineJoin='round';
     c.globalAlpha=.84; c.strokeStyle='#413329'; c.lineWidth=m.width;
-    c.beginPath(); c.moveTo(m.points[0],m.points[1]);
-    for(let i=2;i<m.points.length;i+=2)c.lineTo(m.points[i],m.points[i+1]);
+    c.beginPath(); c.moveTo(m.points[start],m.points[start+1]);
+    for(let i=start+2;i<m.points.length;i+=2)c.lineTo(m.points[i],m.points[i+1]);
     if(m.points.length===2)c.lineTo(m.points[0]+.1,m.points[1]);
     c.stroke();
   }
@@ -66,11 +68,11 @@
   function appendStroke(ctx,item,incremental){
     const line=item.surface.marks.at(-1);
     const previous=tails.get(ctx);
-    if(!line?.points){tails.delete(ctx);return false;}
+    if(!line?.points || line.smooth){tails.delete(ctx);return false;}
     tails.set(ctx,{line,length:line.points.length});
     if(!incremental || previous?.line!==line || line.points.length<=previous.length)return false;
     ctx.save();ctx.clip(item.path);
-    graphite(ctx,{width:line.width,points:line.points.slice(previous.length-2)});
+    graphite(ctx,line,previous.length-2);
     ctx.restore();
     return true;
   }

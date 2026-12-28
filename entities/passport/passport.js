@@ -75,9 +75,9 @@
     };
     if(page.write)surface.write=width=>{
       const write=page.write(width);
-      return p=>{
+      return (p,sample)=>{
         const q=local(p);
-        write(q && q.x>=0 && q.x<=w && q.y>=0 && q.y<=h?q:null);
+        write(q && q.x>=0 && q.x<=w && q.y>=0 && q.y<=h?q:null,sample);
       };
     };
     if(page.erase)surface.erase=p=>page.erase(local(p));

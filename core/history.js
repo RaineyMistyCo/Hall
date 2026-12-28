@@ -7,7 +7,9 @@
   function validMarks(marks){
     return Array.isArray(marks) && marks.every(m=>m && (m.points ?
       Array.isArray(m.points) && m.points.length>0 && !(m.points.length%2) &&
-      m.points.every(Number.isFinite) && Number.isFinite(m.width) :
+      m.points.every(Number.isFinite) && Number.isFinite(m.width) &&
+      (m.pressure===undefined || (Array.isArray(m.pressure) && m.pressure.length===m.points.length/2 &&
+        m.pressure.every(p=>Number.isFinite(p) && p>=0 && p<=1))) :
       [m.x,m.y,m.size,m.angle,m.ink].every(Number.isFinite) &&
       (!m.kind || ['paper','metal'].includes(m.kind)) &&
       (m.area===undefined || (Number.isFinite(m.area) && m.area>0 && m.area<=1)) &&

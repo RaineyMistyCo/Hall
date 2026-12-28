@@ -27,8 +27,8 @@ const path=require('node:path');
         return {x:cx+m.c*r,y:cy+m.d*r,cx,cy};
       },rubber);
       assert(Math.hypot(x-end.x,y-end.y)<.1,JSON.stringify({x,y,end}));
-      assert(end.cx>x && end.cy<y);
-      assert.equal(await page.locator('#desk').evaluate(el=>getComputedStyle(el).cursor),'none');
+      assert(end.cx>x && end.cy>y);
+      assert.equal(await page.locator('#desk').evaluate(el=>getComputedStyle(el).cursor),'default');
       return end;
     }
     const roll=async pixels=>{await mouse.wheel(0,pixels);await page.waitForTimeout(380);};
@@ -54,7 +54,7 @@ const path=require('node:path');
     const points=(await lines())[0].points;
     assert.deepEqual(points.slice(-2),[358,296]);
     await mouse.wheel(0,100);
-    await page.waitForFunction(()=>Math.abs(new DOMMatrix(getComputedStyle(document.querySelector('.tool-held')).transform).b)>.5);
+    await page.waitForFunction(()=>Math.abs(new DOMMatrix(getComputedStyle(document.querySelector('.tool-held')).transform).b)<.65);
     const mid=await held.boundingBox();
     assert(Math.hypot(mid.x+mid.width/2-pivot.cx,mid.y+mid.height/2-pivot.cy)<.1);
     await page.waitForTimeout(370);await checkEnd(820,570);
@@ -71,19 +71,95 @@ const path=require('node:path');
     await mouse.wheel(0,360);await page.keyboard.press('Escape');await page.waitForTimeout(380);
     assert(await resting.isVisible() && await held.isHidden());
     assert.deepEqual(await pose(),original);
+    const blank=()=>page.evaluate(()=>{
+      const {scale}=Hall.composition(innerWidth,innerHeight);
+      for(let y=40;y<innerHeight*.7;y+=10)for(let x=40;x<innerWidth*.7;x+=10){
+        const p={x:x/scale,y:y/scale};
+        if(![...Hall.entities.values()].some(i=>!i.lifted && Hall.contains(i,p,4)))return [x,y];
+      }
+    });
+    async function checkDrop(x,y,rubber=false){
+      await frames();
+      assert(await held.isHidden() && await resting.isVisible());
+      const end=await page.evaluate(rubber=>{
+        const i=Hall.entities.get('pencil'),s=Hall.composition(innerWidth,innerHeight).scale;
+        const p=Hall.globalPoint(i,{x:i.w/2,y:rubber?i.h:0});
+        return [p.x*s,p.y*s];
+      },rubber);
+      assert(Math.hypot(end[0]-x,end[1]-y)<.15,'Set down at the working end');
+    }
+    await mouse.click(1195,363);
+    const wood=await blank();
+    await mouse.click(...wood);await checkDrop(...wood);
+    const placed=await pose();
+    await mouse.click(placed.x,placed.y);await roll(360);
+    await mouse.click(820,570,{button:'right'});await checkDrop(820,570,true);
+    assert.equal((await lines()).length,0);
+    await page.keyboard.press('Control+z');await checkDrop(...wood);
+    await page.keyboard.press('Control+z');assert.deepEqual(await pose(),original);
+    const cd=await page.context().newCDPSession(page);
+    const pen=(type,x,force)=>cd.send('Input.dispatchMouseEvent',{
+      type,x,y:440,force,pointerType:'pen',button:'left',buttons:type==='mouseReleased'?0:1,clickCount:1
+    });
+    await mouse.click(1195,363);
+    await pen('mousePressed',620,.06);
+    await pen('mouseMoved',700,.4);
+    await pen('mouseMoved',780,.95);
+    await pen('mouseMoved',860,.15);
+    await pen('mouseReleased',860,0);
+    const [pressureLine]=await lines();
+    assert(pressureLine.pen && pressureLine.pressure.length===pressureLine.points.length/2);
+    assert.equal(pressureLine.pressure[0],.06);
+    assert.equal(Math.max(...pressureLine.pressure),.95);
+    assert.equal(pressureLine.pressure.at(-1),.15);
+    assert(await page.evaluate(()=>{
+      const c=document.createElement('canvas').getContext('2d',{willReadFrequently:true});
+      const density=p=>{
+        c.clearRect(0,0,300,150);
+        Hall.graphite(c,{points:[10,40,290,40],width:3,pressure:[p,p],pen:true});
+        const a=c.getImageData(0,30,300,20).data;
+        return a.reduce((sum,v,i)=>sum+(i%4===3?v:0),0);
+      };
+      const light=density(.07),heavy=density(.92);
+      return heavy>light*3 && heavy===density(.92);
+    }),'Pressure controls graphite deposition and the grain stays fixed');
+    await page.reload();await page.waitForSelector('body.ready');
+    assert.deepEqual((await lines())[0],pressureLine);
+    await page.locator('#drawer').click();await page.locator('#reset').click();
     await page.setViewportSize({width:390,height:844});await frames();
     const [x,y]=await page.evaluate(()=>{
       const i=Hall.entities.get('pencil'),scale=Hall.composition(innerWidth,innerHeight).scale;
       return [i.x*scale,i.y*scale];
     });
-    await page.touchscreen.tap(x,y);await page.touchscreen.tap(174,468);
+    const finger=(type,x,y)=>cd.send('Input.dispatchTouchEvent',{type,touchPoints:x?[{x,y,id:1}]:[]});
+    await page.touchscreen.tap(x,y);
+    await finger('touchStart',97,396);
+    // Reproduce a viewport notification on the first frame after pickup.
+    await page.evaluate(()=>window.dispatchEvent(new Event('resize')));
+    for(let i=0;i<32;i++)await finger('touchMove',101+4*i,396+(i%2 ? .5 : -.5));
+    await finger('touchEnd');await frames();
+    const [first]=await lines();
+    assert(first.smooth && first.points.length>30);
+    assert(!first.pen && first.pressure.length===first.points.length/2);
+    assert.deepEqual(first.points.slice(0,2),[140,75.6]);
+    const end=await page.evaluate(points=>{
+      const s=Hall.composition(innerWidth,innerHeight).scale;
+      const p=Hall.globalPoint(Hall.entities.get('card'),{x:points.at(-2),y:points.at(-1)});
+      return [p.x*s,p.y*s];
+    },first.points);
+    assert(Math.hypot(end[0]-225,end[1]-396.5)<.1);
+    await page.keyboard.press('Control+z');
+    assert.deepEqual(await lines(),[]);
+    await page.touchscreen.tap(174,468);
     await checkEnd(174,468);
     assert.equal((await lines()).length,1);
     await page.locator('#switch-tool').tap();await page.touchscreen.tap(174,468);
     await checkEnd(174,468,true);
     assert.equal((await lines()).length,0);
-    await page.locator('#put-down').tap();
+    const free=await blank();
+    await page.touchscreen.tap(...free);await checkDrop(...free,true);
+    await page.reload();await page.waitForSelector('body.ready');await checkDrop(...free,true);
     assert.deepEqual(errors,[]);
-    console.log('Pencil OK: contact, centre pivot, rebound, both ends, undo, viewport edges, release and touch.');
+    console.log('Pencil OK: both ends, visible cursor, pivot, rebound, first touch with resize, smoothing, drop, undo and reload.');
   }finally{await browser.close();}
 })();

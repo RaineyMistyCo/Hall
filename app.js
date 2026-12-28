@@ -57,6 +57,7 @@
       if(desk.tool && !desk.items.includes(desk.tool.owner))desk.activate(null);
     }
     function resize(){
+      if(input.deferResize(resize))return;
       const w=canvas.clientWidth,h=canvas.clientHeight;
       if(w<1||h<1)return;
       if(input.busy())input.cancel();

@@ -4,6 +4,11 @@
   'use strict';
   const H=window.Hall;
   const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+  const sample=e=>({
+    time:e.timeStamp,
+    // Mouse buttons report a synthetic 0.5. Use only a stylus's contact force.
+    pressure:e.pointerType==='pen' && e.type!=='pointerup'?e.pressure:undefined
+  });
   H.input=(canvas,desk,transfer)=>{
     const {top,redraw,point,context,interact}=desk;
     const label=document.getElementById('hover');
@@ -34,6 +39,7 @@
       clearTimeout(holdTimer);
       hideTip();
       if(!desk.tool)canvas.style.cursor='';
+      if(active?.resize)requestAnimationFrame(active.resize);
       active=desk.grab=desk.target=null;
       transfer.highlight(false);
       redraw();
@@ -42,6 +48,18 @@
       if(active?.mode==='custom')active.action.drag.cancel?.();
       else if(active && active.mode!=='pressed')desk.rollback();
       clear();
+    }
+    // A phone's browser chrome can resize the viewport just as a stroke starts.
+    // Use one paper transform for that whole stroke and reflow once it ends.
+    function deferResize(resize){
+      if(active?.mode!=='stroke')return false;
+      active.resize=resize;
+      return true;
+    }
+    function finishStroke(){
+      active.move(null);
+      clear();
+      desk.save();
     }
     function begin(g,mode){
       clearTimeout(holdTimer);
@@ -89,7 +107,7 @@
       canvas.setPointerCapture(e.pointerId);
       if(desk.tool){
         if(desk.tool.held){desk.pointer=p;redraw([]);}
-        const item=top(p),move=desk.applyTool(item,p);
+        const item=top(p),move=desk.applyTool(item,p,e.button===2,sample(e));
         if(move)active={mode:'stroke',id:e.pointerId,item,move,p};
         return;
       }
@@ -154,8 +172,16 @@
       const {item,mode,action}=g;
       if(mode==='stroke'){
         if(desk.tool?.held)desk.pointer=p;
-        g.move(top(p)===item?H.localPoint(item,p):null);
-        g.p=p;redraw([item]);return;
+        const trace=(q,event)=>{
+          if(g.p.x===q.x && g.p.y===q.y && event.pointerType!=='pen')return;
+          g.move(top(q)===item?H.localPoint(item,q):null,sample(event));
+          g.p=q;
+        };
+        // Retain the samples merged by the browser between display frames.
+        const batch=e.type==='pointermove' && e.getCoalescedEvents?.();
+        if(batch?.length)for(const raw of batch)trace(point(raw),raw);
+        else trace(p,e);
+        redraw([item]);return;
       }
       if(mode==='pressed' || mode==='resume'){
         if(distance(p,g.p)*desk.layout.scale<(g.touch?10:4))return;
@@ -220,6 +246,7 @@
       // The final pointer sample can arrive only on pointerup.
       if(g.mode!=='custom' && (p.x!==last.x || p.y!==last.y))advance(g,e,p);
       if(!active)return;
+      if(g.mode==='stroke'){finishStroke();return;}
       if(g.mode==='twist'){
         const survivor=g.id===e.pointerId?g.second:g;
         grip(g,survivor.id,survivor.p);
@@ -238,7 +265,10 @@
     canvas.addEventListener('pointermove',motion);
     canvas.addEventListener('pointerup',end);
     for(const type of ['pointercancel','lostpointercapture'])canvas.addEventListener(type,e=>{
-      if(owns(e))cancel();
+      if(!owns(e))return;
+      // Only an explicit cancel (Esc) should discard a stroke already on paper.
+      if(active.mode==='stroke')finishStroke();
+      else cancel();
     });
     canvas.addEventListener('pointerleave',e=>{
       hideTip();
@@ -282,6 +312,6 @@
       });
     },{passive:false});
     desk.hideTip=hideTip;
-    return {cancel,busy:()=>!!active};
+    return {cancel,deferResize,busy:()=>!!active};
   };
 })();

@@ -8,10 +8,15 @@
 
   // Keep the midpoint fixed relative to the mouse throughout a half-turn.
   // The two ends coincide with the pointer at opposite resting angles.
-  const tilt=22*Math.PI/180,r=body.h/2;
+  const slope=35*Math.PI/180,r=body.h/2;
   const held={
-    w:body.w,h:body.h,center:{x:r*Math.sin(tilt),y:-r*Math.cos(tilt)},
+    w:body.w,h:body.h,center:{x:r*Math.cos(slope),y:r*Math.sin(slope)},
     draw:(c,angle)=>H.drawFace(c,item,angle),
+    drop(p,tool,ctx){
+      item.angle=tool.angle();
+      ctx.moveBy(p.x+held.center.x*item.size-item.x,p.y+held.center.y*item.size-item.y);
+      ctx.raise();
+    },
     wheel,settle,release
   };
   const halfTurnPixels=560;
@@ -49,20 +54,20 @@
     }
     frame=requestAnimationFrame(tick);
   }
-  const wheelHint=matchMedia('(any-hover: hover)').matches?' · 滚轮翻转':'';
+  const hint=matchMedia('(any-hover: hover)').matches?' · 滚轮翻转 · 右键放下':' · 点桌面放下';
   const pencil={
-    owner:item,name:'铅笔',usage:'在纸上写画'+wheelHint,
-    held,pointerStyle:'none',angle:()=>tilt+Math.PI+swing,
+    owner:item,name:'铅笔',usage:'在纸上写画'+hint,
+    held,pointerStyle:'default',angle:()=>slope-Math.PI/2+swing,
     accepts:hit=>!!hit?.surface.write,
-    apply({surface,point,scale}){
+    apply({surface,point,scale},ctx,sample){
       const write=surface.write(scale*2.5);
-      write(point);
+      write(point,sample);
       return write;
     }
   };
   const eraser={
-    owner:item,name:'橡皮',usage:'擦除整条铅笔线'+wheelHint,
-    held,pointerStyle:'none',angle:()=>tilt+swing,
+    owner:item,name:'橡皮',usage:'擦除铅笔线'+hint,
+    held,pointerStyle:'default',angle:()=>slope+Math.PI/2+swing,
     accepts:hit=>!!hit?.surface.erase,
     apply({surface,point}){
       surface.erase(point);
