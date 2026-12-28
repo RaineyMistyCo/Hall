@@ -56,7 +56,7 @@
         g.origins=g.members.map(i=>[i,i.x,i.y,i.angle]);
       }
       // The renderer only needs the item and the offset to its visual pivot.
-      desk.grab=mode==='drag'?{item:g.item,dx:g.dx,dy:g.dy}:{item:g.item};
+      desk.grab=mode==='drag'?{item:g.item,dx:g.dx,dy:g.dy,tool:g.action.carry}:{item:g.item};
       canvas.style.cursor='grabbing';
       redraw();
     }
@@ -87,6 +87,7 @@
       if(!e.isPrimary || transfer.busy())return;
       canvas.setPointerCapture(e.pointerId);
       if(desk.tool){
+        if(desk.tool.held){desk.pointer=p;redraw([]);}
         const item=top(p),move=desk.applyTool(item,p);
         if(move)active={mode:'stroke',id:e.pointerId,item,move,p};
         return;
@@ -159,7 +160,7 @@
         if(mode==='resume'){
           if(!item.move)return;
           g.mode='drag';
-          desk.grab={item,dx:g.dx,dy:g.dy};
+          desk.grab={item,dx:g.dx,dy:g.dy,tool:action.carry};
         }else{
           clearTimeout(holdTimer);
           if(!g.rotate && action.drag && e.type==='pointermove' &&
@@ -234,7 +235,12 @@
     for(const type of ['pointercancel','lostpointercapture'])canvas.addEventListener(type,e=>{
       if(owns(e))cancel();
     });
-    canvas.addEventListener('pointerleave',()=>{hideTip();desk.pointer=null;redraw([]);});
+    canvas.addEventListener('pointerleave',e=>{
+      hideTip();
+      // Touch devices emit leave after every tap. Keep a held tool visible.
+      if(e.pointerType==='touch' && desk.tool?.held)return;
+      desk.pointer=null;redraw([]);
+    });
     canvas.addEventListener('contextmenu',e=>e.preventDefault());
     canvas.addEventListener('wheel',e=>{
       if(e.ctrlKey||e.metaKey||active||desk.tool||transfer.busy()||!e.deltaY)return;

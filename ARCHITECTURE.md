@@ -48,6 +48,23 @@ Hall.shapes.piece('memo','信纸',250,160,Hall.shapes.deckle(250,160),c=>{
 - 滚轮旋转时保持物品和同组成员原有的叠放顺序，连续旋转同一物品时即时更新角度，停下 250 毫秒后合并写入一次。切换编辑目标或离开页面会提前保存。双指旋转结束后，剩下一指继续拖动即可执行放下操作。
 - 保留旧键 `rm.hall.desk.1`。存档记录顺序、相对坐标、旋转、收纳位置、夹点、两面印迹和各自的状态。加载时跳过已移除的 ID，新增物品按默认位置加入。撤销历史只在内存中，最多 24 步。存储被禁止时仍可操作。
 
+## 印章
+
+[雨云印章](entities/stamp/stamp.js) 将 [圆柱木柄本体](entities/stamp/round-wood.js) 和 [雨云图案](entities/stamp/rain-cloud.js) 交给 [共用的盖章逻辑](entities/stamp/press.js)。印章位置、角度与余墨属于各自的实体。第二枚章可以沿用同一个本体。
+
+```js
+const star = Hall.stampDesign('star-v1', c => {
+  c.lineWidth = 4;
+  c.stroke(new Path2D('M0 -45 L11 -14 L44 -14 L18 6 L28 38 L0 19 L-28 38 L-18 6 L-44 -14 L-11 -14 Z'));
+});
+Hall.createStamp({id:'star-seal',name:'星形印章',body:Hall.roundWood,design:star});
+```
+
+- 图案函数只画几何线条，原点在印面中心，直径为 107 个局部单位。本体负责俯视木刻、侧视橡皮浮雕及其镜像。刻面与底盘平行。底盘、球柄纹理和刻纹转动，球柄高光、暗面、投影按桌面光照方向绘制。抽屉缩略图以自身角度计算光照。
+- 纸面的 `marks` 记录图案 ID、纸面局部坐标、角度、尺寸、浓度和正反面。替换图案时注册新 ID，保留旧图案供旧印迹重绘。没有图案 ID 的旧印迹沿用雨云。新图案的脚本要在实体装配脚本之前载入，首页和独立预览都要登记。
+- 默认每次落印消耗 0.085，剩余浓度低于 0.12 时归零。空印不写入纸面，也不会占一次点击撤销。印泥盒补满当前使用的章。桌面、护照和手稿共用这份余墨。
+- [工具预览](core/tool-cursor.js) 把印迹预览和侧面贴图放在两个独立的画布上。侧面图优先显示在右上方，靠近屏幕边缘时换侧。两层都不接收输入。点击或拖动落印时，实际印迹中心与预览中心重合。
+
 ## 访客操作
 
 - 点击名片查看联系方式。护照通往 Profile，山城列车、雾中湖和风车岛分别通往 Museum、World 和 Guest，车票通往 Play。地图与底部导览也保留各站入口。
@@ -73,6 +90,7 @@ node tests/browser.cjs
 node tests/clip.cjs
 node tests/gestures.cjs
 node tests/inventory.cjs
+node tests/stamp.cjs
 node tests/cache.cjs
 ```
 

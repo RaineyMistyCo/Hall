@@ -33,7 +33,7 @@
     }
     function contact(item,point){
       if(!item)return null;
-      return {surface:item.surface,point:H.localPoint(item,point),angle:item.angle,
+      return {surface:item.surface,point:H.localPoint(item,point),angle:item.angle,targetSize:item.size,
         scale:(desk.layout.portrait ? .8 : 1)/item.size};
     }
     // Taps and drops share the same geometry. A moving group cannot hit itself.

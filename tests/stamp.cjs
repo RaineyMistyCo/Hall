@@ -1,0 +1,126 @@
+// Run from Hall/. Use the same public interactions as a visitor.
+const {chromium}=require('playwright');
+const assert=require('node:assert/strict');
+const path=require('node:path');
+const key='rm.hall.desk.1';
+(async()=>{
+  const browser=await chromium.launch({channel:'msedge'});
+  try{
+    const page=await browser.newPage({viewport:{width:1672,height:941},hasTouch:true});
+    const errors=[];
+    page.on('pageerror',e=>errors.push(e.message));
+    page.setDefaultTimeout(5000);
+    await page.goto(path.resolve('index.html'));
+    await page.waitForSelector('body.ready');
+    const frames=()=>page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
+    const saved=id=>page.evaluate(([key,id])=>JSON.parse(localStorage.getItem(key)).items.find(i=>i.id===id),[key,id]);
+    const mouse=page.mouse;
+    const guide=page.locator('.desk-pieces>.tool-guide'),held=page.locator('.desk-pieces>.tool-held');
+    const stamp=page.locator('.desk-pieces>div:has([data-entity=stamp])');
+    const aim=async(x,y)=>{
+      await mouse.move(x,y);await frames();
+      const a=await guide.boundingBox(),b=await held.boundingBox();
+      assert(a && b);
+      assert(Math.hypot(a.x+a.width/2-x,a.y+a.height/2-y)<.1);
+      assert(b.x+b.width<=x-54 || b.x>=x+54 || b.y+b.height<=y-54 || b.y>=y+54 ||
+        Math.hypot(Math.max(b.x-x,x-b.x-b.width),Math.max(b.y-y,y-b.y-b.height))>54);
+      return b;
+    };
+    await frames();
+    const base=await stamp.evaluate(el=>el.getBoundingClientRect().width);
+    assert.equal(base,107);
+    // Compose two angles in desk space. Every light gradient keeps its world
+    // direction, while the design must turn along with its wooden cap.
+    assert(await page.evaluate(()=>{
+      const c=document.createElement('canvas').getContext('2d');
+      const radial=c.createRadialGradient.bind(c),lights=[],marks=[];
+      const direction=()=>Math.atan2(c.getTransform().b,c.getTransform().a);
+      c.createRadialGradient=(...args)=>{lights.push(direction());return radial(...args);};
+      for(const angle of [0,Math.PI/2]){
+        c.save();c.rotate(angle);
+        Hall.roundWood.top(c,{draw:()=>marks.push(direction())},angle);
+        c.restore();
+      }
+      const half=lights.length/2;
+      return half>=3 && lights.slice(half).every((v,i)=>Math.abs(v-lights[i])<.001) &&
+        Math.abs(marks.at(-1)-marks[0]-Math.PI/2)<.001;
+    }),'The knob highlight, shade and cast shadow stay fixed when the engraving turns');
+    await mouse.click(1290,644);
+    const b=await aim(788,490);
+    assert(b.x>788 && b.y+b.height<490);
+    assert(await stamp.isHidden());
+    await mouse.click(788,490);
+    let first=(await saved('card')).marks[0];
+    assert.equal(first.design,'rain-cloud-v1');
+    assert.equal(first.size*107,base);
+    assert.equal(first.angle,0);
+    for(let i=0;i<10;i++)await mouse.click(520+i*52,370);
+    await frames();
+    const marks=(await saved('card')).marks;
+    assert.deepEqual(marks.map(m=>m.ink),[1,.915,.83,.745,.66,.575,.49,.405,.32,.235,.15]);
+    assert.equal((await saved('stamp')).state.ink,0);
+    await mouse.move(762,450);await frames();
+    assert.equal(await guide.evaluate(c=>c.style.opacity),'0');
+    assert(await held.isVisible());
+    await mouse.click(850,420);await mouse.click(900,420);
+    assert.deepEqual((await saved('card')).marks,marks,'No invisible marks after exhaustion');
+    await page.keyboard.press('Control+z');await frames();
+    assert.equal((await saved('stamp')).state.ink,.15,'Dry clicks cannot consume undo steps');
+    assert.equal((await saved('card')).marks.length,10);
+    await mouse.click(950,420);
+    await page.reload();await page.waitForSelector('body.ready');
+    await mouse.click(1290,644);await mouse.click(702,442);
+    assert.equal((await saved('card')).marks.length,11);
+    await mouse.click(1488,799);
+    assert.equal((await saved('stamp')).state.ink,1);
+    await mouse.click(685,430);
+    assert.equal((await saved('card')).marks.at(-1).ink,1);
+    assert.deepEqual((await saved('card')).marks[0],first);
+    await page.locator('#put-down').click();await frames();
+    assert(await stamp.isVisible() && await held.isHidden());
+    await mouse.move(1290,644);await mouse.wheel(0,100);
+    await page.waitForFunction(()=>Hall.entities.get('stamp').angle>.08);
+    await mouse.down();await mouse.move(772,412,{steps:5});await frames();
+    assert(await stamp.isHidden() && await held.isVisible());
+    await mouse.up();await frames();
+    const last=(await saved('card')).marks.at(-1);
+    assert(Math.abs(last.angle-.09)<.001);
+    await mouse.click(772,412);await mouse.click(772,412);
+    assert.equal((await saved('card')).marks.length,14,'The lifted stamp cannot obstruct its old location');
+    await page.locator('#put-down').click();
+    await page.locator('[data-id=passport]').press('Enter');
+    await page.waitForSelector('dialog[data-fold=open]');
+    await page.getByRole('button',{name:'雨云印章',exact:true}).click();
+    const paper=page.locator('.pass-lining .ink-layer');
+    await paper.hover();await frames();
+    assert(await page.locator('dialog>.tool-held').isVisible());
+    await paper.click();
+    assert.equal((await saved('passport')).state.pages.lining[0].design,first.design);
+    await page.keyboard.press('Escape');
+    await page.locator('#drawer').click();await page.locator('#reset').click();
+    await page.setViewportSize({width:390,height:844});await frames();
+    const center=id=>page.evaluate(id=>{
+      const item=Hall.entities.get(id),scale=Hall.composition(innerWidth,innerHeight).scale;
+      return {x:item.x*scale,y:item.y*scale,size:item.size*scale};
+    },id);
+    const s=await center('stamp'),card=await center('card');
+    await page.touchscreen.tap(s.x,s.y);await page.touchscreen.tap(card.x,card.y);await frames();
+    assert(await held.isVisible());
+    assert(Math.abs((await saved('card')).marks[0].size*107*card.size-107*s.size)<.1);
+    await page.locator('#put-down').click();await frames();
+    assert(await held.isHidden());
+    assert(await page.evaluate(()=>{
+      const H=Hall,original=H.entities.get('stamp'),ink=original.state.ink;
+      const pattern=H.stampDesign('test-dot',c=>c.fillRect(-10,-10,20,20));
+      const second=H.createStamp({id:'test-stamp',name:'测试章',body:H.roundWood,design:pattern});
+      Object.assign(second,{size:1,angle:0});
+      const surface={properties:{},state:{},marks:[],invalidate(){}};
+      H.bind(surface,{stampable:true});
+      second.tools[0].apply({surface,point:{x:0,y:0},angle:0},{});
+      return original.state.ink===ink && second.state.ink===.915 &&
+        surface.marks[0].design==='test-dot' && H.imprints.get(undefined)===H.rainCloud;
+    }),'A second design shares the body, not the ink or imprint identity');
+    assert.deepEqual(errors,[]);
+    console.log('Hall stamp OK: matching footprint, held view, depletion, refill, undo, reload, rotation, page tools and independent designs.');
+  }finally{await browser.close();}
+})();

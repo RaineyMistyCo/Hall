@@ -49,19 +49,24 @@
   }
 
   H.prepare=async(items=H.entities.values())=>{
-    const art=await H.loadArt();
-    for(const item of items)item.bitmap=sprite(item,art);
+    const list=[...items];
+    const [art]=await Promise.all([H.loadArt(),...list.map(item=>item.ready)]);
+    for(const item of list)item.bitmap=sprite(item,art);
     return art;
   };
   // The desk and the magnifier must see the same occlusion in a joined object.
   H.drawBitmap=(ctx,item)=>ctx.drawImage(item.composite?.bitmap || item.bitmap,0,0,item.w,item.h);
-  H.drawFace=(ctx,item)=>{
+  H.drawFace=(ctx,item,angle=item.angle)=>{
     if(!item.drawSide?.(ctx))H.drawBitmap(ctx,item);
+    item.drawRelief?.(ctx,angle);
     H.drawMarks(ctx,item.surface,item.path);
   };
   H.drawOverlay=(ctx,item)=>{
     if(item.surface.marks.length)H.drawFace(ctx,item);
-    else item.drawSide?.(ctx);
+    else{
+      item.drawSide?.(ctx);
+      item.drawRelief?.(ctx,item.angle);
+    }
   };
   // Zoomed views reuse the real face canvas. Only thumbnails get a new bitmap.
   H.picture=(item,canvas=document.createElement('canvas'),limit=Infinity)=>{
@@ -73,9 +78,10 @@
     const ctx=canvas.getContext('2d');
     ctx.scale(canvas.width/w,canvas.height/h);
     ctx.translate(w/2,h/2);
-    ctx.rotate((item.straighten||0)*Math.PI/180);
+    const angle=(item.straighten||0)*Math.PI/180;
+    ctx.rotate(angle);
     ctx.translate(-item.w/2,-item.h/2);
-    H.drawFace(ctx,item);
+    H.drawFace(ctx,item,angle);
     canvas.setAttribute('role','img');
     canvas.setAttribute('aria-label',item.name);
     return canvas;

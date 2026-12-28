@@ -16,7 +16,7 @@
   <link rel="preload" as="image" href="art/stationery.webp">
   <link rel="stylesheet" href="core/view.css?v=c0cea569be59">
   <link rel="stylesheet" href="hall.css?v=950a4e308b4d">
-  <link rel="stylesheet" href="properties/page-tools.css?v=9a3b77cbdc22">
+  <link rel="stylesheet" href="properties/page-tools.css?v=22c2984ef630">
   <link rel="stylesheet" href="entities/card/card.css?v=6144ea22bbca">
   <link rel="stylesheet" href="entities/ticket/ticket.css?v=16a4742197e7">
   <link rel="stylesheet" href="entities/postcards/postcards.css?v=21e461fffc40">
@@ -30,17 +30,18 @@
   </script>
   <script defer src="core/entity.js?v=8f9e1975e7ad"></script>
   <script defer src="core/properties.js?v=88db96ae765a"></script>
-  <script defer src="core/art.js?v=d3ed68fbfdc7"></script>
+  <script defer src="core/art.js?v=838c7535594d"></script>
   <script defer src="core/view.js?v=5122b0446f3f"></script>
-  <script defer src="properties/marks.js?v=c708e8c83a60"></script>
+  <script defer src="core/tool-cursor.js?v=ef980b146043"></script>
+  <script defer src="properties/marks.js?v=fa68168e5a08"></script>
   <script defer src="properties/movable.js?v=93fa938d2dae"></script>
   <script defer src="properties/rotatable.js?v=cc9950d3e974"></script>
   <script defer src="properties/flat.js?v=b33c44877c87"></script>
   <script defer src="properties/storable.js?v=ce9e57d38cfc"></script>
-  <script defer src="properties/stampable.js?v=1b2905ca1d45"></script>
+  <script defer src="properties/stampable.js?v=62872abf44b3"></script>
   <script defer src="properties/writable.js?v=be69c910cf28"></script>
   <script defer src="properties/erasable.js?v=efd0215c5629"></script>
-  <script defer src="properties/page-tools.js?v=8d0cd0a92777"></script>
+  <script defer src="properties/page-tools.js?v=bd9722275ff9"></script>
   <script defer src="entities/card/card.js?v=a834e2c214f7"></script>
   <script defer src="entities/passport/passport.js?v=736855721ce5"></script>
   <script defer src="entities/postcards/postcards.js?v=73f35718a02d"></script>
@@ -49,7 +50,10 @@
   <script defer src="entities/note/note.js?v=9d5b55fdbe4d"></script>
   <script defer src="entities/ticket/ticket.js?v=af548f03380a"></script>
   <script defer src="entities/pencil/pencil.js?v=e1147b89f379"></script>
-  <script defer src="entities/stamp/stamp.js?v=7abee9b4ebb0"></script>
+  <script defer src="entities/stamp/rain-cloud.js?v=a988a8eb01c6"></script>
+  <script defer src="entities/stamp/round-wood.js?v=dd98b70484d8"></script>
+  <script defer src="entities/stamp/press.js?v=7ac659705f57"></script>
+  <script defer src="entities/stamp/stamp.js?v=5659563ffe39"></script>
   <script defer src="entities/pad/pad.js?v=fa9885a00ba1"></script>
   <script defer src="entities/clip/clip.js?v=3b9cba785690"></script>
   <script defer src="entities/lens/lens.js?v=bfcd1d431664"></script>
@@ -59,10 +63,10 @@
   <script defer src="layout/composition.js?v=ce4371da800f"></script>
   <script defer src="core/history.js?v=9e94c01d524f"></script>
   <script defer src="desktop/spatial.js?v=9c8222b4706f"></script>
-  <script defer src="desktop/placement.js?v=ba97d3a21c33"></script>
-  <script defer src="desktop/renderer.js?v=5279c486a23d"></script>
-  <script defer src="desktop/desktop.js?v=39cb2b3b375d"></script>
-  <script defer src="desktop/interaction.js?v=663c691314de"></script>
+  <script defer src="desktop/placement.js?v=79bffd497499"></script>
+  <script defer src="desktop/renderer.js?v=8859b20c6cc2"></script>
+  <script defer src="desktop/desktop.js?v=0acec86968dd"></script>
+  <script defer src="desktop/interaction.js?v=f3bc22db324f"></script>
   <script defer src="desktop/keyboard.js?v=c4efc93b5b13"></script>
   <script defer src="inventory/groups.js?v=4f1b82381b5a"></script>
   <script defer src="inventory/inventory.js?v=bb1cee5bc6ce"></script>
@@ -126,7 +130,7 @@
         <a id="contact" href="mailto:tic128@pitt.edu"><span>Contact</span>联系我</a>
       </nav>
       <div id="help" hidden>
-        <p>轻点翻看，拖动摆放。双指旋转，或按住 Shift 拖动。捏住护照右缘向左翻，向右滑合上。点印章、铅笔或放大镜即可使用。</p>
+        <p>轻点翻看，拖动摆放。双指旋转，或按住 Shift 拖动。捏住护照右缘向左翻，向右滑合上。点印章、铅笔或放大镜即可使用。印章对准云纹中心落印，印泥用完后点印泥盒补色。</p>
         <p>让回形针的内圈压住纸边或银杏叶，两端可以各夹一叠。拖动其中任意一件，把回形针对准新的纸边，看到「松手再夹」就能继续夹。轻点回形针松开，再点一次原地夹回。</p>
         <p>拖到背包图标收纳，也可以在抽屉的「桌面」中点选。夹在一起的物品请先松开。按 I 开关抽屉，选中物品按 S 收纳。</p>
         <div class="actions"><button id="undo">撤销上一步</button><button id="reset">整理桌面</button></div>

@@ -14,11 +14,9 @@
     stack.className='desk-pieces';
     stack.setAttribute('aria-hidden','true');
     const layers=new Map();
-    const pointer=document.createElement('canvas');
-    pointer.width=pointer.height=240;
-    stack.append(pointer);
+    const preview=H.toolCursor(stack);
     canvas.after(stack);
-    let frame,previewTool,density;
+    let frame,density;
     function resize(w,h){
       const ratio=Math.min(window.devicePixelRatio||1,2,Math.sqrt(5600000/(w*h)));
       density=ratio;
@@ -95,20 +93,11 @@
       }
     }
 
-    function cursor({tool,pointer:p,layout,grab}){
-      if(!tool?.cursor || !p || grab){pointer.hidden=true;return;}
-      if(previewTool!==tool){
-        const ctx=pointer.getContext('2d');
-        ctx.setTransform(2,0,0,2,120,120);
-        ctx.clearRect(-60,-60,120,120);
-        ctx.save();tool.cursor(ctx);ctx.restore();
-        previewTool=tool;
-      }
-      const size=120*layout.scale*(layout.portrait ? .8 : 1);
-      const angle=tool.angle?.() || 0;
-      pointer.hidden=false;
-      pointer.style.width=pointer.style.height=size+'px';
-      pointer.style.transform=`translate3d(${p.x*layout.scale-size/2}px,${p.y*layout.scale-size/2}px,0) rotate(${angle}rad)`;
+    function cursor({tool,pointer,layout,grab}){
+      const active=grab?grab.tool:tool,p=grab?grab.item:pointer;
+      const size=active?.held?active.owner.size:(layout.portrait ? .8 : 1);
+      const {scale}=layout;
+      preview(active,p && {x:p.x*scale,y:p.y*scale,printed:p.printed},size*scale);
     }
     let order,full=false;
     const pending=new Set(),changed=new Set(),underlays=new Set();
@@ -131,7 +120,7 @@
       const layer=layers.get(item);
       if(item.lifted)return;
       const {x,y,r,covers,draw}=item.underlay;
-      const visible=other=>!other.lifted && (!covers || covers(item,other));
+      const visible=other=>!other.lifted && other!==desk.grab?.tool?.owner && (!covers || covers(item,other));
       // Both leaving and entering the sampled area invalidate the previous image.
       if(!restacked && !changed.has(item)){
         let affected=false;
@@ -165,7 +154,7 @@
         const held=desk.grab?.item===item || (liftingGroup && desk.bundle.includes(item.id));
         const grip=held?desk.grab:null;
         const outline=desk.focus===item || desk.target===item || desk.tool?.owner===item;
-        const hidden=item.lifted;
+        const hidden=item.lifted || desk.grab?.tool?.owner===item;
         if(hidden){
           if(!layer.hidden)changed.add(item);
           layer.hidden=node.hidden=true;
@@ -183,7 +172,7 @@
           layer.bundle=desk.bundle;
         }
         const rebuild=layer.hidden || layer.outline!==outline || resized || regrouped;
-        const repaint=rebuild || layer.revision!==item.revision;
+        const repaint=rebuild || layer.revision!==item.revision || (item.drawRelief && layer.angle!==item.angle);
         const poseChanged=layer.x!==item.x || layer.y!==item.y || layer.angle!==item.angle ||
           !!layer.hidden || node.hidden || resized;
         const moved=poseChanged || layer.z!==z || layer.grip!==grip;

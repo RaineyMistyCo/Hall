@@ -13,9 +13,12 @@
       el('notice').textContent=message;
       timer=setTimeout(()=>{el('notice').textContent='';},2450);
     }
-    function activate(tool){
+    function activate(tool,point){
+      if(desk.tool?.held)desk.tool.owner.lifted=false;
+      if(tool?.held)tool.owner.lifted=true;
       desk.tool=tool;
-      desk.pointer=desk.target=null;
+      desk.pointer=tool?.held?(point || desk.pointer || tool.owner):null;
+      desk.target=null;
       el('tools').hidden=!tool;
       el('usage').textContent=tool?.usage || '';
       const alternate=tool?.owner.tools?.find(t=>t!==tool);
@@ -61,9 +64,11 @@
       if(target===tool.owner){activate(null);return;}
       const contact=desk.contact(target,p);
       if(!tool.accepts(contact)){say('请在可用的纸面上操作');return;}
+      const blocked=tool.blocked?.(contact);
+      if(blocked){say(blocked);return;}
       desk.remember();
+      desk.pointer=tool.held?{...p,printed:true}:null;
       const move=tool.apply(contact,context(tool.owner));
-      desk.pointer=null;
       if(!move)desk.save();
       redraw();
       return move;

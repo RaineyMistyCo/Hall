@@ -3,7 +3,8 @@
 (() => {
   'use strict';
   const H=window.Hall;
-  H.pageTools=({root,signal},ctx,areas)=>{
+  H.pageTools=({root,viewer,signal},ctx,areas)=>{
+    const preview=H.toolCursor(viewer,signal);
     const bar=document.createElement('div');
     bar.className='paper-tools';
     bar.setAttribute('role','group');
@@ -32,17 +33,31 @@
         const r=canvas.getBoundingClientRect();
         return {x:(e.clientX-r.left)*w/r.width,y:(e.clientY-r.top)*h/r.height};
       }
+      function aim(e){
+        if(!active?.held || e.pointerType==='touch')return;
+        const box=viewer.getBoundingClientRect(),scale=canvas.getBoundingClientRect().width/w;
+        preview(active,{x:e.clientX-box.left+viewer.scrollLeft,y:e.clientY-box.top+viewer.scrollTop,printed:e.type==='pointerdown'},
+          scale,box.width,box.height);
+      }
+      canvas.addEventListener('pointerleave',()=>preview(),options);
       canvas.addEventListener('pointerdown',e=>{
         if(!active || !e.isPrimary || e.button!==0)return;
         e.stopPropagation();
         if(!active.accepts(hit()))return;
+        if(active.blocked?.(hit())){
+          buttons.get(active).textContent='请回桌面蘸印泥';
+          return;
+        }
         canvas.setPointerCapture(e.pointerId);
         ctx.remember();
         const move=active.apply(hit(point(e)),ctx);
         stroke={id:e.pointerId,move};
         refresh();
+        if(active.blocked?.(hit()))buttons.get(active).textContent='请回桌面蘸印泥';
+        aim(e);
       },options);
       canvas.addEventListener('pointermove',e=>{
+        aim(e);
         if(stroke?.id!==e.pointerId || !stroke.move)return;
         stroke.move(point(e));refresh(true);
       },options);
@@ -57,6 +72,7 @@
     });
     const buttons=new Map();
     function choose(tool){
+      preview();
       active=tool;
       for(const [t,button] of buttons)button.setAttribute('aria-pressed',t===active);
       for(const {canvas,hit} of targets)canvas.classList.toggle('using',!!active?.accepts(hit()));
