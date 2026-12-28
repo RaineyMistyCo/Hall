@@ -16,18 +16,16 @@
     const result=new Path2D();result.addPath(path,frame);return result;
   }
   const tag=label.bounds;
-  const sticker=new Path2D();
-  sticker.roundRect(tag.x,tag.y,tag.w,tag.h,16);
-  const path=local(outline),paper=local(sticker);
+  const path=local(outline),paper=local(label.outline);
   const item=H.shapes.piece('ink','墨水 · '+label.title,w,h,path,c=>{
     c.transform(frame.a,frame.b,frame.c,frame.d,frame.e,frame.f);
     // Only the glass below the screw joint belongs to the bottle body.
     const height=bottle.naturalHeight-cap.seam;
     c.drawImage(bottle,0,cap.seam,bottle.naturalWidth,height,0,cap.seam,bottle.naturalWidth,height);
     cap.paint(c,bottle);
-    label.paint(c,bottle);
+    label.paint(c);
   },{
-    ready:bottle.decode(),properties:H.portable,detail:1.9,
+    ready:Promise.all([bottle.decode(),label.ready]),properties:H.portable,detail:1.9,
     shadow:{
       rest:{height:1.4,blur:11,color:'#1e0905b0'},
       raised:{height:2.8,blur:22,color:'#1e090589'},

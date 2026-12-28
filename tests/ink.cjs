@@ -31,6 +31,8 @@ const assert=require('node:assert/strict');
       const cap=Hall.surfaceAt(b,{x:68,y:16});
       return b.move && b.turn && b.thumbnail && !b.properties.flat &&
         tag.stamp && !cap.stamp && cap!==b && !b.stamp &&
+        Hall.surfaceAt(b,{x:102,y:141})===tag && // For Lin. signature
+        Hall.surfaceAt(b,{x:109,y:120})===tag && Hall.surfaceAt(b,{x:112,y:120})!==tag &&
         !Hall.contains(b,Hall.globalPoint(b,{x:14,y:10}));
     }));
     const homeUrl=page.url();
@@ -68,7 +70,7 @@ const assert=require('node:assert/strict');
     assert.deepEqual(await marks(),both);
     await page.mouse.click(...await point(68,16));await drag();
     assert.equal(page.url(),homeUrl);
-    await page.touchscreen.tap(...await point());await page.waitForURL(url);
+    await page.touchscreen.tap(...await point(102,141));await page.waitForURL(url);
     await page.goto(home);await ready();await press('ink');await page.waitForURL(url);
     assert.deepEqual(errors,[]);
     console.log('Ink OK: silhouette, separate closed cap, partial label prints, movement, drawer, persistence and optional link.');

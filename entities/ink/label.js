@@ -6,23 +6,34 @@
     subtitle:null,    // 副标题，原画为 RaineyMisty & Co.
     href:''           // 完整网页地址，留空不跳转
   };
-  // Source pixels. The hit area includes the whole paper label. Its printed
-  // content is clipped inside the double rule and travels with the bottle.
-  const bounds={x:320,y:588,w:466,h:378};
-  function paint(c,bottle){
+  const signed=new Image();
+  signed.src=new URL('label.webp',document.currentScript.src);
+  // Fit the paper without the transparent margin to the original label centre.
+  const paper={x:33,y:56,w:1336,h:1009};
+  const scale=382/paper.h;
+  const bounds={x:553-paper.w*scale/2,y:586,w:paper.w*scale,h:382};
+  const outline=new Path2D();
+  outline.roundRect(bounds.x,bounds.y,bounds.w,bounds.h,18);
+  function paint(c){
+    if(!signed.naturalWidth)return; // The glass illustration has its original label.
     c.save();
-    c.beginPath();c.rect(349,617,408,320);c.clip();
+    c.clip(outline);
+    c.translate(bounds.x,bounds.y);c.scale(scale,scale);c.translate(-paper.x,-paper.y);
+    // Work in the original 1402 × 1122 artwork coordinates throughout.
+    c.drawImage(signed,0,0,1402,1122);
+    c.beginPath();c.rect(118,452,1166,379);c.clip();
     c.textAlign='center';c.textBaseline='middle';c.fillStyle='#412819';
     function line(text,y,height,font){
       if(text===null)return;
-      // Extend the unprinted paper beside the cloud under the new lettering.
-      for(let x=349;x<757;x+=90)
-        c.drawImage(bottle,356,627,90,height,x,y,90,height);
+      // Sample blank paper beside the cloud. Leave the signature untouched.
+      const ratio=signed.naturalWidth/1402;
+      for(let x=118;x<1284;x+=260)
+        c.drawImage(signed,132*ratio,172*ratio,262*ratio,height*ratio,x,y,262,height);
       c.font=font+' Georgia,"Songti SC",SimSun,serif';
-      c.fillText(text,553,y+height/2,378);
+      c.fillText(text,701,y+height/2,1100);
     }
-    line(site.title,749,107,'italic 94px');
-    line(site.subtitle,856,74,'36px');
+    line(site.title,460,228,'italic 244px');
+    line(site.subtitle,724,102,'78px');
     c.restore();
   }
   function destination(href){
@@ -32,5 +43,8 @@
       return ['https:','http:'].includes(url.protocol)?url.href:null;
     }catch{return null;}
   }
-  window.Hall.inkLabel={title:site.title || 'Black Ink',href:destination(site.href),bounds,paint};
+  window.Hall.inkLabel={
+    title:site.title || 'Black Ink · For Lin.',href:destination(site.href),
+    ready:signed.decode().catch(()=>{}),bounds,outline,paint
+  };
 })();
