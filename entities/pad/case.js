@@ -140,11 +140,9 @@
     c.save();c.translate(0,y);
     if(fold>0)well(c,l);
     c.restore();
-    c.save();
-    c.translate(0,top);
     if(fold>0){
       const shadow=new Path2D();
-      shadow.addPath(panel(),new DOMMatrix().scale(1,Math.abs(k)));
+      shadow.addPath(panel(),new DOMMatrix().translate(0,top).scale(1,Math.abs(k)));
       c.save();
       const scale=Math.hypot(c.getTransform().a,c.getTransform().b);
       const shift=4+rise*14;
@@ -152,6 +150,10 @@
       c.shadowOffsetX=l.x*shift*scale;c.shadowOffsetY=l.y*shift*scale;
       c.fillStyle='#462309';c.fill(shadow);c.restore();
     }
+    // The rising lid passes in front of the fixed hinge pins.
+    barrels(c,pivot,l);
+    c.save();
+    c.translate(0,top);
     if(Math.abs(k)>.003){
       c.save();c.scale(1,Math.abs(k));
       lid(c,l,k<0,k<0?inside:outside,angle);
@@ -159,10 +161,10 @@
     }
     if(rise>.01){
       c.fillStyle=ramp(c,l,112,['#73441e','#ffdf90','#98632b','#5d3315']);
-      c.fillRect(6,k<0?0:h*k-4*rise,w-12,5*rise);
+      const edge=Math.max(0,h*k),thickness=5*rise;
+      c.fillRect(6,edge-thickness/2,w-12,thickness);
     }
     c.restore();
-    barrels(c,pivot,l);
   }
   H.padCase={w,h,gap,panel,outline,paint,ready:atlas.decode()};
 })();

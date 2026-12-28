@@ -208,9 +208,9 @@
   },
   "entities/pad": {
     "status": "locked",
-    "version": "2.0.15",
+    "version": "2.0.16",
     "files": {
-      "entities/pad/case.js": "fb4ccb1468045b66b78fd5088b1c5b428f586825aeda5806329d0bb2788017e9",
+      "entities/pad/case.js": "aa13995b7856b39b76a2165abc512cba01f407b4e05c096c9d0c0a88f0c2ce5c",
       "entities/pad/materials.webp": "2379496f8a5d2d6d55828c86177bb2c737e2e59614656dbea744de2d55320229",
       "entities/pad/oil.js": "c51e4d20c720ba10650d1e46f82cb9965ccc6aabef93915c895f6de82b9d0d6f",
       "entities/pad/pad.js": "bc94291f835ee428b9a06fffe4992b62c21040922212ca50a7c24652eaf62be1"
@@ -269,9 +269,9 @@
   },
   "index.html": {
     "status": "preserve",
-    "version": "2.0.15",
+    "version": "2.0.16",
     "files": {
-      "index.html": "2e2a9d8656b4f3fd555eefcf5f59794d1c78ce774f6b0709c34495a9abd399a4"
+      "index.html": "a14054a81e739a881f4f93b4d805656210cd38b90d7e349097249545ae3ccaca"
     }
   },
   "inventory/groups": {
@@ -298,9 +298,9 @@
   },
   "previews": {
     "status": "editable",
-    "version": "2.0.15",
+    "version": "2.0.16",
     "files": {
-      "previews/objects.html": "65f13ce8f4188a976e9be482e241e59b5e5826f0fd478b7bf66f9355661bd761"
+      "previews/objects.html": "e4ac9deccbe43495c81d8de81c31b716b151a03431bde26924563adfb87e9bdd"
     }
   },
   "properties/erasable": {
