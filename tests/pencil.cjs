@@ -74,6 +74,39 @@ const path=require('node:path');
     assert(Math.hypot(mid.x+mid.width/2-pivot.cx,mid.y+mid.height/2-pivot.cy)<.1);
     await page.waitForTimeout(370);await checkEnd(820,570);
     await roll(280);await checkEnd(820,570); // Halfway belongs to the original end.
+    // Unwrap the rendered angle, since a frozen sprite and a full turn have
+    // exactly the same final transform. Drive the real wheel listener.
+    const spin=steps=>held.evaluate(async (node,steps)=>{
+      const canvas=document.getElementById('desk');
+      const angle=()=>{
+        const m=new DOMMatrix(getComputedStyle(node).transform);
+        return Math.atan2(m.b,m.a);
+      };
+      const frames=[];
+      let previous=angle(),total=0,until=0;
+      for(let i=0;i<steps.length || performance.now()<until;i++){
+        if(i<steps.length){
+          canvas.dispatchEvent(new WheelEvent('wheel',{
+            deltaY:steps[i],clientX:820,clientY:570,cancelable:true
+          }));
+          until=performance.now()+450;
+        }
+        await new Promise(requestAnimationFrame);
+        const a=angle(),d=a-previous;
+        total+=Math.atan2(Math.sin(d),Math.cos(d));
+        previous=a;frames.push(total*180/Math.PI);
+      }
+      return frames;
+    },steps);
+    const forward=await spin(Array(20).fill(112));
+    assert(Math.abs(forward.at(-1)-720)<1,'Keep turning past the first half-turn');
+    assert(forward.slice(4,20).every((a,i)=>a>forward[i+3]),'Steady scrolling must not stall');
+    await checkEnd(820,570);
+    const reverse=await spin([...Array(12).fill(-112),...Array(12).fill(112)]);
+    assert(Math.min(...reverse)<-190 && Math.abs(reverse.at(-1))<1,'Reverse without losing travel');
+    await checkEnd(820,570);
+    await roll(-840);await checkEnd(820,570,true); // Three quarters, exactly on the second threshold.
+    await roll(1680);await checkEnd(820,570); // Three half-turns from the eraser.
     for(let i=0;i<3;i++)await mouse.wheel(0,110);
     await page.waitForTimeout(380);await checkEnd(820,570,true);
     const probes=[[248,266],[303,281],[358,296]],before=await graphiteAt(...probes);
@@ -86,7 +119,7 @@ const path=require('node:path');
     await checkInk(probes,before,'Undo restores the original line');
     assert.deepEqual((await lines())[0].points,points,'Flipping is not an undo step');
     await mouse.move(1667,10);await checkEnd(1667,10);
-    await mouse.move(820,570);await mouse.wheel(0,-360);await mouse.click(820,570);
+    await mouse.move(820,570);await mouse.wheel(0,-1480);await mouse.click(820,570);
     await checkInk(probes,[before[0],before[1],0],'Immediate contact uses the new end');
     await mouse.down();await mouse.move(710,540);await mouse.up();
     assert.equal((await lines()).length,0,'A full sweep can erase the entire line');
@@ -245,6 +278,6 @@ const path=require('node:path');
     });
     await page.touchscreen.tap(...rubber);await checkEnd(...rubber,true);
     assert.deepEqual(errors,[]);
-    console.log('Pencil OK: both ends, visible cursor, pivot, rebound, first touch with resize, smoothing, drop, undo and reload.');
+    console.log('Pencil OK: both ends, pivot, continuous turns, reversal, rebound, first touch, smoothing, drop, undo and reload.');
   }finally{await browser.close();}
 })();

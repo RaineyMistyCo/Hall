@@ -228,7 +228,12 @@
     function request(desk,items) {
       if(!items)full=true;
       else if(!full)for(const item of items)pending.add(item);
-      if(!frame)frame=requestAnimationFrame(()=>{frame=0;draw(desk);});
+      if(!frame)frame=requestAnimationFrame(now=>{
+        frame=0;
+        // Sample held motion in the same frame that paints the cursor.
+        if(desk.tool?.held?.advance?.(now))request(desk,[]);
+        draw(desk);
+      });
     }
     return {request,resize};
   };

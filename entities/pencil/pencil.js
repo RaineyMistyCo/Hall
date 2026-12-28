@@ -8,7 +8,7 @@
     }
   });
 
-  // Keep the midpoint fixed relative to the mouse throughout a half-turn.
+  // Keep the midpoint fixed relative to the mouse throughout the turn.
   // The two ends coincide with the pointer at opposite resting angles.
   const slope=35*Math.PI/180,r=body.h/2;
   const held={
@@ -29,62 +29,83 @@
       const radius=Math.max(15/(scale*item.size),body.w/2);
       if(Math.hypot(local.x-body.w/2,local.y-y)<=radius)return ctx=>flip(tool,ctx);
     },
-    wheel,settle,release
+    wheel,advance,settle,release
   };
+  // Track unwrapped travel in wheel pixels. Only a resting end has a parity.
   const halfTurnPixels=560;
-  let swing=0,requested=0,frame=0;
-  function release(){
-    cancelAnimationFrame(frame);
-    frame=swing=requested=0;
-  }
+  let motion;
+  const swing=()=>Math.PI*(motion?.position ?? 0)/halfTurnPixels;
+  // At an exact quarter turn keep the end we came from, in either direction.
+  const nearest=p=>Math.sign(p)*Math.ceil(Math.abs(p)/halfTurnPixels-.5);
+  function release(){motion=null;}
   function settle(tool,ctx){
-    if(!frame)return;
-    const flip=Math.abs(requested)>Math.PI/2;
+    if(!motion)return;
+    const turns=nearest(motion.target);
     release();
-    if(flip)ctx.activate(tool===pencil?eraser:pencil);
+    if(turns%2)ctx.activate(tool===pencil?eraser:pencil);
     else ctx.redraw();
   }
   function flip(tool,ctx){
-    release();
     if(ctx.reduced){ctx.activate(tool===pencil?eraser:pencil);return;}
-    const start=performance.now();
-    requested=tool===pencil?-Math.PI:Math.PI;
-    function tick(now){
-      const t=H.clamp((now-start)/220,0,1);
-      if(t===1)return settle(tool,ctx);
-      swing=requested*t*t*(3-2*t);
-      ctx.redraw();
-      frame=requestAnimationFrame(tick);
-    }
-    frame=requestAnimationFrame(tick);
+    motion={tool,ctx,tap:true,time:performance.now(),position:0,
+      target:tool===pencil?-halfTurnPixels:halfTurnPixels};
+    ctx.redraw();
   }
   function wheel(pixels,tool,ctx){
-    cancelAnimationFrame(frame);
-    const start=performance.now(),from=swing;
-    const target=H.clamp(requested+pixels*Math.PI/halfTurnPixels,-Math.PI,Math.PI);
-    const rest=Math.abs(target)>Math.PI/2?Math.sign(target)*Math.PI:0;
-    requested=target;
-    function tick(now){
-      const elapsed=Math.max(0,now-start);
-      if(elapsed<105){
-        // Ease discrete mouse notches without losing accumulated trackpad travel.
-        swing=ctx.reduced?target:target+(from-target)*Math.max(0,1-elapsed/72)**3;
-      }else{
-        const t=(elapsed-105)/190;
-        if(t>=1 || ctx.reduced || target===rest){settle(tool,ctx);return;}
-        // A new wheel gesture can take over at any point in the rebound.
-        requested=swing=rest+(target-rest)*(1-t)**3*(1-2*t);
-      }
-      ctx.redraw();
-      frame=requestAnimationFrame(tick);
+    const now=performance.now();
+    if(!motion || motion.tap){
+      const position=motion?.position ?? 0;
+      motion={tool,ctx,time:now,position,target:position,velocity:0,last:now};
     }
-    frame=requestAnimationFrame(tick);
+    // Resume a settling turn at its visible angle, without losing momentum.
+    if(motion.snapping)motion.target=motion.position;
+    motion.snapping=false;
+    motion.target+=pixels;
+    motion.stop=now+H.clamp((now-motion.last)*1.6,105,145);
+    motion.last=now;
+  }
+  function advance(now){
+    const m=motion;
+    if(!m)return false;
+    const dt=Math.max(0,now-m.time);
+    if(m.tap){
+      const t=Math.min(1,dt/220);
+      m.position=m.target*t*t*(3-2*t);
+      if(t<1)return true;
+    }else{
+      m.time+=dt;
+      m.snapping=now>=m.stop;
+      const goal=m.snapping?nearest(m.target)*halfTurnPixels:m.target;
+      if(m.ctx.reduced)m.position=goal;
+      else if(dt)follow(m,goal,dt);
+      if(!m.snapping || Math.abs(m.position-goal)>.15 || Math.abs(m.velocity)>.01)return true;
+    }
+    settle(m.tool,m.ctx);
+    return false;
+  }
+  // Exact critically damped response over the elapsed milliseconds. New
+  // wheel samples move the goal without restarting the curve or its velocity.
+  function follow(m,goal,dt){
+    const rate=1/24,decay=Math.exp(-rate*dt);
+    const gap=m.position-goal,v=m.velocity+gap*rate;
+    const next=goal+(gap+v*dt)*decay;
+    // A coalesced fling can span several turns. Keep each displayed step
+    // readable and carry the remaining travel into subsequent frames.
+    const limit=Math.min(dt*12,halfTurnPixels/2);
+    if(Math.abs(next-m.position)>limit){
+      const step=Math.sign(next-m.position)*limit;
+      m.velocity=step/dt;
+      m.position+=step;
+    }else{
+      m.velocity=(m.velocity-v*rate*dt)*decay;
+      m.position=next;
+    }
   }
   const hint=(action,end)=>matchMedia('(any-hover: hover)').matches?
     action+' · 滚轮翻转 · 右键放下':'点'+end+'翻转 · 点桌面放下';
   const pencil={
     owner:item,name:'铅笔',usage:hint('在纸上写画','橡皮'),
-    held,pointerStyle:'default',angle:()=>slope-Math.PI/2+swing,
+    held,pointerStyle:'default',angle:()=>slope-Math.PI/2+swing(),
     accepts:hit=>!!hit?.surface.write,
     apply({surface,point,scale},ctx,sample){
       const write=surface.write(scale*2.5);
@@ -94,7 +115,7 @@
   };
   const eraser={
     owner:item,name:'橡皮',usage:hint('擦去局部笔迹','笔尖'),
-    held,pointerStyle:'default',angle:()=>slope+Math.PI/2+swing,
+    held,pointerStyle:'default',angle:()=>slope+Math.PI/2+swing(),
     accepts:hit=>!!hit?.surface.erase,
     apply({surface,point}){
       surface.erase(point);

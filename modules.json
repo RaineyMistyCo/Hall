@@ -128,9 +128,9 @@
   },
   "desktop/renderer": {
     "status": "locked",
-    "version": "2.0.36",
+    "version": "2.0.37",
     "files": {
-      "desktop/renderer.js": "4e0505bc26b9057d198defe29e6d081716d3069654e33578c37058ff8db6a148"
+      "desktop/renderer.js": "27bc109b4e2d707500e548bfcd7b0d8f878b91bec1194f9b82fad87e5e4a62e6"
     }
   },
   "desktop/spatial": {
@@ -243,10 +243,10 @@
   },
   "entities/pencil": {
     "status": "locked",
-    "version": "2.0.35",
+    "version": "2.0.37",
     "files": {
       "entities/pencil/body.js": "ea192616e18135195d0c91bce276afeb9dcfa2612f1cd160b8821c8776f3abbf",
-      "entities/pencil/pencil.js": "b4b0adc5aea471b34066072b7275dc2f7050ba07f092e0fa8a4912361217bbbd",
+      "entities/pencil/pencil.js": "a4acecea9e7f31d8546db278c1f8d8720e1e132139b9cdb086146b68540f8804",
       "entities/pencil/pencil.webp": "88eb485f608c3e5397ddaafc1d35473b7ff6a743efebdb2aaa04f36171763978"
     }
   },
@@ -286,9 +286,9 @@
   },
   "index.html": {
     "status": "preserve",
-    "version": "2.0.36",
+    "version": "2.0.37",
     "files": {
-      "index.html": "cb664f3dacae87f52a482b0175d7b7fc9077cb9f30fa2614443be24e173137f9"
+      "index.html": "eff88fbc56fb9a1b3fc66a16ec8127cdbe0ca99ecfae7656e681a7c9cfa3b509"
     }
   },
   "inventory/groups": {
@@ -315,9 +315,9 @@
   },
   "previews": {
     "status": "editable",
-    "version": "2.0.36",
+    "version": "2.0.37",
     "files": {
-      "previews/objects.html": "c10ed7e9b6c50658f05e925919f7f4f62e4a35345499df03a63e50f66fde8067"
+      "previews/objects.html": "3df126c3f74577d7360813e71f56ba5404cd5cf45ed899bd2e2d0f3b20ca18d7"
     }
   },
   "properties/erasable": {
@@ -414,7 +414,7 @@
   },
   "tests": {
     "status": "preserve",
-    "version": "2.0.36",
+    "version": "2.0.37",
     "files": {
       "tests/blot.cjs": "e33c69ccb12e0ed5385ce3a9e812f8c0a6f10c3089da5a4fcbf7f1fb161d2aee",
       "tests/book.cjs": "eb98a77f52cade51c4911fd40d70cbe678ec4d804e27533e95f049cf7832b321",
@@ -426,7 +426,7 @@
       "tests/ink.cjs": "17960eeb4e3b1b7d3be567ca7d75f105aab5bb34d511024855a89b7226f34e1a",
       "tests/inventory.cjs": "dd215096100e146dc1347270071210410e000a956705fafc390612acaf1de648",
       "tests/pad.cjs": "17ad7d6bbeace8a91245e3dd641ef796b4b2cbd167da8357c4b4b6236467b240",
-      "tests/pencil.cjs": "e1f68670a2e6bb6a97e917e19e18e547c1d8a1c2f5bb5e46e2ef94c38ebf3e71",
+      "tests/pencil.cjs": "1fb31d98f9b1ef6f704345dfccbea2c863153076b77c97e2bf58bca688a7a962",
       "tests/press.cjs": "e9d3cad7019330e1623bfac560ca3613360232781c37f17b5c4f28b78b07ef09",
       "tests/stamp.cjs": "a97f68e8ea2e7790a14fcd1f40739ffd99d9528751e6531d611916cc1f5e805c"
     }
