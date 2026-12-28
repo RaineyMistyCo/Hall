@@ -1,10 +1,15 @@
 (() => {
   'use strict';
   const H=window.Hall;
+  const defaultShadow={
+    rest:{height:1.2,blur:9.6,color:'#240900aa'},
+    raised:{height:2.7,blur:21.6,color:'#24090080'},
+    draw(ctx,item){ctx.drawImage(item.bitmap,0,0,item.w,item.h);}
+  };
   H.createRenderer=(canvas,art)=>{
     const c=canvas.getContext('2d',{alpha:false});
-    // A stationary hit surface and one composited layer per object. A drag changes
-    // transforms without re-rasterizing the desk, shadows or inscriptions.
+    // Keep each face and its shadow in the same stacking context. Moving or
+    // turning the pair needs only transforms, even for an annotated sheet.
     const stack=document.createElement('div');
     stack.className='desk-pieces';
     stack.setAttribute('aria-hidden','true');
@@ -24,7 +29,10 @@
 
     function createLayer(item){
       const node=document.createElement('div');
-      const layer={node,bitmap:item.bitmap,face:item.face};
+      const shadow=document.createElement('canvas');
+      shadow.className='desk-shadow';
+      node.append(shadow);
+      const layer={node,bitmap:item.bitmap,face:item.face,shadow};
       if(item.underlay){
         const glass=document.createElement('canvas');
         layer.glass=glass.getContext('2d');
@@ -48,16 +56,35 @@
       ctx.clearRect(x,y,w,h);
       ctx.imageSmoothingQuality='medium';
     }
+    function shade(layer,item,scale,held){
+      const shadow=item.shadow || defaultShadow;
+      const {height,blur,color}=held?shadow.raised:shadow.rest;
+      // A soft silhouette only needs half a pixel per desk unit. Draw the
+      // source one canvas width offscreen so only its centred shadow remains.
+      const pad=2*blur/item.size;
+      const w=item.w+2*pad,h=item.h+2*pad;
+      const ctx=layer.shadow.getContext('2d');
+      raster(ctx,-pad,-pad,w,h,scale*item.size,item.size/2);
+      ctx.save();
+      ctx.shadowColor=color;
+      ctx.shadowBlur=blur/2;
+      ctx.shadowOffsetX=ctx.canvas.width;
+      ctx.translate(-w,0);
+      shadow.draw(ctx,item);
+      ctx.restore();
+      layer.depth=height*scale;
+    }
+    function projectShadow(layer,angle){
+      // Only the silhouette turns. Express the desk's fixed (5,8) offset
+      // in the rotating parent's coordinates with the inverse rotation.
+      const cos=Math.cos(angle)*layer.depth,sin=Math.sin(angle)*layer.depth;
+      layer.shadow.style.transform=`translate(${5*cos+8*sin}px,${8*cos-5*sin}px)`;
+    }
     function face(layer,item,outline,factor,resolution){
       const pad=24/item.size;
       const ctx=layer.face.getContext('2d');
       raster(ctx,-pad,-pad,item.w+pad*2,item.h+pad*2,factor,resolution);
-      const depth=resolution/item.size*(item.properties.writable?1.05:1.2);
-      ctx.save();
-      ctx.shadowColor='#240900aa';
-      ctx.shadowBlur=8*depth;ctx.shadowOffsetX=5*depth;ctx.shadowOffsetY=8*depth;
       ctx.drawImage(layer.bitmap,0,0,item.w,item.h);
-      ctx.restore();
       H.drawOverlay(ctx,item);
       if(outline){
         ctx.save();
@@ -136,7 +163,11 @@
         const grip=desk.grab?.item===item?desk.grab:null;
         const outline=desk.focus===item || desk.target===item || desk.tool?.owner===item;
         const hidden=item.lifted;
-        if(hidden){if(!layer.hidden)changed.add(item);layer.hidden=true;continue;}
+        if(hidden){
+          if(!layer.hidden)changed.add(item);
+          layer.hidden=node.hidden=true;
+          continue;
+        }
         const factor=item.size*scale;
         const resolution=Math.min(2,factor*density*(item.detail||1.35));
         const resized=factor!==layer.factor || resolution!==layer.resolution;
@@ -163,9 +194,9 @@
             node.style.height=h+'px';
           }
         }
-        if(!!layer.grip!==!!grip){
-          layer.face.style.filter=grip?`drop-shadow(${9*scale}px ${14*scale}px ${10*scale}px #27120066)`:'';
-        }
+        const shadeChanged=resized || !!layer.grip!==!!grip;
+        if(shadeChanged)shade(layer,item,scale,!!grip);
+        if(shadeChanged || layer.angle!==item.angle)projectShadow(layer,item.angle);
         if(moved || repaint){
           Object.assign(layer,{x:item.x,y:item.y,angle:item.angle,z,hidden,grip,factor,resolution,
             revision:item.revision,outline});

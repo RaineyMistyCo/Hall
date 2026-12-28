@@ -17,8 +17,24 @@ const key='rm.hall.desk.1';
       return {x,y,angle};
     });
     const frames=()=>page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done))));
+    async function shadowOffset(id){
+      await frames();
+      const {dx,dy}=await page.evaluate(id=>{
+        const item=Hall.entities.get(id);
+        const node=item.element.parentElement;
+        const shadow=node.querySelector('.desk-shadow');
+        const a=node.getBoundingClientRect(),b=shadow.getBoundingClientRect();
+        return {dx:(b.left+b.right-a.left-a.right)/2,dy:(b.top+b.bottom-a.top-a.bottom)/2};
+      },id);
+      assert(dx>0 && dy>0 && Math.abs(dy-1.6*dx)<.1,id+' shadow must point down-right in desk space');
+      return dy;
+    }
     const undo=()=>page.keyboard.press('Control+z');
     await page.goto(home);await ready();
+    const rest=await shadowOffset('card');
+    await shadowOffset('map');
+    assert(await page.evaluate(()=>['card','lake','map','mill','note','ticket','train']
+      .every(id=>Hall.entities.get(id).properties.flat) && !Hall.entities.get('passport').properties.flat));
     const cd=await page.context().newCDPSession(page);
     const mouse=(type,x,y=466)=>cd.send('Input.dispatchMouseEvent',{
       type,x,y,button:'left',buttons:type==='mouseReleased'?0:1,clickCount:1
@@ -49,8 +65,18 @@ const key='rm.hall.desk.1';
     await page.mouse.move(785,466);await page.mouse.up();await page.keyboard.up('Shift');
     assert.equal((await pose()).angle,0,'Crossing the centre must not flip the item');
     await page.mouse.move(888,466);await page.mouse.down({button:'right'});
-    await page.mouse.move(788,566);await page.mouse.up({button:'right'});
+    await page.mouse.move(788,566);
+    const held=await shadowOffset('card');
+    assert(held>rest,'Lifting a sheet increases the shadow offset');
+    await page.mouse.up({button:'right'});
     assert(Math.abs((await pose()).angle-Math.PI/2)<1e-6);
+    assert(Math.abs(await shadowOffset('card')-rest)<.1);
+    await page.mouse.down({button:'right'});await page.mouse.move(688,466);
+    assert(Math.abs(await shadowOffset('card')-held)<.1);
+    await page.mouse.up({button:'right'});
+    assert(Math.abs((await pose()).angle-Math.PI)<1e-6);
+    assert(Math.abs(await shadowOffset('card')-rest)<.1);
+    await undo();
     await undo();
     const before=await metric('writes');
     await page.mouse.move(820,465);
@@ -109,6 +135,6 @@ const key='rm.hall.desk.1';
     await touch.keyboard.press('Control+z');
     assert(await touch.locator('#objects [data-id=card]').isVisible());
     assert.deepEqual(errors,[]);
-    console.log('Hall gestures OK: grip, final sample, pivot, 12 wheel events to 1 write, undo, reload, edge, lens, touch handoff.');
+    console.log('Hall gestures OK: grip, final sample, pivot, fixed shadow direction, 12 wheel events to 1 write, undo, reload, edge, lens, touch handoff.');
   }finally{await browser.close();}
 })();

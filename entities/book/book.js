@@ -5,7 +5,7 @@
   const book=piece('book','手稿 · 机械鸟',916,610,new Path2D(
     'M0 45 Q0 1 46 1 L420 1 Q447 1 458 7 Q472 1 497 1 L870 1 Q916 1 916 47 L916 527 Q916 574 871 574 L472 574 L472 606 L460 601 L449 606 L448 574 L43 574 Q1 574 0 529Z'),
     (c,a)=>c.drawImage(a.book,30,31,1476,983,0,0,916,610),{
-      properties:H.sheet,state:{page:0},
+      properties:{...H.portable,...H.paper},state:{page:0},
       page(){return pages[this.state.page] || this;},
       drawSide(c){
         if(this.surface===this)return false;

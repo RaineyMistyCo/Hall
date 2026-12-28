@@ -11,7 +11,7 @@
 | 物品注册、属性绑定、局部纸面 | [core/entity.js](core/entity.js) | 不管理输入或容器 |
 | 初始摆放 | [layout/composition.js](layout/composition.js) | 不决定物品能力 |
 | 拖放、双指、键盘、遮挡、组合移动 | [desktop/](desktop/) | 不按具体物品 ID 分支 |
-| 印记、笔迹、擦除、旋转、收纳 | [properties/](properties/) | 不引用具体物品或容器 |
+| 平面投影、印记、笔迹、擦除、旋转、收纳 | [properties/](properties/) | 不引用具体物品或容器 |
 | 护照翻盖与内页 | [entities/passport/](entities/passport/) | 复用纸面属性，独立处理书脊和动画 |
 | 手稿跨页、便笺翻面、明信片去向 | [entities/](entities/) 中各自的目录 | 不读写浏览器存档，不直接调用桌面 |
 | 抽屉分组、浏览和取放 | [inventory/](inventory/) | 只用图标、名称和分组，不去重实体 |
@@ -30,13 +30,14 @@ Hall.shapes.piece('memo','信纸',250,160,Hall.shapes.deckle(250,160),c=>{
   c.fillStyle='#faeac9';
   c.fillRect(0,0,250,160);
 },{
-  properties:{movable:true,storable:true,stampable:true,writable:true,erasable:true}
+  properties:Hall.sheet
 });
 ```
 
 把脚本按现有顺序加进首页和预览页。提供横竖构图坐标即可默认摆在桌上。没有坐标的可收纳物品默认进入抽屉。每件物品必须保留自己的稳定 ID。同一系列可共用 `group`，在 [groups.js](inventory/groups.js) 选择 `collection` 展开挑选，或用 `stack` 每次取出一件。独立物品省略分组。
 
-- `Hall.portable` 包含移动、旋转、收纳。普通纸张可直接用 `Hall.sheet`。只给某一页绑定属性时使用 `Hall.page(owner,key,properties)`。属性提供实际行为，例如 `stampable` 绑定后，纸面直接具有 `stamp` 方法。
+- `Hall.portable` 包含移动、旋转、收纳。`Hall.paper` 包含盖章、书写、擦除。`Hall.sheet` 合并两组能力并绑定 `flat`。护照和手稿只组合前两组。只给某一页绑定属性时使用 `Hall.page(owner,key,properties)`。
+- [flat](properties/flat.js) 按物品的外轮廓投影，分别定义平放和拿起时的高度、模糊和颜色。不能写字的薄片也能用 `properties:{...Hall.portable,flat:true}`。单件物品可用 `flat:{rest:{height:0.7},raised:{blur:16}}` 微调。桌面统一决定光照方向，旋转时只更新投影位置。翻面、盖章和书写不改变轮廓。
 - `interact(point,ctx)` 接收物品局部坐标。返回的操作可包含 `tap`、`doubleTap`、`hold`、`drag`、`grab`、`drop`。悬停时也会查询，副作用写在操作回调中。拖动开始时自定义 `drag.start` 返回 false 即交还默认移动。手势期间保持最初的目标。
 - 拖放时由桌面给出接触点、相对朝向、下方物品。最上层物品挡住下方纸面。印章和铅笔根据接触面的能力工作。回形针从重叠对象中选择两张纸。收纳组合中的一件会解除组合，其余物品留在原位。
 - 需要保存的物品数据放在 `item.state`，用 `ctx.edit(fn)` 记录可撤销的变化。自定义外观变化后调用 `item.invalidate()`。连续输入在开始时调用 `ctx.remember()`，结束时调用 `ctx.save()`。移动只更新合成图层，铅笔增量追加笔迹。

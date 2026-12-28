@@ -4,5 +4,5 @@
   const paper={stampable:true,writable:true,erasable:true};
   Hall.portable=portable;
   Hall.paper=paper;
-  Hall.sheet={...portable,...paper};
+  Hall.sheet={...portable,...paper,flat:true};
 })();

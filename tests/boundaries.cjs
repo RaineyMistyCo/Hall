@@ -17,7 +17,7 @@ for(const f of fs.globSync(['entities/**/*.js','properties/*.js'])){
 }
 const fixture=`
   Hall.shapes.piece('test-paper','测试纸',230,180,Hall.shapes.deckle(230,180),
-    c=>c.fillRect(0,0,230,180),{properties:{movable:true,stampable:true,storable:true}});
+    c=>c.fillRect(0,0,230,180),{properties:{flat:{rest:{height:.7}},movable:true,stampable:true,storable:true}});
 `;
 (async()=>{
   const browser=await chromium.launch({channel:'msedge'});
@@ -30,9 +30,21 @@ const fixture=`
     await page.goto(path.resolve('index.html'));
     await page.waitForSelector('body.ready');
     assert(await page.evaluate(()=>!Hall.entities.has('passport') && Hall.entities.has('test-paper')));
+    assert(await page.evaluate(()=>{
+      const paper=Hall.entities.get('test-paper'),book=Hall.entities.get('book');
+      return paper.shadow && !paper.write && book.write && !book.properties.flat;
+    }),'Flatness and writing must be independent');
     await page.locator('#inventory-toggle').click();
     await page.locator('[data-take=test-paper]').click();
     await page.locator('#shelf-close').click();
+    assert(await page.evaluate(()=>{
+      const node=Hall.entities.get('test-paper').element.parentElement;
+      const shade=node.querySelector('.desk-shadow');
+      const a=node.getBoundingClientRect(),b=shade.getBoundingClientRect();
+      return Math.abs((b.left+b.right-a.left-a.right)/2-3.5)<.1 &&
+        Math.abs((b.top+b.bottom-a.top-a.bottom)/2-5.6)<.1 &&
+        shade.getContext('2d').getImageData(shade.width/2,shade.height/2,1,1).data[3]>0;
+    }),'A flat, non-writable item must cast a visible shadow');
     const paper=page.locator('[data-id=test-paper]');
     const state=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('rm.hall.desk.1')).items.find(i=>i.id==='test-paper'));
     await paper.press('ArrowLeft');

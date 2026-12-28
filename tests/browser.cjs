@@ -151,6 +151,9 @@ const folder=process.argv[2];
     await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>resolve())));
     assert.equal(await page.evaluate(()=>window.endDrawCount()),0,'Card drag should only move the layer');
     await page.mouse.up();
+    // Release commits immediately but the resting transform is painted next frame.
+    // The optional screenshot delay must not be required to observe that pose.
+    await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(resolve)));
     const moved=await item('card');
     assert(moved.dy>.3);
     await capture('revealed');

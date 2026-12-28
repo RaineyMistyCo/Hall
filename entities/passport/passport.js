@@ -8,7 +8,7 @@
   const item=cut('passport','护照 · Profile',33,51,376,450,
     'M35 130 Q32 116 50 111 L307 53 Q324 49 328 68 L407 408 Q409 417 404 422 L403 435 Q401 443 392 445 L124 499 Q109 503 109 486 Z',
     {
-      properties:H.sheet,straighten:12,crop:[305,405],priority:3,
+      properties:{...H.portable,...H.paper},straighten:12,crop:[305,405],priority:3,
       interact(point,ctx){
         const edge=edgeAt(point,ctx.origin());
         return {
