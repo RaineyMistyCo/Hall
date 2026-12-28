@@ -115,15 +115,45 @@ const assert=require('node:assert/strict');
         Hall.drawOil(c,{marks:[lid.marks[0]]},angle);
         c.restore();
       }
-      const [a,b,d,e]=centres;
+      const [b,a,e,d]=centres;
       return a.x<b.x && a.y<b.y && Math.hypot(a.x-b.x-d.x+e.x,a.y-b.y-d.y+e.y)<.001;
     }),'The wet edge must stay lit from the upper left');
+    // Compare the actual deposit (including glints) against the original die.
+    assert(await page.evaluate(()=>{
+      // Use the same rasterizer as the die so antialiasing is identical.
+      const canvas=document.createElement('canvas'),c=canvas.getContext('2d');
+      canvas.width=canvas.height=360;
+      const alpha=()=>c.getImageData(0,0,360,360).data.filter((_,i)=>i%4===3);
+      c.translate(180,180);c.scale(3,3);
+      Hall.rainCloud.draw(c);
+      const die=alpha();
+      function deposit(ink){
+        c.clearRect(-60,-60,120,120);
+        const mark={x:0,y:0,size:1,angle:0,ink,design:Hall.rainCloud.id};
+        Hall.drawOil(c,{marks:[mark]},.35);
+        return alpha();
+      }
+      const full=deposit(1),low=deposit(.32);
+      return full.some(v=>v>200) && full.every((v,i)=>!v || die[i]) &&
+        full.some((v,i)=>!v && die[i]===255) &&
+        low.filter(Boolean).length<full.filter(Boolean).length;
+    }),'Beads should leave gaps in the original lines without widening them');
+    await tap('ink');await tap('lid');await end();
+    assert.equal((await state()).ink,.915);
+    await tap('lid');await tap('stamp');
+    for(let i=0;i<10;i++)await tap('lid');
+    const dry=await state();
+    assert.equal(dry.ink,0);
+    assert.deepEqual(dry.outside.slice(-10).map(m=>m.ink),[.915,.83,.745,.66,.575,.49,.405,.32,.235,.15]);
+    await tap('lid');assert.deepEqual((await state()).outside,dry.outside);
+    await end();await tap('lid');await tap('ink');await end();
+    assert.equal((await state()).ink,1);
     await page.setViewportSize({width:390,height:844});await frame();
     const touch=async part=>page.touchscreen.tap(...await point(part));
     await touch('lid');assert(!(await state()).open);
     await touch('lid');assert((await state()).open);
     await touch('stamp');await touch('lid');await end();
-    assert.equal((await state()).inside.length,3);
+    assert.equal((await state()).inside.length,4);
     await page.evaluate(()=>localStorage.setItem('rm.hall.desk.1',JSON.stringify({items:[{id:'pad',stored:true}]})));
     await page.reload();await ready();
     assert(!(await state()).open,'An older stored pad should start closed');

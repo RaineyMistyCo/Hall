@@ -72,7 +72,7 @@ Hall.createStamp({id:'star-seal',name:'星形印章',body:Hall.roundWood,design:
 - [盒子](entities/pad/pad.js) 管理开合、铰链动画和局部接触面。初始打开，收纳时通过 `onStored` 立即合盖。开合时印泥底座留在原地，撤销和刷新只恢复开合结果。减少动效模式跳过翻盖动画。
 - [黄铜盒绘制](entities/pad/case.js) 从 [底纹](entities/pad/materials.webp) 分别读取黄铜和朱砂。铰链、压边、凹槽、刻字和反光由代码绘制。翻盖时 `bleedTop` 临时增加画布上方的绘制空间。
 - 物品可按从前到后的顺序提供局部 `regions`，每一项包含物品坐标系中的 `path` 和 `surface`。点按与印章圆面共用这些区域，未分区的实体轮廓仍会遮挡下方物品。红色绒面负责补色，内外盖各自通过 `H.page` 绑定 `stampable`，印迹分别存入 `state.pages.inside` 和 `state.pages.outside`。
-- [金属油墨](entities/pad/oil.js) 使用原始印章图案和接触遮罩，为每次落印生成可复现的积墨和拖痕。旋转时只重算油膜的受光方向。纸张印迹仍由 [marks.js](properties/marks.js) 绘制。
+- [金属油墨](entities/pad/oil.js) 在原始印章笔画和接触遮罩内生成可复现的墨珠。相邻墨珠会聚合，笔画外不留墨。内外盖与纸面共用印章的余墨，余墨越少，墨珠越稀、颜色越淡。旋转时只重算受光方向。纸张印迹仍由 [marks.js](properties/marks.js) 绘制。
 
 ## 访客操作
 
