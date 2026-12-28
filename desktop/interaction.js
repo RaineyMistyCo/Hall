@@ -225,7 +225,7 @@
       e.preventDefault();
       const pixels=e.deltaY*(e.deltaMode===1?32:e.deltaMode===2?innerHeight:1);
       desk.coalesce(item,250,first=>{
-        const members=first?desk.raise(item):desk.group(item);
+        const members=desk.group(item);
         desk.turn(item,H.clamp(pixels*.0009,-.15,.15),members);
         if(!first)redraw(members);
       });

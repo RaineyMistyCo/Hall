@@ -100,9 +100,9 @@
   },
   "desktop/interaction": {
     "status": "preserve",
-    "version": "2.0.2",
+    "version": "2.0.4",
     "files": {
-      "desktop/interaction.js": "94f9aee010729f1d7d8d5b7779d053546a6320790e61fe4c00ef77a7824152f6"
+      "desktop/interaction.js": "c3adc3a7042ed954eb8c83d9f7465d3973310b893447a5d2e6a0de5f10d2fb32"
     }
   },
   "desktop/keyboard": {
@@ -253,9 +253,9 @@
   },
   "index.html": {
     "status": "preserve",
-    "version": "2.0.3",
+    "version": "2.0.4",
     "files": {
-      "index.html": "0d71c7e68ce686dafd16eddaf8076182c865d92cc5ac7636cc87eb6fa9ef72bf"
+      "index.html": "ed9fbc33dc936beadc32e2c630e5bf45ffe306dbaba4d14aa7cec8d62deeda68"
     }
   },
   "inventory/groups": {
@@ -353,12 +353,12 @@
   },
   "tests": {
     "status": "preserve",
-    "version": "2.0.3",
+    "version": "2.0.4",
     "files": {
       "tests/boundaries.cjs": "b1315c12ed73042484a794f38e2b16cac089ac0af2a2359bdd7e7fe38882fac5",
       "tests/browser.cjs": "089f7107e87411e68a037c5e9b6be518e087faa176adf677218863a6ed5c37ce",
       "tests/cache.cjs": "6f37d79958de9ac027c1b15ade6319f4ecc85adea8e8baa07d1e8da520592bbb",
-      "tests/gestures.cjs": "a817e61601415389c530aee98dd9787dc1db0897bc49d386ef4642c72f8a0f21",
+      "tests/gestures.cjs": "c852d135211a720ae1106e750d385bbcaf0e9d8f955210ceca30eb133b18d3a3",
       "tests/inventory.cjs": "bd0329003444e094888aafd9487f4976599bac329a33b394ff080e054eaa4229"
     }
   },

@@ -35,6 +35,19 @@ const key='rm.hall.desk.1';
     await shadowOffset('map');
     assert(await page.evaluate(()=>['card','lake','map','mill','note','ticket','train']
       .every(id=>Hall.entities.get(id).properties.flat) && !Hall.entities.get('passport').properties.flat));
+    // The exposed part of the lake postcard can turn while its bottom stays under the card.
+    const stack=()=>page.evaluate(()=>[...Hall.entities.values()]
+      .sort((a,b)=>a.element.parentElement.style.zIndex-b.element.parentElement.style.zIndex)
+      .map(i=>i.id));
+    const original=await stack();
+    assert(original.indexOf('lake')<original.indexOf('card'));
+    await page.mouse.move(733,135);await page.mouse.wheel(0,100);
+    await page.waitForFunction(key=>JSON.parse(localStorage.getItem(key))?.items
+      .some(i=>i.id==='lake' && Math.abs(i.turn-.09)<1e-6),key);
+    assert.deepEqual(await stack(),original,'Wheel rotation must preserve the displayed stack');
+    assert.deepEqual(await page.evaluate(key=>JSON.parse(localStorage.getItem(key)).items.map(i=>i.id),key),
+      original,'Wheel rotation must preserve the saved stack');
+    await undo();await frames();
     const cd=await page.context().newCDPSession(page);
     const mouse=(type,x,y=466)=>cd.send('Input.dispatchMouseEvent',{
       type,x,y,button:'left',buttons:type==='mouseReleased'?0:1,clickCount:1
