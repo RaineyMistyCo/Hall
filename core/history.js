@@ -8,6 +8,8 @@
     return Array.isArray(marks) && marks.every(m=>m && (m.points ?
       Array.isArray(m.points) && m.points.length>0 && !(m.points.length%2) &&
       m.points.every(Number.isFinite) && Number.isFinite(m.width) &&
+      (m.cuts===undefined || (Array.isArray(m.cuts) && m.cuts.every(cut=>
+        Array.isArray(cut) && cut.length===4 && cut.every(Number.isFinite)))) &&
       (m.pressure===undefined || (Array.isArray(m.pressure) && m.pressure.length===m.points.length/2 &&
         m.pressure.every(p=>Number.isFinite(p) && p>=0 && p<=1))) :
       [m.x,m.y,m.size,m.angle,m.ink].every(Number.isFinite) &&

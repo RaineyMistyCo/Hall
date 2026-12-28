@@ -78,9 +78,9 @@
   },
   "core/history": {
     "status": "preserve",
-    "version": "2.0.32",
+    "version": "2.0.35",
     "files": {
-      "core/history.js": "29ba75b1ba826f41bc3cc372c6e3a4a45c10b21a0d77b118c5a3db097f459ebb"
+      "core/history.js": "1596da050a9e44bd84c4e50000ca47e34beff3adc75ddf40cbdbb50800469381"
     }
   },
   "core/properties": {
@@ -232,21 +232,21 @@
   },
   "entities/passport": {
     "status": "locked",
-    "version": "2.0.33",
+    "version": "2.0.35",
     "files": {
       "entities/passport/cover.webp": "2bbdd028456e5edf26f73b6decc8878e1e70db31fceb5f7d9be659758c399ea1",
       "entities/passport/paper.js": "ca5e863a3cf2f6d8da0d63f4072894898484afae0d730297f15df0c129e6c020",
-      "entities/passport/passport.js": "8419e7938565fea5fb328f803650c0a3cf3e3eb441d6583b68e571df818a22d3",
+      "entities/passport/passport.js": "07a6209150d47c236890e2865e79bd427dc3fbfbfd281db74f4b9f9538a0d14d",
       "entities/passport/print.js": "fa5adbac10a3b5964c842fee4d1f8b92e323b644011b5ce0fe6d8232323cea94",
       "entities/passport/traveler.webp": "5da46de835d4994cf3e23856098f237481437359eb4db36d1f20eb2d7ff50cc0"
     }
   },
   "entities/pencil": {
     "status": "locked",
-    "version": "2.0.33",
+    "version": "2.0.35",
     "files": {
       "entities/pencil/body.js": "ea192616e18135195d0c91bce276afeb9dcfa2612f1cd160b8821c8776f3abbf",
-      "entities/pencil/pencil.js": "8d6c9c36d892c27507802da0ff172539197a2364339763f602354535f7beddc3",
+      "entities/pencil/pencil.js": "b4b0adc5aea471b34066072b7275dc2f7050ba07f092e0fa8a4912361217bbbd",
       "entities/pencil/pencil.webp": "88eb485f608c3e5397ddaafc1d35473b7ff6a743efebdb2aaa04f36171763978"
     }
   },
@@ -286,9 +286,9 @@
   },
   "index.html": {
     "status": "preserve",
-    "version": "2.0.34",
+    "version": "2.0.35",
     "files": {
-      "index.html": "48fa5da913fc0a4b4029b500215911aaec383e6be7f00c1760ec70768b6c7b28"
+      "index.html": "e9e7a867762ddecdfc0dfa22b3440694c6c3583c6919f4e844a8051a33bb2522"
     }
   },
   "inventory/groups": {
@@ -315,16 +315,16 @@
   },
   "previews": {
     "status": "editable",
-    "version": "2.0.34",
+    "version": "2.0.35",
     "files": {
-      "previews/objects.html": "989a0aae65e38ec57c5cd67480dca7dce504a35fb28683b81e26c6a349eb4fd4"
+      "previews/objects.html": "e76db840b8e428f7e5d64b9d87b19e7616f7291458038fd76b71913b9a958ece"
     }
   },
   "properties/erasable": {
     "status": "preserve",
-    "version": "2.0.0",
+    "version": "2.0.35",
     "files": {
-      "properties/erasable.js": "efd0215c56294a1a17ded5300e1823429c4b1bc72bd225ee79dae7201b24f699"
+      "properties/erasable.js": "2d49a7094f4928b261dc2f827ddadd2dfae1a124787f65d22a0a539924d1e9bc"
     }
   },
   "properties/flat": {
@@ -350,9 +350,9 @@
   },
   "properties/marks": {
     "status": "preserve",
-    "version": "2.0.32",
+    "version": "2.0.35",
     "files": {
-      "properties/marks.js": "c228feb7700161644819844e105c4a5f237b3d675ef1022f6d74456c278bcd5b"
+      "properties/marks.js": "d211351385e9d44d34ac394c406d3121f95b830745587c3a396f7f00dfa68e1e"
     }
   },
   "properties/movable": {
@@ -414,7 +414,7 @@
   },
   "tests": {
     "status": "preserve",
-    "version": "2.0.33",
+    "version": "2.0.35",
     "files": {
       "tests/blot.cjs": "e33c69ccb12e0ed5385ce3a9e812f8c0a6f10c3089da5a4fcbf7f1fb161d2aee",
       "tests/book.cjs": "eb98a77f52cade51c4911fd40d70cbe678ec4d804e27533e95f049cf7832b321",
@@ -424,9 +424,9 @@
       "tests/clip.cjs": "55a10d720c4c58499bc549fff58ef55cfeb6ff35c49299c30dd3ea59d71fd7fd",
       "tests/gestures.cjs": "9f4790121506f440353a89c69d77adb8b0cc51811716202a9a2a4ee74b628ba0",
       "tests/ink.cjs": "17960eeb4e3b1b7d3be567ca7d75f105aab5bb34d511024855a89b7226f34e1a",
-      "tests/inventory.cjs": "edc4a047cbdfc36569e3c778462594b0948a01a4ea95097582e3cfe9f1362db9",
+      "tests/inventory.cjs": "dd215096100e146dc1347270071210410e000a956705fafc390612acaf1de648",
       "tests/pad.cjs": "17ad7d6bbeace8a91245e3dd641ef796b4b2cbd167da8357c4b4b6236467b240",
-      "tests/pencil.cjs": "dbadb5d74d20d324563855ebf81cc2642ba74da5dbb5ac81f970d6489abcaa6b",
+      "tests/pencil.cjs": "e1f68670a2e6bb6a97e917e19e18e547c1d8a1c2f5bb5e46e2ef94c38ebf3e71",
       "tests/press.cjs": "e9d3cad7019330e1623bfac560ca3613360232781c37f17b5c4f28b78b07ef09",
       "tests/stamp.cjs": "a97f68e8ea2e7790a14fcd1f40739ffd99d9528751e6531d611916cc1f5e805c"
     }

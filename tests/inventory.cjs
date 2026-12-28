@@ -141,13 +141,25 @@ const home=path.resolve('index.html');
     assert.equal(cross.lining.at(-1).points.at(-2),305);
     assert.equal(cross.identity.at(-1).points[0],0);
     assert.equal(cross.identity.at(-1).points[1],cross.lining.at(-1).points.at(-1));
+    await click('#switch-tool');
+    await page.mouse.click(...await point(2,123));
+    const rubbed=(await state('passport')).state.pages;
+    for(const side of ['lining','identity'])assert(rubbed[side].at(-1).cuts?.length);
+    await page.keyboard.press('Control+z');
+    assert.deepEqual((await state('passport')).state.pages,cross,'Undo the entire rub across the fold');
+    await click('#switch-tool');
     await page.keyboard.press('Control+z');
     for(const side of ['lining','identity'])assert.equal((await state('passport')).state.pages[side].length,2);
     await click('#switch-tool');
     await page.mouse.click(...right);
-    assert.equal((await state('passport')).state.pages.identity.length,1);
+    assert((await state('passport')).state.pages.identity[1].cuts.length);
     await page.mouse.click(...from);
-    assert.equal((await state('passport')).state.pages.lining.length,1);
+    const erased=(await state('passport')).state.pages;
+    for(const side of ['lining','identity']){
+      assert.deepEqual(erased[side][0],cross[side][0],'The stamp stays on the page');
+      assert(erased[side][1].cuts.length);
+      assert.deepEqual(erased[side][1].points,cross[side][1].points);
+    }
     await click('#put-down');
     await capture('passport-marks');
     await same();

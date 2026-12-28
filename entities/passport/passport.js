@@ -83,10 +83,11 @@
       previous=p;side=next;
     };
   }
-  function erase(point){
-    if(!point)return;
-    const {x,y}=toRecord.transformPoint(point);
-    (x<0?lining:identity).erase({x:x<0?x+w:x,y});
+  function erase(point,previous=point){
+    const a=toRecord.transformPoint(previous),b=toRecord.transformPoint(point);
+    // Both pages share the contact patch when the rubber straddles the fold.
+    lining.erase({x:b.x+w,y:b.y},{x:a.x+w,y:a.y});
+    identity.erase(b,a);
   }
   // Desk tools report object coordinates. Convert them once at the paper
   // boundary, so old page-local marks and new desk marks stay interchangeable.

@@ -39,6 +39,7 @@
     c.restore();
   }
   function graphite(c,m,start=0) {
+    if(m.cuts?.length)Hall.clipErasures(c,m);
     if(m.pressure)return Hall.graphite(c,m,start);
     // Preserve the constant-width strokes in older saves.
     c.lineCap=c.lineJoin='round';

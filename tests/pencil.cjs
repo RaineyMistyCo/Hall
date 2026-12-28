@@ -16,6 +16,21 @@ const path=require('node:path');
       return {x,y,angle};
     });
     const lines=()=>page.evaluate(()=>Hall.entities.get('card').marks.filter(m=>m.points));
+    // Read just the graphite rendered in card space, without the illustration.
+    const graphiteAt=(...spots)=>page.evaluate(spots=>{
+      const c=document.createElement('canvas').getContext('2d',{willReadFrequently:true});
+      c.canvas.width=652;c.canvas.height=384;
+      Hall.drawMarks(c,Hall.entities.get('card'));
+      return spots.map(([x,y])=>c.getImageData(x-2,y-2,5,5).data
+        .reduce((sum,v,i)=>i%4===3?sum+v:sum,0));
+    },spots);
+    async function checkInk(spots,expected,reason){
+      const actual=await graphiteAt(...spots);
+      // Clipped paths can round antialiasing by a few alpha units. A gap
+      // must still be completely clear, including its paper-grain samples.
+      assert(actual.every((n,i)=>Math.abs(n-expected[i])<=expected[i]*.015),
+        reason+' '+JSON.stringify({actual,expected}));
+    }
     const held=page.locator('.desk-pieces>.tool-held');
     const resting=page.locator('.desk-pieces>div:has([data-entity=pencil])');
     async function checkEnd(x,y,rubber=false){
@@ -61,13 +76,20 @@ const path=require('node:path');
     await roll(280);await checkEnd(820,570); // Halfway belongs to the original end.
     for(let i=0;i<3;i++)await mouse.wheel(0,110);
     await page.waitForTimeout(380);await checkEnd(820,570,true);
-    await mouse.click(820,570);assert.equal((await lines()).length,0);
-    await roll(-360);await checkEnd(820,570);
+    const probes=[[248,266],[303,281],[358,296]],before=await graphiteAt(...probes);
+    assert(before.every(v=>v>0));
+    await mouse.click(765,555);
+    await checkInk(probes,[before[0],0,before[2]],'Erase only the middle of a stroke');
+    assert.deepEqual((await lines())[0].points,points);
+    await roll(-360);await checkEnd(765,555);
     await page.keyboard.press('Control+z');
+    await checkInk(probes,before,'Undo restores the original line');
     assert.deepEqual((await lines())[0].points,points,'Flipping is not an undo step');
     await mouse.move(1667,10);await checkEnd(1667,10);
     await mouse.move(820,570);await mouse.wheel(0,-360);await mouse.click(820,570);
-    assert.equal((await lines()).length,0,'Immediate contact resolves the pending turn');
+    await checkInk(probes,[before[0],before[1],0],'Immediate contact uses the new end');
+    await mouse.down();await mouse.move(710,540);await mouse.up();
+    assert.equal((await lines()).length,0,'A full sweep can erase the entire line');
     await mouse.wheel(0,360);await page.keyboard.press('Escape');await page.waitForTimeout(380);
     assert(await resting.isVisible() && await held.isHidden());
     assert.deepEqual(await pose(),original);
@@ -125,6 +147,34 @@ const path=require('node:path');
     }),'Pressure controls graphite deposition and the grain stays fixed');
     await page.reload();await page.waitForSelector('body.ready');
     assert.deepEqual((await lines())[0],pressureLine);
+    await mouse.click(1195,363);
+    await mouse.move(740,375);await mouse.down();await mouse.move(740,510);await mouse.up();
+    const crossing=[[238,166],[278,166],[318,166],[278,136],[278,196]];
+    const ink=await graphiteAt(...crossing);
+    assert(ink.every(v=>v>0));
+    await page.locator('#switch-tool').click();
+    await mouse.move(704,404);await mouse.down();await mouse.move(776,476);await mouse.up();
+    const gap=[ink[0],0,ink[2],ink[3],ink[4]];
+    await checkInk(crossing,gap,'One fast sweep cuts both sparse lines');
+    assert.deepEqual((await lines())[0].pressure,pressureLine.pressure);
+    await page.reload();await page.waitForSelector('body.ready');
+    await checkInk(crossing,gap,'Cuts survive a reload');
+    await mouse.click(1195,363);await mouse.click(740,440);
+    assert((await graphiteAt([278,166]))[0]>0,'Writing on an erased patch is visible');
+    assert.deepEqual(await page.evaluate(()=>{
+      const line={points:[5,20,165,20],width:3};
+      const s={marks:[line,{...line,back:true}],state:{},invalidate(){}};
+      Hall.properties.erasable(s);
+      for(const x of [85,85,90])s.erase({x,y:20});
+      const c=document.createElement('canvas').getContext('2d',{willReadFrequently:true});
+      function visible(reverse){
+        c.clearRect(0,0,300,150);s.state.reverse=reverse;
+        Hall.drawMarks(c,s);
+        return [40,87,140].map(x=>c.getImageData(x,20,1,1).data[3]>0);
+      }
+      return [visible(false),visible(true),line.cuts.length];
+    }),[[true,false,true],[true,true,true],2],'Overlapping rubs on old strokes leave the reverse intact');
+    await page.locator('#put-down').click();
     await page.locator('#drawer').click();await page.locator('#reset').click();
     await page.setViewportSize({width:390,height:844});await frames();
     const [x,y]=await page.evaluate(()=>{

@@ -93,12 +93,16 @@
     }
   };
   const eraser={
-    owner:item,name:'橡皮',usage:hint('擦除铅笔线','笔尖'),
+    owner:item,name:'橡皮',usage:hint('擦去局部笔迹','笔尖'),
     held,pointerStyle:'default',angle:()=>slope+Math.PI/2+swing,
     accepts:hit=>!!hit?.surface.erase,
     apply({surface,point}){
       surface.erase(point);
-      return surface.erase;
+      let previous=point;
+      return p=>{
+        if(p)surface.erase(p,previous || p);
+        previous=p;
+      };
     }
   };
   item.tools=[pencil,eraser];
