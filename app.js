@@ -95,13 +95,13 @@
     };
     el('undo').onclick=()=>{el('viewer').close();undo();};
     el('undo-mark').onclick=undo;
-    el('put-down').onclick=()=>{desk.activate(null);desk.save();};
+    el('put-down').onclick=desk.putDown;
     document.addEventListener('keydown',e=>{
       if(view.open)return;
       if(e.key==='Escape'){
         if(input.busy())input.cancel();
         else if(inventory.opened())inventory.escape();
-        else{desk.activate(null);desk.save();}
+        else desk.putDown();
         return;
       }
       if(busy())return;

@@ -55,13 +55,23 @@
     };
     item.releaseSupport=()=>pose(true,angle());
     item.onPlaced=items=>{
-      const seated=tray && items.includes(tray) && H.contains(tray,item);
+      const seated=tray && items.findLast(i=>i!==item && !i.lifted && H.contains(i,item))===tray;
       pose(!seated,angle());
-      if(seated){item.x=tray.x;item.y=tray.y;}
+      if(seated){item.x=tray.x;item.y=tray.y;rest();}
     };
 
     const empty='印泥用完了，请蘸红色印泥。盒盖合着时，先放下印章再开盖';
     const dry=()=>item.state.ink<H.ink.cutoff;
+    // The seated die rests on its centre under its own weight. A return is
+    // one physical contact, never repeated by pose changes, restore or redraw.
+    function rest(){
+      if(!tray?.restStamp || dry())return;
+      const ink=H.ink.transfer(item.state.ink,tray.imprintKind)*.5;
+      tray.restStamp({x:tray.w/2,y:tray.h/2},{
+        design:design.id,size:ratio*item.size/tray.size,angle:angle()-tray.angle,ink
+      });
+      item.state.ink-=ink;
+    }
     function imprint(hits,ctx){
       if(dry()){ctx.say(empty);return;}
       const load=item.state.ink;
@@ -100,6 +110,7 @@
         ctx.activate(null);
         ctx.moveBy(dest.x-item.x,dest.y-item.y);
         ctx.raise();
+        if(seated)rest();
         if(hits.length && !dry())ctx.say('已盖章 · 移开印章查看');
       });
     }
@@ -110,6 +121,11 @@
       cursor:c=>H.seal(c,{design:design.id,x:0,y:0,angle:0,size:ratio,ink:1}),
       accepts:hit=>!!(hit?.surface.stamp || hit?.surface.inkwell || (tray && hit?.surface===tray)),
       blocked:hit=>!hit.surface.inkwell && dry()?empty:'',
+      putDown(ctx){
+        if(!item.support?.restStamp || dry())return;
+        ctx.remember();
+        rest();
+      },
       refill(ctx){
         item.state.ink=Math.min(1,item.state.ink+pickup);
         ctx.activate(press);

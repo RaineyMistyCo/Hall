@@ -39,8 +39,8 @@ const assert=require('node:assert/strict');
     const one=await state();
     assert(one.open && one.held && one.inside.length===1 && !one.outside.length);
     assert.equal(one.inside[0].kind,'metal');
-    assert.equal(one.inside[0].ink,.22);
-    assert.equal(one.ink,.78);
+    assert.equal(one.inside[0].ink,.11);
+    assert.equal(one.ink,.89);
     await tap('ink');
     assert.equal((await state()).ink,1);
     assert.deepEqual((await state()).inside,one.inside);
@@ -54,7 +54,8 @@ const assert=require('node:assert/strict');
     assert(await page.evaluate(p=>!Hall.contains(Hall.entities.get('pad'),{x:p[0],y:p[1]}),lid));
     await tap('stamp');await tap('lid',84);await end();
     const two=await state();
-    assert(!two.open && two.outside.length===1 && two.ink===.78);
+    assert(!two.open && two.outside.length===1);
+    assert(Math.abs(two.ink-.945*.89*.945)<1e-8);
     assert.deepEqual(two.inside,one.inside);
     // Turn the closed case, then press with the centre just beyond its left edge.
     await page.mouse.move(...well);await page.mouse.wheel(0,120);
@@ -63,7 +64,9 @@ const assert=require('node:assert/strict');
     assert.equal((await state()).outside.length,2);
     const partial=(await state()).outside[1];
     assert(partial.area>0 && partial.area<.5);
-    assert(Math.abs((await state()).ink+partial.ink-two.ink)<1e-8);
+    assert(Math.abs((await state()).ink/.945+partial.ink-two.ink)<1e-8);
+    await page.keyboard.press('Control+z'); // Lift the die back off its support.
+    assert.equal((await state()).outside.length,2);
     await page.keyboard.press('Control+z');
     assert.equal((await state()).outside.length,1);
     await page.reload();await ready();
@@ -158,13 +161,13 @@ const assert=require('node:assert/strict');
         low.filter(Boolean).length<full.filter(Boolean).length;
     }),'Beads should leave gaps in the original lines without widening them');
     await tap('ink');await tap('lid');await end();
-    assert.equal((await state()).ink,.78);
+    assert(Math.abs((await state()).ink-.89*.945)<1e-8);
     await tap('lid');await tap('stamp');
-    let load=.78;
+    let load=.89*.945;
     const transfers=[];
-    while(load>=.01){
+    while(load>=.10){
       await tap('lid');
-      transfers.push(load*.22);load*=.78;
+      transfers.push(load*.11);load*=.89;
     }
     const dry=await state();
     assert(Math.abs(dry.ink-load)<1e-8);
@@ -172,7 +175,7 @@ const assert=require('node:assert/strict');
     dry.outside.slice(-transfers.length).forEach((m,i)=>assert(Math.abs(m.ink-transfers[i])<1e-8));
     await tap('lid');assert.deepEqual((await state()).outside,dry.outside);
     await end();await tap('lid');await tap('ink');await end();
-    assert.equal((await state()).ink,1);
+    assert.equal((await state()).ink,.945);
     await page.setViewportSize({width:390,height:844});await frame();
     const touch=async part=>page.touchscreen.tap(...await point(part));
     await touch('lid');assert(!(await state()).open);

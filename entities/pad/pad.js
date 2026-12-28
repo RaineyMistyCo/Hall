@@ -31,9 +31,9 @@
       };
     }
   });
-  const brass={stampable:{kind:'metal'},wetInk:true};
-  const inside=H.page(box,'inside',brass);
-  const outside=H.page(box,'outside',brass);
+  const brass={kind:'metal'};
+  const inside=H.page(box,'inside',{stampable:brass,wetInk:{recessArea:w*h}});
+  const outside=H.page(box,'outside',{stampable:brass,wetInk:true});
   function shape(open){
     box.h=(open?2:1)*h+gap;
     box.path=body.outline(open);

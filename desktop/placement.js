@@ -38,10 +38,10 @@
       const items=desk.items;
       for(let i=0;i<items.length;i++){
         const source=items[i];
-        if(!source.regions || source.lifted || members.includes(source))continue;
+        if((!source.regions && !source.transferTo) || source.lifted || members.includes(source))continue;
         const radius=Math.hypot(source.w,source.h)*source.size/2;
         if(!members.some(m=>Math.hypot(m.x-source.x,m.y-source.y)<=radius+Math.hypot(m.w,m.h)*m.size/2))continue;
-        for(const {surface,path} of source.regions){
+        for(const {surface,path} of source.regions || [source]){
           if(!surface.transferTo)continue;
           surface.transferTo(source,path,point=>{
             for(let j=i+1;j<items.length;j++){

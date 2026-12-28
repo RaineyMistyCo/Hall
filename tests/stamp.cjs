@@ -58,14 +58,19 @@ const key='rm.hall.desk.1';
     assert.equal(first.angle,0);
     assert.equal(first.kind,'paper');assert.equal(first.mirrored,false);
     let load=1,presses=0;
-    while(load>=.01){
+    while(load>=.10){
       if(presses)await mouse.click(550+presses%10*46,370);
-      load*=.7;presses++;
+      load*=.85;presses++;
     }
     await frames();
     const marks=(await saved('card')).marks;
     assert.equal(marks.length,presses);
-    marks.forEach((m,i)=>assert(Math.abs(m.ink-.3*.7**i)<1e-8));
+    marks.forEach((m,i)=>assert(Math.abs(m.ink-.15*.85**i)<1e-8));
+    assert(await page.evaluate(()=>{
+      const marks=Hall.entities.get('card').marks;
+      return Hall.ink.density(marks[4])>.5 && Hall.ink.density(marks.at(-1))>=.10 &&
+        Hall.ink.density({kind:'paper',ink:.15})===.5 && Hall.ink.density({kind:'metal',ink:.11})===.5;
+    }),'A slower fade must preserve the intensity of existing saves');
     assert(Math.abs((await saved('stamp')).state.ink-load)<1e-8);
     await mouse.move(762,450);await frames();
     assert.equal(await guide.evaluate(c=>c.style.opacity),'0');
@@ -73,16 +78,20 @@ const key='rm.hall.desk.1';
     await mouse.click(850,420);await mouse.click(900,420);
     assert.deepEqual((await saved('card')).marks,marks,'No invisible marks after exhaustion');
     await page.keyboard.press('Control+z');await frames();
-    assert(Math.abs((await saved('stamp')).state.ink-load/.7)<1e-8,'Dry clicks cannot consume undo steps');
+    assert(Math.abs((await saved('stamp')).state.ink-load/.85)<1e-8,'Dry clicks cannot consume undo steps');
     assert.equal((await saved('card')).marks.length,presses-1);
     await mouse.click(950,420);
     await page.reload();await page.waitForSelector('body.ready');
     await mouse.click(1290,644);await mouse.click(702,442);
     assert.equal((await saved('card')).marks.length,presses);
+    await mouse.click(1290,644);
+    assert.deepEqual((await saved('tray')).marks,[],'A dry stamp can return without leaving ink');
+    assert(Math.abs((await saved('stamp')).state.ink-load)<1e-8);
+    await mouse.click(1290,644);
     await mouse.click(1488,799);
     assert.equal((await saved('stamp')).state.ink,1);
     await mouse.click(685,430);
-    assert.equal((await saved('card')).marks.at(-1).ink,.30);
+    assert.equal((await saved('card')).marks.at(-1).ink,.15);
     assert.deepEqual((await saved('card')).marks[0],first);
     await page.locator('#put-down').click();await frames();
     assert(await stamp.isVisible() && await held.isHidden());
@@ -129,7 +138,7 @@ const key='rm.hall.desk.1';
       const surface={properties:{},state:{},marks:[],invalidate(){}};
       H.bind(surface,{stampable:true});
       second.tools[0].apply({surface,point:{x:0,y:0},angle:0},{});
-      return original.state.ink===ink && second.state.ink===.7 &&
+      return original.state.ink===ink && second.state.ink===.85 &&
         surface.marks[0].design==='test-dot' && H.imprints.get(undefined)===H.rainCloud;
     }),'A second design shares the body, not the ink or imprint identity');
     assert.deepEqual(errors,[]);

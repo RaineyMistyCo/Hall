@@ -21,7 +21,7 @@ const near=(a,b)=>assert(Math.abs(a-b)<1e-6,a+' != '+b);
       const item=id=>Hall.entities.get(id);
       const pad=item('pad'),note=item('note');
       const source=pad.state.pages[pad.state.open?'inside':'outside'][0];
-      return {source,angle:source.angle+pad.angle,beads:Hall.oilDrops(source),
+      return {source,beads:source?Hall.oilDrops(source):[],tray:item('tray').marks,
         remaining:item('stamp').state.ink,marks:note.marks,reversed:note.state.reverse,
         card:item('card').marks};
     });
@@ -32,7 +32,8 @@ const near=(a,b)=>assert(Math.abs(a-b)<1e-6,a+' != '+b);
     await page.waitForFunction(()=>Hall.entities.get('stamp').angle>.05);
     await click(...lid);await page.locator('#put-down').click();
     const full=await read();
-    near(full.remaining+full.source.ink,1);
+    near(full.remaining+full.source.ink+full.tray[0].ink,1);
+    near(full.tray[0].ink,.89*.055);
     await drag(note,offset,false);
     assert.deepEqual(await read(),full,'Pointer cancellation must not blot');
     await drag(note,offset);
@@ -73,16 +74,39 @@ const near=(a,b)=>assert(Math.abs(a-b)<1e-6,a+' != '+b);
     near(partial.source.ink+second.ink,wet.source.ink);
     assert.equal(partial.beads.filter((d,i)=>d[3]<wet.beads[i][3]).length,second.drops.length);
     await drag(half,note);
-    // The card can receive ink on its underside and blocks the next sheet.
+    // The rim keeps the large card away from the wet floor. It still blocks the note.
     await drag([788,466],lid);
     const covered=await read();
-    assert(covered.card[0].back && covered.card[0].mirrored);
-    near(covered.card[0].ink+covered.source.ink,partial.source.ink);
+    assert.deepEqual(covered.card,[]);
+    assert.deepEqual(covered.source,partial.source);
     await drag([1178,814],[1499,689]);
     assert.deepEqual((await read()).marks,covered.marks);
     assert.deepEqual((await read()).source,covered.source);
+    await undo();await undo();
+    // A ticket fits in the open lid. Repeated contact takes the last trace,
+    // and the former film can no longer be picked up or restored by reload.
+    await drag([253,46],[1545,644]); // Grab the strip peeking out above the passport.
+    assert(await page.evaluate(()=>Hall.entities.get('ticket').marks[0]?.mirrored));
+    await undo();
+    for(let i=0;i<3;i++){await drag(note,lid);await drag(lid,note);}
+    const clean=await read();
+    assert(!clean.source);
+    near(clean.marks.reduce((s,m)=>s+m.ink,0),full.source.ink);
+    await drag(note,lid);
+    assert.deepEqual((await read()).marks,clean.marks);
+    await page.reload();await ready();
+    assert(!(await read()).source);
+    // The outside of the closed lid has no rim. Even the card can pick up oil.
+    await page.locator('#drawer').click();await page.locator('#reset').click();
+    const outside=[1481,815];
+    await click(...lid);await click(1290,644);await click(...outside);
+    await page.locator('#put-down').click();
+    await drag([788,466],outside);
+    const exterior=await read();
+    assert(exterior.card[0].back && exterior.card[0].mirrored);
+    near(exterior.source.ink+exterior.card[0].ink,.11);
     // A transfer is only visible when the receiving face is turned up.
-    await drag([1310,540],[563,336]);
+    await drag([1260,706],[563,357]);
     const visibleInk=()=>page.evaluate(()=>{
       const i=Hall.entities.get('card'),mark=i.marks[0];
       const c=document.createElement('canvas').getContext('2d');
@@ -98,16 +122,33 @@ const near=(a,b)=>assert(Math.abs(a-b)<1e-6,a+' != '+b);
     assert(await visibleInk());
     await click(730,402);
     assert(!await visibleInk());
-    assert.deepEqual((await read()).card,covered.card);
-    // Repeat on the exterior after closing the box.
+    assert.deepEqual((await read()).card,exterior.card);
+    // Uncover the tray. The ordinary note bridges its rim.
     await page.locator('#drawer').click();await page.locator('#reset').click();
-    const outside=[1481,815];
-    await click(...lid);await click(1290,644);await click(...outside);
-    await page.locator('#put-down').click();
-    await drag(note,outside);
-    const exterior=await read();
-    assert(exterior.marks[0].back && exterior.marks[0].mirrored);
-    near(exterior.source.ink+exterior.marks[0].ink,.22);
+    const tray=[1290,644];
+    await click(...tray);await click(...tray);
+    await click(...tray);await click(1180,590);
+    await drag(note,tray);
+    const basin=()=>page.evaluate(()=>({
+      marks:Hall.entities.get('tray').marks,prints:Hall.entities.get('note').marks
+    }));
+    const untouched=await basin();
+    assert.equal(untouched.marks.length,1);
+    assert.equal(untouched.prints.length,0);
+    await undo();
+    // Substitute a smaller sheet in this test only. It can reach the floor.
+    await page.route('**/entities/note/note.js*',route=>route.fulfill({contentType:'application/javascript',
+      body:"Hall.shapes.piece('note','slip',100,100,Hall.shapes.deckle(100,100),c=>c.fillRect(0,0,100,100),{properties:Hall.sheet});"}));
+    await page.reload();await ready();
+    await drag(note,tray);
+    const picked=await basin();
+    assert(picked.prints[0].mirrored && picked.prints[0].back && picked.prints[0].kind==='metal');
+    near(picked.prints[0].ink+picked.marks[0].ink,untouched.marks[0].ink);
+    await drag(tray,note);
+    for(let i=0;i<2;i++){await drag(note,tray);await drag(tray,note);}
+    const empty=await basin();
+    assert.equal(empty.marks.length,0);
+    near(empty.prints.reduce((sum,m)=>sum+m.ink,0),untouched.marks[0].ink);
     assert.deepEqual(errors,[]);
     console.log('Hall blot OK: conservation, mirrored beads, both faces, partial cover, occlusion, undo and reload.');
   }finally{await browser.close();}

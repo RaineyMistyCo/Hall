@@ -3,13 +3,17 @@
 (() => {
   'use strict';
   const H=window.Hall;
-  const rates={paper:.30,metal:.22,blot:.55};
-  const cutoff=.01;
+  const rates={paper:.15,metal:.11,blot:.55};
+  const oldRates={paper:.30,metal:.22};
+  const cutoff=.10,trace=.05;
   const capacity=(kind,area=1)=>rates[kind]*area;
   const transfer=(load,kind,area)=>load*capacity(kind,area);
-  // Older impressions stored opacity directly.
-  const density=mark=>H.clamp(mark.kind?
-    mark.ink/capacity(mark.kind,mark.area):mark.ink,0,1);
+  // Preserve the original strength of older impressions when tuning pickup.
+  function density(mark){
+    if(!mark.kind)return H.clamp(mark.ink,0,1);
+    const full=mark.capacity ?? oldRates[mark.kind]*(mark.area??1);
+    return H.clamp(mark.ink/full,0,1);
+  }
   H.ink={cutoff,transfer,density};
 
   // A sheet turns over its local vertical axis. The back's origin, angle
@@ -44,13 +48,16 @@
       // Ink mass is proportional to the footprint area times the local load.
       total+=r*r*level;
       const sheet=above(H.globalPoint(source,p));
-      const moved=transfer(level,'blot');
-      if(!sheet?.absorb || moved<cutoff){remaining.push(drop);continue;}
+      if(!sheet?.absorb){remaining.push(drop);continue;}
+      // Pick up the final film instead of leaving a permanent faint dot.
+      // Untouched neighbours keep their full load, even on a partial print.
+      const share=transfer(level,'blot');
+      const moved=level-share < trace ? level : share;
       if(!batches.has(sheet))batches.set(sheet,{drops:[],weight:0});
       const batch=batches.get(sheet);
       batch.drops.push([x,y,r,moved]);
       batch.weight+=r*r*moved;
-      remaining.push([x,y,r,level-moved]);
+      if(level>moved)remaining.push([x,y,r,level-moved]);
     }
     if(!batches.size)return mark;
     const amount=mark.kind?mark.ink:transfer(mark.ink,'metal');
@@ -60,14 +67,25 @@
       sheet.absorb(source,mark,batch.drops,ink);
       left-=ink;
     }
+    if(!remaining.length || left<=0)return null;
     return {...mark,kind:'metal',mirrored:!!mark.mirrored,ink:left,drops:remaining};
   }
-  H.properties.wetInk=surface=>{
+  H.properties.wetInk=(surface,{recessArea})=>{
     surface.transferTo=(source,path,above)=>{
       const marks=surface.marks;
-      for(let i=0;i<marks.length;i++){
-        const old=marks[i],next=blot(source,path,old,above);
-        if(next!==old){marks[i]=next;surface.invalidate();}
+      // A wide sheet bridges the rim. Compare whole footprints in desk units,
+      // never just the overlapping patch or a rotated bounding rectangle.
+      const maxArea=recessArea && recessArea*source.size**2*1.15;
+      const contact=maxArea?point=>{
+        const sheet=above(point);
+        if(sheet && sheet.w*sheet.h*sheet.size**2<=maxArea)return sheet;
+      }:above;
+      for(let i=marks.length-1;i>=0;i--){
+        const old=marks[i],next=blot(source,path,old,contact);
+        if(next===old)continue;
+        if(next)marks[i]=next;
+        else marks.splice(i,1);
+        surface.invalidate();
       }
     };
   };

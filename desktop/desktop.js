@@ -58,13 +58,18 @@
       };
     }
     const interact=(item,p)=>item.interact?.(H.localPoint(item,p),context(item)) || {};
+    function putDown(){
+      desk.tool?.putDown?.(context(desk.tool.owner));
+      activate(null);
+      desk.save();
+    }
     function applyTool(target,p){
       const tool=desk.tool;
       if(tool.follow){
         tool.follow(p,context(tool.owner));
         activate(null);desk.save();return;
       }
-      if(target===tool.owner){activate(null);return;}
+      if(target===tool.owner){putDown();return;}
       const contact=desk.contact(target,p);
       if(tool.place){
         tool.place(p,contact,context(tool.owner));
@@ -80,6 +85,6 @@
       redraw();
       return move;
     }
-    return Object.assign(desk,{point,redraw,say,activate,context,interact,applyTool});
+    return Object.assign(desk,{point,redraw,say,activate,putDown,context,interact,applyTool});
   };
 })();
