@@ -1,9 +1,7 @@
 (() => {
   'use strict';
-  Hall.wheelAngle=e=>{
-    const pixels=e.deltaY*(e.deltaMode===1?32:e.deltaMode===2?innerHeight:1);
-    return Hall.clamp(pixels*.0009,-.15,.15);
-  };
+  Hall.wheelPixels=e=>e.deltaY*(e.deltaMode===1?32:e.deltaMode===2?innerHeight:1);
+  Hall.wheelAngle=e=>Hall.clamp(Hall.wheelPixels(e)*.0009,-.15,.15);
   // The guide rotates over the contact point. The held illustration has its
   // own screen-space offset and never participates in picking or placement.
   Hall.toolCursor=(parent,signal)=>{
@@ -33,19 +31,33 @@
       node.style.transform=`translate3d(${x}px,${y}px,0) rotate(${angle}rad)`;
     }
     return (tool,p,scale)=>{
-      if(!tool?.cursor || !p){guide.hidden=held.hidden=true;return;}
+      if(!p || !(tool?.cursor || tool?.held)){guide.hidden=held.hidden=true;return;}
       const side=tool.held,angle=tool.angle?.() || 0;
       const span=Math.max(120,(tool.diameter || 0)+12);
-      if(cached!==tool){
+      if(tool.cursor && cached!==tool){
         paint(guide,span,span,c=>{c.translate(span/2,span/2);tool.cursor(c);});
       }
-      if(side && (cached!==tool || heldAngle!==angle))paint(held,side.w,side.h,c=>side.draw(c,angle));
+      if(side && (cached!==tool || heldAngle!==angle)){
+        paint(held,side.w,side.h,c=>side.draw(c,angle));
+        // The CSS filter is applied before the sprite's rotation.
+        const cos=Math.cos(angle),sin=Math.sin(angle);
+        held.style.filter=side.center?
+          `drop-shadow(${4*cos+7*sin}px ${7*cos-4*sin}px 5px #260c0070)`:'';
+      }
       cached=tool;heldAngle=angle;
       const r=span*scale/2;
-      show(guide,p.x-r,p.y-r,scale,angle);
-      guide.style.opacity=p.printed?0:(tool.opacity??1);
+      guide.hidden=!tool.cursor;
+      if(tool.cursor){
+        show(guide,p.x-r,p.y-r,scale,angle);
+        guide.style.opacity=p.printed?0:(tool.opacity??1);
+      }
       held.hidden=!side;
       if(!side)return;
+      if(side.center){
+        const x=p.x+(side.center.x-side.w/2)*scale,y=p.y+(side.center.y-side.h/2)*scale;
+        show(held,x,y,scale,angle);
+        return;
+      }
       // Keep this offset even when the sprite extends beyond the viewport.
       show(held,p.x+r*.43,p.y-side.h*scale-r*.9,scale);
     };

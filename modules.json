@@ -1,9 +1,9 @@
 {
   "core/tool-cursor": {
     "status": "preserve",
-    "version": "2.0.11",
+    "version": "2.0.31",
     "files": {
-      "core/tool-cursor.js": "d2d00bddd831759cc49305ea22d2170784566df97d47de955d71982eca54dc4f"
+      "core/tool-cursor.js": "febae2e24dd488f8002c0a8d0944f85f9f4b0caa89710635870d759016a43d7d"
     }
   },
   "app.js": {
@@ -100,16 +100,16 @@
   },
   "desktop/desktop": {
     "status": "preserve",
-    "version": "2.0.21",
+    "version": "2.0.31",
     "files": {
-      "desktop/desktop.js": "c58263399d5d8515eff91d851a45b4d1a796e0e09972b5285a11391987a2aee9"
+      "desktop/desktop.js": "cf3122f511988d2b00be060ad3658a55397bb4e84d03692d10ab84f832140acc"
     }
   },
   "desktop/interaction": {
     "status": "preserve",
-    "version": "2.0.30",
+    "version": "2.0.31",
     "files": {
-      "desktop/interaction.js": "e8fdb0c40188f70d284d0821aaf45f017aa66f77d171de063d0efce525ee82e0"
+      "desktop/interaction.js": "c293c715aa3025143cd57485cee85fb805d1e4f1d9eba735de4ef5574638281e"
     }
   },
   "desktop/keyboard": {
@@ -240,9 +240,11 @@
   },
   "entities/pencil": {
     "status": "locked",
-    "version": "2.0.0",
+    "version": "2.0.31",
     "files": {
-      "entities/pencil/pencil.js": "e1147b89f3794e42f900afb12fb6778c1ab7a197b7e766043c4fdb0720a03088"
+      "entities/pencil/body.js": "ea192616e18135195d0c91bce276afeb9dcfa2612f1cd160b8821c8776f3abbf",
+      "entities/pencil/pencil.js": "baca612d9c3a0de168daa6cdd31ed5cebfbb81fd8d9a7d746b178def64126d0e",
+      "entities/pencil/pencil.webp": "88eb485f608c3e5397ddaafc1d35473b7ff6a743efebdb2aaa04f36171763978"
     }
   },
   "entities/postcards": {
@@ -281,9 +283,9 @@
   },
   "index.html": {
     "status": "preserve",
-    "version": "2.0.30",
+    "version": "2.0.31",
     "files": {
-      "index.html": "6f72e2e2992e3feca9f1ac7f18173e203e7535fd6e54beceebaf84983c33d33e"
+      "index.html": "c9b434d8f9694c516a539cb1d4e07d1f306e1955ba7bd33b23c9658d9b44a01e"
     }
   },
   "inventory/groups": {
@@ -303,16 +305,16 @@
   },
   "layout": {
     "status": "locked",
-    "version": "2.0.28",
+    "version": "2.0.31",
     "files": {
-      "layout/composition.js": "195943a37005e7f4dcbb7bb7b7bfbd45f8b66a06563c729ce53eeaff0674d30f"
+      "layout/composition.js": "cb1c32c17b4506760e78334b3256390d872b52f2a5d5462efb7fae254a596262"
     }
   },
   "previews": {
     "status": "editable",
-    "version": "2.0.30",
+    "version": "2.0.31",
     "files": {
-      "previews/objects.html": "ed646379b297ed3b24c2c5b883af62213a7c7ff4aaed2c1cd6a4e6c6ded6c955"
+      "previews/objects.html": "e5a278f342dcd2a33da2c9274937f86d82133a66110b2a2e62ec79eb26d2c889"
     }
   },
   "properties/erasable": {
@@ -402,7 +404,7 @@
   },
   "tests": {
     "status": "preserve",
-    "version": "2.0.30",
+    "version": "2.0.31",
     "files": {
       "tests/blot.cjs": "e33c69ccb12e0ed5385ce3a9e812f8c0a6f10c3089da5a4fcbf7f1fb161d2aee",
       "tests/book.cjs": "ca7bfbfe14d19fadb175f556386087ab4e3762f6c029f588da689593ed30a02a",
@@ -414,6 +416,7 @@
       "tests/ink.cjs": "17960eeb4e3b1b7d3be567ca7d75f105aab5bb34d511024855a89b7226f34e1a",
       "tests/inventory.cjs": "65d231644df8d026fc2cb9f2e2931991fed3c45e87b926e1984ff66b07e72c58",
       "tests/pad.cjs": "17ad7d6bbeace8a91245e3dd641ef796b4b2cbd167da8357c4b4b6236467b240",
+      "tests/pencil.cjs": "1163e2317344415eb107d7b7454ed266f52d33a441cc511d76bdfe1d15541e6a",
       "tests/press.cjs": "e9d3cad7019330e1623bfac560ca3613360232781c37f17b5c4f28b78b07ef09",
       "tests/stamp.cjs": "a97f68e8ea2e7790a14fcd1f40739ffd99d9528751e6531d611916cc1f5e805c"
     }

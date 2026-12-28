@@ -14,10 +14,14 @@
       timer=setTimeout(()=>{el('notice').textContent='';},2450);
     }
     function activate(tool,point){
-      if(desk.tool?.held)desk.tool.owner.lifted=false;
+      const switching=tool?.held && tool.held===desk.tool?.held;
+      if(desk.tool?.held){
+        desk.tool.held.release?.();
+        desk.tool.owner.lifted=false;
+      }
       if(tool?.held)tool.owner.lifted=true;
       desk.tool=tool;
-      desk.pointer=tool?.held?(point || desk.pointer || tool.owner):null;
+      desk.pointer=tool?.held?(point || desk.pointer || (switching?null:tool.owner)):null;
       desk.target=null;
       el('tools').hidden=!tool;
       el('usage').textContent=tool?.usage || '';
@@ -30,7 +34,7 @@
         desk.remember();
         desk.raise(tool.owner);
       }
-      canvas.style.cursor=tool?'crosshair':'';
+      canvas.style.cursor=tool?(tool.pointerStyle || 'crosshair'):'';
       desk.hideTip?.();redraw();
     }
     function context(item){
@@ -64,6 +68,8 @@
       desk.save();
     }
     function applyTool(target,p){
+      // A stroke starts with the end that has just settled under the pointer.
+      desk.tool.held?.settle?.(desk.tool,context(desk.tool.owner));
       const tool=desk.tool;
       if(tool.follow){
         tool.follow(p,context(tool.owner));
@@ -79,7 +85,7 @@
       const blocked=tool.blocked?.(contact);
       if(blocked){say(blocked);return;}
       desk.remember();
-      desk.pointer=null;
+      desk.pointer=tool.held?p:null;
       const move=tool.apply(contact,context(tool.owner));
       if(!move)desk.save();
       redraw();

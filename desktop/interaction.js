@@ -15,13 +15,14 @@
     }
     function hover(e,p){
       if(e.pointerType==='touch')return;
+      if(desk.tool)return;
       const i=top(p);
       const action=i && interact(i,p);
-      canvas.style.cursor=desk.tool?'crosshair':action?.cursor || (i?'grab':'default');
+      canvas.style.cursor=action?.cursor || (i?'grab':'default');
       const hint=action?.hint || i?.name;
       if(label.dataset.item===hint)return;
       hideTip();
-      if(!hint || desk.tool)return;
+      if(!hint)return;
       label.dataset.item=hint;
       tipTimer=setTimeout(()=>{
         label.textContent=hint;label.hidden=false;
@@ -32,7 +33,7 @@
     function clear(){
       clearTimeout(holdTimer);
       hideTip();
-      canvas.style.cursor='';
+      if(!desk.tool)canvas.style.cursor='';
       active=desk.grab=desk.target=null;
       transfer.highlight(false);
       redraw();
@@ -152,6 +153,7 @@
     function advance(g,e,p){
       const {item,mode,action}=g;
       if(mode==='stroke'){
+        if(desk.tool?.held)desk.pointer=p;
         g.move(top(p)===item?H.localPoint(item,p):null);
         g.p=p;redraw([item]);return;
       }
@@ -247,8 +249,18 @@
     canvas.addEventListener('contextmenu',e=>e.preventDefault());
     canvas.addEventListener('wheel',e=>{
       if(e.ctrlKey||e.metaKey||transfer.busy()||!e.deltaY)return;
-      const delta=H.wheelAngle(e);
       const tool=desk.tool || desk.grab?.tool;
+      // A held gesture is transient. It must not change the stored desk pose
+      // or split a captured stroke into two different tools.
+      if(tool?.held?.wheel){
+        e.preventDefault();
+        if(active)return;
+        desk.pointer=point(e);
+        tool.held.wheel(H.wheelPixels(e),tool,context(tool.owner));
+        redraw([]);
+        return;
+      }
+      const delta=H.wheelAngle(e);
       if(tool?.rotate){
         e.preventDefault();
         if(active)tool.rotate(delta);
