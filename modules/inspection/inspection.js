@@ -51,28 +51,14 @@
           </div>
         </div>`);
     }
-    function passport(){
-      open('passport',`
-        <div class="spread">
-          <div class="portrait">
-            <div class="kicker">RaineyMisty &amp; Co.</div>
-            <img src="art/mark.svg" alt="" width="100" height="100">
-            <h2 id="title">Profile</h2>
-          </div>
-          <div class="identity">
-            <small>姓名 · Name</small>
-            <strong>Tingxu Chen</strong>
-            <small>创作名 · Alias</small>
-            <strong>Rainey Misty</strong>
-            <a class="go" href="${linkFor('profile').href}">翻阅个人档案</a>
-          </div>
-        </div>`);
-    }
+    let foldPassport;
     desk.inspect=item=>{
       switch(item.id){
         case 'map': atlas(item); break;
         case 'card': contact(); break;
-        case 'passport': passport(); break;
+        case 'passport':
+          foldPassport=H.openPassport({desk,viewer,open,href:linkFor('profile').href});
+          break;
         case 'ticket':
           open('rail',`<div class="ticket-face">
             <div class="kicker">RaineyMisty &amp; Co. Railway</div>
@@ -94,8 +80,18 @@
       }
     };
     viewer.addEventListener('click',e=>{
+      if(viewer.className==='passport'){
+        if([viewer,panel,el('close')].includes(e.target))foldPassport();
+        return;
+      }
       if(e.target===viewer || e.target===el('close') ||
          (['atlas','sketch'].includes(viewer.className) && e.target.tagName==='CANVAS'))viewer.close();
+    });
+    viewer.addEventListener('cancel',e=>{
+      if(viewer.className==='passport'){
+        e.preventDefault();
+        foldPassport();
+      }
     });
     viewer.addEventListener('close',()=>{if(!viewer.open)directory.hidden=true;});
     el('drawer').onclick=directoryView;

@@ -71,9 +71,9 @@
   },
   "index.html": {
     "status": "preserve",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "files": {
-      "index.html": "cdcca58b34134886d88d60bc62129abb61d69268db2a2d787dda36a342fb842a"
+      "index.html": "f2e87fc690f03dd37c2b37e87c1309685bef841232cb5233870848c70e4e9ec8"
     }
   },
   "layout": {
@@ -85,10 +85,10 @@
   },
   "inspection/inspection": {
     "status": "preserve",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "files": {
-      "modules/inspection/inspection.css": "2cb0494335857d969ffade20fbe24f43e46848524025f6c0b4cea4b3a8cb0090",
-      "modules/inspection/inspection.js": "4700d3a5d988104336936d191573fefbe2507ca1ce0b743e0907b1fe91842bdd"
+      "modules/inspection/inspection.css": "327f6b2698fa02221ee1b0c790a741d337deeb46ae7583cd58eeb59d09f5de79",
+      "modules/inspection/inspection.js": "a840dad1a36dc3f3eafe435eb14bd3b5958e42e889ad390c0df4fcd8721d3491"
     }
   },
   "interaction/arrangement": {
@@ -100,9 +100,9 @@
   },
   "interaction/desk": {
     "status": "preserve",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "files": {
-      "modules/interaction/desk.js": "2710c19ee13c70ce506fa8b8b2a49a71a2ca3d186e9bce3cd3358e4d0a120d16"
+      "modules/interaction/desk.js": "62c578996efec7522d37cc4e34210b4b64dc7f9c713bde40cf00c95cb4d7f1a4"
     }
   },
   "objects/keepsakes": {
@@ -142,9 +142,9 @@
   },
   "renderer/scene": {
     "status": "locked",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "files": {
-      "modules/renderer/scene.js": "a9e3e78c91e6aec21496b61769925db66be431a93b5b7597a3486df3eb7529ca"
+      "modules/renderer/scene.js": "21f7c99ac3fef1d7961a60d7433af195a70194bc0f7da532747748fcf93152c5"
     }
   },
   "previews": {
@@ -156,9 +156,17 @@
   },
   "tests": {
     "status": "preserve",
+    "version": "1.1.0",
+    "files": {
+      "tests/browser.cjs": "6b57e6213ad0810bf6fab4f54a3e0d311d499bea4d8740a5502edba24f434e08"
+    }
+  },
+  "passport/passport": {
+    "status": "locked",
     "version": "1.0.0",
     "files": {
-      "tests/browser.cjs": "9a311a71cb2701d6f6f49122095c15fb428d001fde967af6b52948748e4b2b60"
+      "modules/passport/passport.css": "1f63502b94556dd7e61bf67fae3fbf7b0f2337f9883a92cf4c9a150e6b5702d4",
+      "modules/passport/passport.js": "4511bd817a3a9dad0e43ec15b99550b2c4ba41a392baf0640fd6f1f198dd0bd1"
     }
   }
 }

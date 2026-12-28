@@ -282,6 +282,10 @@
     el('undo-mark').onclick=undo;
     window.addEventListener('resize',resize);
     resize();
-    return Object.assign(desk,{find,undo,reset,say,toolOff:()=>tool(null),preview:renderer.preview});
+    function lift(id) {
+      desk.lifted=id;
+      redraw();
+    }
+    return Object.assign(desk,{find,undo,reset,say,lift,toolOff:()=>tool(null),preview:renderer.preview});
   };
 })();

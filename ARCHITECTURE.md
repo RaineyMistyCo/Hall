@@ -7,6 +7,7 @@
 点名片可查看联系方式和保存联系人。护照通往 Profile，山城列车、雾中湖和风车岛三张明信片分别通往 Museum、World 和 Guest，车票通往 Play。地图和底部的导览都有全部入口。没有脚本时，入口和联系邮箱仍在首页。
 
 - 拖动物件改变位置。双指、Shift 拖动、右键拖动或滚轮可旋转。Tab 选物件，方向键移动，按住 Shift 加大步长，方括号旋转，回车使用。
+- 点护照，封面沿书脊翻开。左页的入境章显示访客当地日期，右页通往 Profile。点左页、将它向右拖过半页或按 Esc 合上。短拖后松手可重新摊开。开启减少动态效果时直接切换开合状态。
 - 点印章再点纸面盖章，也可把印章直接拖到纸上。印迹会逐次变浅，点印泥盒补色。点铅笔后在纸上画线。便笺两面分别留迹。
 - 把回形针拖到两张纸的重叠处，拖动其中一张可一起移动。点回形针松开。移动放大镜可以查看下方的真实画面。
 - Esc 放下工具或合上纸页，Ctrl / Command + Z 撤销。导览里可整理桌面，整理动作也可以撤销。
@@ -21,7 +22,8 @@
 | 阴影、放大镜、印章和铅笔效果 | [modules/renderer/](modules/renderer/) | 构图、手势和印迹数据 |
 | 拖放、键盘和工具切换 | [desk.js](modules/interaction/desk.js) | 物件绘制和默认位置 |
 | 组合移动、横竖屏换算、存档还原 | [arrangement.js](modules/interaction/arrangement.js) | 笔迹与纸面局部坐标 |
-| 名片背面、护照、地图、车票和明信片内页 | [modules/inspection/](modules/inspection/) | 首页画面和手势 |
+| 护照内页、翻盖、书脊光影与手势 | [modules/passport/](modules/passport/) | 从原位置拿起，封面沿用桌面的笔迹和印章，合上后恢复原摆放 |
+| 名片背面、地图、车票和明信片内页 | [modules/inspection/](modules/inspection/) | 首页画面和手势 |
 | 子站网址、联系方式 | [index.html](index.html)、[inspection.js](modules/inspection/inspection.js)、[联系人](Tingxu-Chen.vcf) | 五个站点的链接从首页导览读取 |
 
 [物件预览](previews/objects.html) 直接调用运行时的绘制代码，不加载交互，不读取访客的摆放。先在这里检查轮廓，再回到首页检查遮挡、手势和横竖屏构图。

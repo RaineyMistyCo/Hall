@@ -67,6 +67,7 @@
       c.drawImage(art.wood,0,0,desk.layout.width,desk.layout.height);
       for (const below of desk.items) {
         if(below===item)break;
+        if(below.id===desk.lifted)continue;
         const local=H.localPoint(below,center);
         const margin=r/(zoom*below.size);
         if(local.x < -margin || local.x > below.w+margin || local.y < -margin || local.y > below.h+margin) continue;
@@ -93,6 +94,7 @@
       c.drawImage(art.wood,0,0,width,height);
       c.scale(scale,scale);
       for(const item of desk.items) {
+        if(item.id===desk.lifted)continue;
         const raised=desk.grab===item, focused=desk.focus===item;
         c.save();c.translate(item.x,item.y);c.rotate(item.angle);
         const lift=raised && !desk.reduced.matches && !item.lens ? 1.024 : 1;
