@@ -1,0 +1,164 @@
+{
+  "Tingxu-Chen.vcf": {
+    "status": "preserve",
+    "version": "1.0.0",
+    "files": {
+      "Tingxu-Chen.vcf": "1be413d99f913ea1f5a6a691891798bd890f2bcd18cb3d541eb711e78070d068"
+    }
+  },
+  "app.js": {
+    "status": "editable",
+    "version": "1.0.0",
+    "files": {
+      "app.js": "0c91fc668fed6b4ba7943ce0e2405dc048431ab03ec86ab487453f9e4f430168"
+    }
+  },
+  "art/book": {
+    "status": "locked",
+    "version": "1.0.0",
+    "files": {
+      "art/book.webp": "f228db9ce6885657f110abf86eec136bc36ca2e498da98f3eaba0ee39219697b"
+    }
+  },
+  "art/cards": {
+    "status": "locked",
+    "version": "1.0.0",
+    "files": {
+      "art/cards.webp": "784bce882124c9e607ef0d2c398442fd3ff75f4c8b0505d8152e4b92c19ed439"
+    }
+  },
+  "art/map": {
+    "status": "locked",
+    "version": "1.0.0",
+    "files": {
+      "art/map.webp": "0e5c8b5abd8520317de05431212512f6d43473301de059f7f88056aa7d3a211d"
+    }
+  },
+  "art/mark": {
+    "status": "locked",
+    "version": "1.0.0",
+    "files": {
+      "art/mark.svg": "fe1cdca4c13c129cc6a3017c40f351f49da85cd66132f56051088c246b1335b5"
+    }
+  },
+  "art/original": {
+    "status": "locked",
+    "version": "1.0.0",
+    "files": {
+      "art/original.webp": "f631ce206d14e92f6bf2a483ad59ee54c60b4557f14750ed8039d5db403af7cc"
+    }
+  },
+  "art/stationery": {
+    "status": "locked",
+    "version": "1.0.0",
+    "files": {
+      "art/stationery.webp": "2e6ec54f2f311a3086cee6108528f9bb30ba17c04eb8bff209fbcc1c8d198b3e"
+    }
+  },
+  "art/wood": {
+    "status": "locked",
+    "version": "1.0.0",
+    "files": {
+      "art/wood.webp": "217e0d477cd04b4db48845085158227731fca73654e9ae8bee2fff89404b9a12"
+    }
+  },
+  "hall.css": {
+    "status": "editable",
+    "version": "1.0.0",
+    "files": {
+      "hall.css": "5ba1567c71ec8c8dd0dc0542aa6ebf37e2876d761b9c3dd9729f6a880928705e"
+    }
+  },
+  "index.html": {
+    "status": "preserve",
+    "version": "1.0.0",
+    "files": {
+      "index.html": "cdcca58b34134886d88d60bc62129abb61d69268db2a2d787dda36a342fb842a"
+    }
+  },
+  "layout": {
+    "status": "locked",
+    "version": "1.0.0",
+    "files": {
+      "layout/composition.js": "c6ed35feaf28c5c6839f856563a553bfbc9988dbcfc1de3bd2eee1af4f32e1a9"
+    }
+  },
+  "inspection/inspection": {
+    "status": "preserve",
+    "version": "1.0.0",
+    "files": {
+      "modules/inspection/inspection.css": "2cb0494335857d969ffade20fbe24f43e46848524025f6c0b4cea4b3a8cb0090",
+      "modules/inspection/inspection.js": "4700d3a5d988104336936d191573fefbe2507ca1ce0b743e0907b1fe91842bdd"
+    }
+  },
+  "interaction/arrangement": {
+    "status": "preserve",
+    "version": "1.0.0",
+    "files": {
+      "modules/interaction/arrangement.js": "7e2b2a4984452c99babe3884e018109143cf3d6e96a1af7dd1736b08b396b50c"
+    }
+  },
+  "interaction/desk": {
+    "status": "preserve",
+    "version": "1.0.0",
+    "files": {
+      "modules/interaction/desk.js": "2710c19ee13c70ce506fa8b8b2a49a71a2ca3d186e9bce3cd3358e4d0a120d16"
+    }
+  },
+  "objects/keepsakes": {
+    "status": "locked",
+    "version": "1.0.0",
+    "files": {
+      "modules/objects/keepsakes.js": "063463def2ddcbc324a2dd0e98d3759df0e48c381af160df67836874424dc5e2"
+    }
+  },
+  "objects/papers": {
+    "status": "locked",
+    "version": "1.0.0",
+    "files": {
+      "modules/objects/papers.js": "eab04b83847ec832c246a6bdbcf4991f5a896a8ccb08cc3466947196be6429f7"
+    }
+  },
+  "objects/registry": {
+    "status": "locked",
+    "version": "1.0.0",
+    "files": {
+      "modules/objects/registry.js": "46e0580729f345d4d8729a020a0b7216dd5c2011e74efb2f14e13704bec95f04"
+    }
+  },
+  "objects/tools": {
+    "status": "locked",
+    "version": "1.0.0",
+    "files": {
+      "modules/objects/tools.js": "8333aa3759fe309506eb57fb579291822fc0273675dab59779ab508221c0d489"
+    }
+  },
+  "renderer/marks": {
+    "status": "locked",
+    "version": "1.0.0",
+    "files": {
+      "modules/renderer/marks.js": "74ac26eab95c0382795801cc3c5d79b9f25289c7d0cf81f4fdd0053d98ff019d"
+    }
+  },
+  "renderer/scene": {
+    "status": "locked",
+    "version": "1.0.0",
+    "files": {
+      "modules/renderer/scene.js": "a9e3e78c91e6aec21496b61769925db66be431a93b5b7597a3486df3eb7529ca"
+    }
+  },
+  "previews": {
+    "status": "editable",
+    "version": "1.0.0",
+    "files": {
+      "previews/objects.html": "14eb350db2bc7cac526cff84b22390c461d455e5db6291f295f22ef3fc60271b"
+    }
+  },
+  "tests": {
+    "status": "preserve",
+    "version": "1.0.0",
+    "files": {
+      "tests/browser.cjs": "9a311a71cb2701d6f6f49122095c15fb428d001fde967af6b52948748e4b2b60"
+    }
+  }
+}

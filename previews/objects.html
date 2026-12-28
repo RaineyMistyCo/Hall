@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <base href="../">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Hall · 核对桌面物件</title>
+  <style>
+    * { box-sizing:border-box; }
+    body { margin:0 auto; padding:2rem; max-width:86rem; background:#ede4d0; color:#392615; font:1rem/1.5 Georgia,"Songti SC",serif; }
+    header { display:flex; justify-content:space-between; align-items:center; }
+    h1 { font-weight:400; font-size:1.5rem; }
+    a { color:inherit; }
+    main { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr)); gap:1rem; }
+    figure { margin:0; padding:1.3rem; display:grid; gap:1.3rem; place-items:center; background:#fff9eb; }
+    canvas { width:100%; height:12rem; object-fit:contain; filter:drop-shadow(2px 5px 4px #4226104d); }
+    figcaption { text-align:center; }
+    code { display:block; font-size:.8rem; color:#916035; }
+  </style>
+  <script defer src="modules/objects/registry.js"></script>
+  <script defer src="modules/objects/papers.js"></script>
+  <script defer src="modules/objects/tools.js"></script>
+  <script defer src="modules/objects/keepsakes.js"></script>
+  <script defer src="layout/composition.js"></script>
+  <script defer src="modules/renderer/marks.js"></script>
+  <script defer src="modules/renderer/scene.js"></script>
+</head>
+<body>
+  <header><h1>Hall · 桌面物件</h1><a href="index.html">返回书桌</a></header>
+  <main></main>
+  <script>
+    document.addEventListener('DOMContentLoaded', async () => {
+      const art=await Hall.loadArt();
+      const renderer=Hall.createRenderer(document.createElement('canvas'),art);
+      for (const object of Object.values(Hall.objects)) {
+        const figure=document.createElement('figure');
+        const caption=document.createElement('figcaption');
+        const id=document.createElement('code');
+        id.textContent=object.id;
+        caption.textContent=object.name;
+        caption.append(id);
+        figure.append(renderer.preview({...object,marks:[]}),caption);
+        document.querySelector('main').append(figure);
+      }
+    });
+  </script>
+</body>
+</html>

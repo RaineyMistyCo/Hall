@@ -1,179 +1,67 @@
 <!doctype html>
-<!--
-  Ethereal by HTML5 UP | html5up.net | @ajlkn
-  Free for personal and commercial use under the CCA 3.0 license (html5up.net/license).
-  Adapted for RaineyMisty & Co.: content, navigation, layout adjustments and AI-generated imagery.
--->
-<html lang="en">
+<html lang="zh-CN">
 <head>
   <meta charset="utf-8">
-  <script src="adaptive-motion.js"></script>
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Coursework and personal projects by Tingxu Chen (Rainey Misty), exploring computer science, robotics, game design, and writing.">
-  <meta name="theme-color" content="#726193">
-  <title>Hall — RaineyMisty &amp; Co.</title>
-  <link rel="stylesheet" href="assets/css/hall.css?v=hall-height-1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>RaineyMisty &amp; Co. · Hall — Tingxu Chen</title>
+  <meta name="description" content="Tingxu Chen 的私人书桌。翻看名片，摊开地图，或在明信片上盖一枚雨云印章。">
+  <meta name="theme-color" content="#663210">
+  <meta property="og:image" content="https://www.raineymisty.com/art/original.webp">
+  <link rel="icon" href="art/mark.svg" type="image/svg+xml">
+  <link rel="preload" as="image" href="art/original.webp">
+  <link rel="stylesheet" href="hall.css">
+  <script>
+    document.documentElement.classList.add('loading');
+    setTimeout(() => document.documentElement.classList.remove('loading'), 6500);
+  </script>
+  <script defer src="modules/objects/registry.js"></script>
+  <script defer src="modules/objects/papers.js"></script>
+  <script defer src="modules/objects/tools.js"></script>
+  <script defer src="modules/objects/keepsakes.js"></script>
+  <script defer src="layout/composition.js"></script>
+  <script defer src="modules/renderer/marks.js"></script>
+  <script defer src="modules/renderer/scene.js"></script>
+  <script defer src="modules/interaction/arrangement.js"></script>
+  <script defer src="modules/interaction/desk.js"></script>
+  <script defer src="modules/inspection/inspection.js"></script>
+  <script defer src="app.js"></script>
 </head>
-<body class="hall-page">
-  <a class="skip-link" href="#hero">Skip to content</a>
-  <header class="estate-header">
-    <a class="estate-name" href="#hero">RaineyMisty <span>&amp; Co.</span></a>
-    <nav aria-label="Site navigation"><a href="https://www.raineymisty.com" aria-current="page">Hall</a><a href="https://profile.raineymisty.com">Profile</a><a href="https://museum.raineymisty.com">Museum</a></nav>
-    <span class="construction">Under Construction</span>
-  </header>
-
-  <main id="page-wrapper" class="hall-viewport" data-hall-viewport="">
-    <div id="wrapper" class="hall-track" data-hall-track="">
-      <section class="panel hall-banner hall-panel hall-panel--hero" id="hero" aria-labelledby="hero-heading" tabindex="-1" data-hall-panel="hero">
-        <div class="content color0 panel-copy">
-          <p class="eyebrow">The Hall</p>
-          <h1 class="major" id="hero-heading">Rainey<br> Misty</h1>
-          <p class="hero-name">Tingxu Chen</p>
-          <p>Computer science, robotics, and writing.<br> A space for my projects and ideas.</p>
-          <ul class="actions"><li><a href="#introduction" class="button primary color1">Explore</a></li><li><a href="#portfolio" class="text-link">Course projects</a></li></ul>
-        </div>
-        <div class="image filtered hero-photo panel-photo" data-position="center">
-          <img src="images/mist-garden.jpg" width="1024" height="1536" alt="AI-generated misty garden with a stone arch, a mountain lake, and morning light" fetchpriority="high" draggable="false">
-        </div>
-      </section>
-
-      <section class="panel introduction-panel hall-panel hall-panel--introduction hall-panel--photo" id="introduction" aria-labelledby="introduction-heading" tabindex="-1" data-hall-panel="introduction">
-        <div class="content panel-copy">
-          <h2 class="major" id="introduction-heading">Hi, I’m<br> Tingxu Chen</h2>
-          <p>I also go by <strong>Rainey Misty</strong>.</p>
-          <p>I explore computing, robotics, game design, and writing through coursework and personal projects.</p>
-          <a href="#field-of-study" class="text-link">What I study</a>
-        </div>
-        <div class="image filtered panel-photo" data-position="center"><img src="images/creative-study.jpg" width="1536" height="1024" alt="" loading="lazy" draggable="false"></div>
-      </section>
-
-      <section class="panel color1 study-panel hall-panel hall-panel--study hall-panel--joined" id="field-of-study" aria-labelledby="study-heading" tabindex="-1" data-hall-panel="field-of-study">
-        <div class="intro panel-intro">
-          <h2 class="major" id="study-heading">Computer<br> Science</h2>
-          <p>Learning how systems work by building and experimenting.</p>
-        </div>
-        <div class="inner study-details panel-inner">
-          <dl class="study-facts">
-            <dt>University</dt><dd>University<br> of Pittsburgh</dd>
-            <dt>Major</dt><dd>Computer Science</dd>
-          </dl>
-          <a href="https://profile.raineymisty.com/#education" class="text-link">Education</a>
-        </div>
-      </section>
-
-      <section class="panel color1 interests-panel hall-panel hall-panel--interests hall-panel--joined" id="interests" aria-labelledby="interests-heading" tabindex="-1" data-hall-panel="interests">
-        <div class="intro panel-intro">
-          <h2 class="major" id="interests-heading">Interests</h2>
-          <p>Curiosity connects my technical and creative interests.</p>
-        </div>
-        <div class="inner panel-inner">
-          <ul class="interest-grid">
-            <li><span class="icon solid fa-robot" aria-hidden="true"></span><span>Robotics</span></li>
-            <li><span class="icon solid fa-server" aria-hidden="true"></span><span>Computer Systems</span></li>
-            <li><span class="icon solid fa-gamepad" aria-hidden="true"></span><span>Game Design</span></li>
-            <li><span class="icon solid fa-brain" aria-hidden="true"></span><span>AI</span></li>
-            <li><span class="icon solid fa-feather-alt" aria-hidden="true"></span><span>Writing</span></li>
-          </ul>
-        </div>
-      </section>
-
-      <section class="panel color2-alt portfolio-panel hall-panel hall-panel--portfolio" id="portfolio" aria-labelledby="portfolio-heading" tabindex="-1" data-hall-panel="portfolio">
-        <div class="intro color2 panel-intro">
-          <h2 class="major" id="portfolio-heading">Course<br> projects</h2>
-          <p>Six course projects, from proposals to presentations.</p>
-          <a href="https://museum.raineymisty.com/#academic-portfolio" class="text-link">View the collection</a>
-        </div>
-        <div class="inner panel-inner">
-          <div class="course-grid">
-            <a class="course-link" href="https://docs.google.com/document/d/1KGhuGxr9INjhRqXi6kcM2NyCCAIWXgQW4TBsAcING1M/edit?usp=sharing"><span class="course-code">P1</span><h3>Proposal</h3><span class="course-format">Document</span></a>
-            <a class="course-link" href="materials/p2-github-repo-safety.pdf"><span class="course-code">P2</span><h3>Safety document</h3><span class="course-format">PDF</span></a>
-            <a class="course-link" href="materials/p3-federal-budget-infographic.pdf"><span class="course-code">P3</span><h3>Infographic</h3><span class="course-format">PDF</span></a>
-            <a class="course-link" href="https://github.com/RaineyMisty/GameCoach"><span class="course-code">P4</span><h3>GameCoach</h3><span class="course-format">GitHub</span></a>
-            <a class="course-link" href="https://docs.google.com/document/d/1cdUU6q5EoV2dA-0i-kDVCFPjfmf_LdoCbrltGyqoJ38/edit?usp=sharing"><span class="course-code">P5</span><h3>Usability study</h3><span class="course-format">Report</span></a>
-            <a class="course-link" href="https://docs.google.com/presentation/d/1EaoG8CbxFBxxpmWaDxXOzsXQQeoPvZw9PBe100GV03s/edit?usp=drivesdk"><span class="course-code">P6</span><h3>Robotic arm</h3><span class="course-format">Slides</span></a>
-          </div>
-        </div>
-      </section>
-
-      <section class="panel museum-panel hall-panel hall-panel--museum hall-panel--photo" id="museum" aria-labelledby="museum-heading" tabindex="-1" data-hall-panel="museum">
-        <div class="content panel-copy">
-          <h2 class="major" id="museum-heading">The Museum</h2>
-          <p>A collection of projects, coursework, and writing, including works in progress.</p>
-          <nav class="collection-links" aria-label="Museum collections">
-            <a href="https://museum.raineymisty.com/#engineering">Engineering &amp; technology</a>
-            <a href="https://museum.raineymisty.com/#academic-portfolio">Course projects</a>
-            <a href="https://museum.raineymisty.com/#literature">Writing</a>
-            <a href="https://museum.raineymisty.com/#playground">Playground</a>
-            <a href="https://museum.raineymisty.com/#archive">Archive</a>
-          </nav>
-          <ul class="actions"><li><a href="https://museum.raineymisty.com" class="button primary">Explore the Museum</a></li></ul>
-        </div>
-        <div class="image filtered panel-photo" data-position="center"><img src="images/mist-garden.jpg" width="1024" height="1536" alt="" loading="lazy" draggable="false"></div>
-      </section>
-
-      <section class="panel color3 profile-panel hall-panel hall-panel--profile hall-panel--joined" id="profile" aria-labelledby="profile-heading" tabindex="-1" data-hall-panel="profile">
-        <div class="intro panel-intro">
-          <h2 class="major" id="profile-heading">About me</h2>
-          <p>My education, experience, and personal interests.</p>
-          <ul class="actions"><li><a href="https://profile.raineymisty.com" class="button primary">View my profile</a></li></ul>
-        </div>
-        <div class="inner panel-inner">
-          <p class="profile-signature">Rainey Misty<br> <span>Tingxu Chen</span></p>
-          <nav class="profile-links" aria-label="Profile sections">
-            <a href="https://profile.raineymisty.com/#biography">Biography</a>
-            <a href="https://profile.raineymisty.com/#education">Education</a>
-            <a href="https://profile.raineymisty.com/#technical-skills">Technical skills</a>
-            <a href="https://profile.raineymisty.com/#experience">Experience</a>
-            <a href="https://profile.raineymisty.com/#resume">Resume</a>
-            <a href="https://profile.raineymisty.com/#interests">Interests</a>
-            <a href="https://profile.raineymisty.com/#social-links">Social profiles</a>
-            <a href="https://profile.raineymisty.com/#achievements">Achievements</a>
-          </nav>
-        </div>
-      </section>
-
-      <section class="panel color4-alt contact-panel hall-panel hall-panel--contact" id="contact" aria-labelledby="contact-heading" tabindex="-1" data-hall-panel="contact">
-        <div class="intro color4 panel-intro">
-          <h2 class="major" id="contact-heading">Contact me</h2>
-          <p>Let’s talk about technology, games, or writing.</p>
-          <nav class="contact-links" aria-label="Contact Tingxu Chen">
-            <a href="mailto:tic128@pitt.edu"><span class="contact-label">Email</span><span>tic128@pitt.edu</span></a>
-            <a href="https://github.com/RaineyMisty" target="_blank" rel="noopener noreferrer"><span class="contact-label">GitHub</span><span>RaineyMisty</span></a>
-            <a href="https://www.linkedin.com/in/tingxu-chen-cs/" target="_blank" rel="noopener noreferrer"><span class="contact-label">LinkedIn</span><span>Tingxu Chen</span></a>
-          </nav>
-        </div>
-        <div class="inner panel-inner">
-          <form action="mailto:tic128@pitt.edu" method="post" enctype="text/plain" aria-describedby="contact-note" class="hall-form" data-hall-contact-form="">
-            <fieldset>
-              <legend class="visually-hidden">Compose an email</legend>
-              <div class="form-fields">
-                <div class="form-field form-field--half"><label for="contact-name">Name</label><input type="text" name="name" id="contact-name" autocomplete="name" required></div>
-                <div class="form-field form-field--half"><label for="contact-email">Email</label><input type="email" name="email" id="contact-email" autocomplete="email" required></div>
-                <div class="form-field"><label for="contact-message">Message</label><textarea name="message" id="contact-message" rows="4" required></textarea></div>
-              </div>
-              <ul class="actions"><li><button type="submit" class="button primary">Open email draft</button></li></ul>
-            </fieldset>
-            <p class="form-note" id="contact-note" role="status">Review and send the draft in your email app.</p>
-          </form>
-          <a href="#hero" class="text-link">Back to Hall</a>
-        </div>
-      </section>
-
-      <footer class="copyright hall-footer">&copy; RaineyMisty &amp; Co. &nbsp; Template by <a href="https://html5up.net">HTML5 UP</a> · <a href="https://html5up.net/license">CC BY 3.0</a>. &nbsp; AI-generated imagery.</footer>
+<body>
+  <main>
+    <h1 class="sr">RaineyMisty &amp; Co. · Tingxu Chen 的书桌</h1>
+    <img id="cover" src="art/original.webp" width="1672" height="941" alt="木桌上的名片、护照、风景明信片、手绘地图、机械鸟手稿和印章">
+    <canvas id="desk" aria-hidden="true"></canvas>
+    <div id="objects" class="sr" role="group" aria-label="桌上的物件" aria-describedby="keys"></div>
+    <p class="sr" id="keys">回车查看或使用，方向键移动，左右方括号旋转，Esc 放下工具。可在导览中直接打开各个网站。</p>
+    <span id="hover" hidden></span>
+    <output id="notice" aria-live="polite"></output>
+    <div id="tools" hidden>
+      <span id="usage"></span>
+      <button id="undo-mark">撤销</button>
+      <button id="put-down">放下</button>
     </div>
+    <button id="drawer" aria-label="书桌导览" aria-haspopup="dialog" hidden><span>导览</span><i></i></button>
+    <section id="directory" aria-label="书桌导览">
+      <div class="kicker">RaineyMisty &amp; Co.   /   Hall</div>
+      <h2>书桌导览</h2>
+      <nav id="links" aria-label="各站入口">
+        <a data-id="profile" href="https://profile.raineymisty.com/"><span>Profile</span>个人档案</a>
+        <a data-id="museum" href="https://museum.raineymisty.com/"><span>Museum</span>私人馆藏</a>
+        <a data-id="world" href="https://world.raineymisty.com/"><span>World</span>万象之书</a>
+        <a data-id="guest" href="https://guest.raineymisty.com/"><span>Guest</span>风车岛</a>
+        <a data-id="play" href="https://play.raineymisty.com/"><span>Play</span>游戏室</a>
+        <a id="contact" href="mailto:tic128@pitt.edu"><span>Contact</span>联系我</a>
+      </nav>
+      <div id="help" hidden>
+        <p>点一下翻看，拖动摆放。双指旋转，或按住 Shift 拖动。点击印章、铅笔或放大镜即可使用。把回形针拖到两张纸的重叠处，就能夹在一起。</p>
+        <div class="actions"><button id="undo">撤销上一步</button><button id="reset">整理桌面</button></div>
+        <small>摆放和笔迹只保存在当前浏览器。整理后可撤销。</small>
+      </div>
+    </section>
   </main>
-
-  <nav class="hall-navigation" aria-label="Page navigation" data-hall-navigation="">
-    <a href="#hero" aria-current="location">Hall</a><a href="#introduction">Intro</a><a href="#field-of-study">Study</a><a href="#interests">Interests</a><a href="#portfolio">P1–P6</a><a href="#museum">Museum</a><a href="#profile">Profile</a><a href="#contact">Contact</a>
-    <span class="scroll-hint">Scroll to explore</span>
-  </nav>
-  <script defer src="assets/js/core.js?v=hall-height-1"></script>
-  <script defer src="assets/js/scroll.js?v=hall-height-1"></script>
-  <script defer src="assets/js/features/navigation.js?v=hall-height-1"></script>
-  <script defer src="assets/js/features/input.js?v=hall-height-1"></script>
-  <script defer src="assets/js/features/drag.js?v=hall-height-1"></script>
-  <script defer src="assets/js/features/active-section.js?v=hall-height-1"></script>
-  <script defer src="assets/js/features/forms.js?v=hall-height-1"></script>
-  <script defer src="assets/js/app.js?v=hall-height-1"></script>
+  <dialog id="viewer" aria-labelledby="title">
+    <button id="close" aria-label="合上">×</button>
+    <div id="inside"></div>
+  </dialog>
 </body>
 </html>
