@@ -1,16 +1,9 @@
 {
-  "Tingxu-Chen.vcf": {
-    "status": "preserve",
-    "version": "1.0.0",
-    "files": {
-      "Tingxu-Chen.vcf": "1be413d99f913ea1f5a6a691891798bd890f2bcd18cb3d541eb711e78070d068"
-    }
-  },
   "app.js": {
     "status": "editable",
-    "version": "1.0.0",
+    "version": "2.0.0",
     "files": {
-      "app.js": "0c91fc668fed6b4ba7943ce0e2405dc048431ab03ec86ab487453f9e4f430168"
+      "app.js": "2adb0cf51fe01485e97efb2e7a5e2eacdf5e7bdcfdb57b907a1caeefa4d4c71b"
     }
   },
   "art/book": {
@@ -62,112 +55,310 @@
       "art/wood.webp": "217e0d477cd04b4db48845085158227731fca73654e9ae8bee2fff89404b9a12"
     }
   },
+  "core/art": {
+    "status": "locked",
+    "version": "2.0.0",
+    "files": {
+      "core/art.js": "316b2d7dc2087d4f30fe4f9aa4d1dbffa8fc6c9ae95dd996729b8af8ead7ae3f"
+    }
+  },
+  "core/entity": {
+    "status": "preserve",
+    "version": "2.0.0",
+    "files": {
+      "core/entity.js": "8f9e1975e7ada780329f56c25f9363576f73e74b0ae6d86351cda49ca0b4285d"
+    }
+  },
+  "core/history": {
+    "status": "preserve",
+    "version": "2.0.0",
+    "files": {
+      "core/history.js": "888c462874514e6b96cb7332243386c71ca7cfc5ccbf570fda5ef086c1935f8e"
+    }
+  },
+  "core/properties": {
+    "status": "preserve",
+    "version": "2.0.0",
+    "files": {
+      "core/properties.js": "ce495a09ef85f6bc86fdacca9d9e96725aea3189a21920dc177a0e7ba8ab5286"
+    }
+  },
+  "core/view": {
+    "status": "preserve",
+    "version": "2.0.0",
+    "files": {
+      "core/view.css": "c0cea569be59e7ac691a9ae0ae0c29d2e09cf8486a55c5437dde0f526f13ac06",
+      "core/view.js": "5122b0446f3fc79cd524c848f68f98fe9cc8b4dea4baa2223f8a7fbb2edfada5"
+    }
+  },
+  "desktop/desktop": {
+    "status": "preserve",
+    "version": "2.0.0",
+    "files": {
+      "desktop/desktop.js": "a34f48eb970ffbc66749a4916253eca1b5ea890e49037c2975f857f52189f0a2"
+    }
+  },
+  "desktop/interaction": {
+    "status": "preserve",
+    "version": "2.0.0",
+    "files": {
+      "desktop/interaction.js": "46ea041084044afc9d3cb160f0e95121b9d0de80228ef1ff1953c29e8d845853"
+    }
+  },
+  "desktop/keyboard": {
+    "status": "preserve",
+    "version": "2.0.0",
+    "files": {
+      "desktop/keyboard.js": "c4efc93b5b13835f4be68ba8917e1ffa4245214d0a161e66cc276f98eeb9fed6"
+    }
+  },
+  "desktop/placement": {
+    "status": "preserve",
+    "version": "2.0.0",
+    "files": {
+      "desktop/placement.js": "ceace8ca1bc3de739e6c4ce3ecdb07ec3ae8c1a70bb2062503cba970d4a6678d"
+    }
+  },
+  "desktop/renderer": {
+    "status": "locked",
+    "version": "2.0.0",
+    "files": {
+      "desktop/renderer.js": "4233891583231f00cf0e96f90f45660cb12f96e0f06fb082ad3ea7f1f5588450"
+    }
+  },
+  "desktop/spatial": {
+    "status": "preserve",
+    "version": "2.0.0",
+    "files": {
+      "desktop/spatial.js": "63838c7ec31d51276409609925a58f53165c3fca0f989a7b268ecf1a8182e714"
+    }
+  },
+  "entities/book": {
+    "status": "locked",
+    "version": "2.0.0",
+    "files": {
+      "entities/book/book.css": "b4443c9e545ef2e18ad14d26ec1a98fd887e3a64c077c80e82324ca62884d20f",
+      "entities/book/book.js": "3ebbce7ca108d52bd40441ce7f2ca74f16822963487e0c95b7e2cbbeecf57872"
+    }
+  },
+  "entities/card": {
+    "status": "locked",
+    "version": "2.0.0",
+    "files": {
+      "entities/card/card.css": "6144ea22bbca34da58fca8cc9ff4c2fde7224dd675897b6b3ea5cd343e656a62",
+      "entities/card/card.js": "a834e2c214f7f39a42bce7a643b397fdda29471b65443c265fd38da5d7d8a3c5"
+    }
+  },
+  "entities/clip": {
+    "status": "locked",
+    "version": "2.0.0",
+    "files": {
+      "entities/clip/clip.js": "1716e677a8c2deaf64dc7ba78a92440bacb2f2628682bc2e305fdfbbf534746d"
+    }
+  },
+  "entities/coins": {
+    "status": "locked",
+    "version": "2.0.0",
+    "files": {
+      "entities/coins/coins.js": "63f515c25ff7e727f2ff1ef176b23e398cb1515967a602f1f5fff7ebda735cb3"
+    }
+  },
+  "entities/gear": {
+    "status": "locked",
+    "version": "2.0.0",
+    "files": {
+      "entities/gear/gear.js": "a1023ffe855c3c122ec9a19445a5426d6009fc731faeda337df7fd4e77ba08ef"
+    }
+  },
+  "entities/leaf": {
+    "status": "locked",
+    "version": "2.0.0",
+    "files": {
+      "entities/leaf/leaf.js": "85da35fe8f7080b5e8c2b973526866d080701ed60dbe6ae1964f943777ba9f23"
+    }
+  },
+  "entities/lens": {
+    "status": "locked",
+    "version": "2.0.0",
+    "files": {
+      "entities/lens/lens.js": "36a1f72c82b5d480f630c52266118a6e19ce9d2f41e1a11adbf267d01c76366f"
+    }
+  },
+  "entities/map": {
+    "status": "locked",
+    "version": "2.0.0",
+    "files": {
+      "entities/map/map.css": "fbb24ceae8cdd23c108527fdcc3d22816168dbe07bacfdd1b0b18941c956e35d",
+      "entities/map/map.js": "b4bfd3cb5c64163e10f99502f608898c76af7e5b462bc59499ea46cc6c1a51ac"
+    }
+  },
+  "entities/note": {
+    "status": "locked",
+    "version": "2.0.0",
+    "files": {
+      "entities/note/note.js": "9d5b55fdbe4d62e979b984367f5a175c53b7dbf55eb17149e3dfc0404d76d4a0"
+    }
+  },
+  "entities/pad": {
+    "status": "locked",
+    "version": "2.0.0",
+    "files": {
+      "entities/pad/pad.js": "fa9885a00ba187b1074f556eb9739e2ef035f0663f266ba04cfc25b1a8c1e6ee"
+    }
+  },
+  "entities/passport": {
+    "status": "locked",
+    "version": "2.0.0",
+    "files": {
+      "entities/passport/passport.css": "7617296e462ca7fd743c3c81a329b320d0e811aefcb099e6558b91924c13360a",
+      "entities/passport/passport.js": "82c7fe8acc5d1037a91507c7db4f8e616111fe4cd699c4f8c41ecf68e2b6f0cc"
+    }
+  },
+  "entities/pencil": {
+    "status": "locked",
+    "version": "2.0.0",
+    "files": {
+      "entities/pencil/pencil.js": "e1147b89f3794e42f900afb12fb6778c1ab7a197b7e766043c4fdb0720a03088"
+    }
+  },
+  "entities/postcards": {
+    "status": "locked",
+    "version": "2.0.0",
+    "files": {
+      "entities/postcards/postcards.css": "21e461fffc405f6a4677bf568ec610eff01c78d62975de8125aa254f916131c6",
+      "entities/postcards/postcards.js": "73f35718a02d8ff65bb438db4457fee461d9c70c2d7dcfc8cd726d76744616c6"
+    }
+  },
+  "entities/stamp": {
+    "status": "locked",
+    "version": "2.0.0",
+    "files": {
+      "entities/stamp/stamp.js": "7abee9b4ebb074a3a5aafc892d2e9b5ecf1ae6b4d902186f23f97c19cfa83079"
+    }
+  },
+  "entities/ticket": {
+    "status": "locked",
+    "version": "2.0.0",
+    "files": {
+      "entities/ticket/ticket.css": "16a4742197e7b56e10bc9d760a2570f133168e58f57042c5fd72d857c1d6ff18",
+      "entities/ticket/ticket.js": "af548f03380a2ff96bce996258abe4fc68d38dc1b41f0a91ebd04c53c4f0c49e"
+    }
+  },
   "hall.css": {
     "status": "editable",
-    "version": "1.2.0",
+    "version": "2.0.0",
     "files": {
-      "hall.css": "138955fba2a046ab50a0326694d4a78df812a6ce9bd90c2b9c75e62f6e8e8a0c"
+      "hall.css": "dd43a37f58a65fc000621fbe431e670757b2d07a89e95542838453c53e3c1253"
     }
   },
   "index.html": {
     "status": "preserve",
-    "version": "1.2.0",
+    "version": "2.0.0",
     "files": {
-      "index.html": "3f82d40da97bf8b7cb1682200f96a99d0730b4b5c4f78448a64ca813a87fa29b"
+      "index.html": "69c5cd8ed1a48382b4f43ca9b654b84cfd291c94158da8b15a80e16dbede9406"
+    }
+  },
+  "inventory/groups": {
+    "status": "preserve",
+    "version": "2.0.0",
+    "files": {
+      "inventory/groups.js": "4f1b82381b5acc92bfa98369cdf045f7c01550a0a141e138dd6f81808bb74887"
+    }
+  },
+  "inventory/inventory": {
+    "status": "preserve",
+    "version": "2.0.0",
+    "files": {
+      "inventory/inventory.css": "ed18781a14e1a2288b7f55d63156e7578cc38dc14b941507dd8acd024eb4d0a3",
+      "inventory/inventory.js": "3795accf7ac7e45e8ee8d74b46ffcd489be78dc3b06ac3e33733472b83204e98"
     }
   },
   "layout": {
     "status": "locked",
-    "version": "1.0.0",
+    "version": "2.0.0",
     "files": {
-      "layout/composition.js": "c6ed35feaf28c5c6839f856563a553bfbc9988dbcfc1de3bd2eee1af4f32e1a9"
-    }
-  },
-  "inspection/inspection": {
-    "status": "preserve",
-    "version": "1.2.0",
-    "files": {
-      "modules/inspection/inspection.css": "1d6b2f7da2b0d27dffb36df07b1f9d25f79564990d83b5f1ba06fc91b66c32e2",
-      "modules/inspection/inspection.js": "02cae408d0a8b72b125eed4c7eabd8e7e3f47f319d65ca77beda84e2f2dfaa66"
-    }
-  },
-  "interaction/arrangement": {
-    "status": "preserve",
-    "version": "1.0.0",
-    "files": {
-      "modules/interaction/arrangement.js": "7e2b2a4984452c99babe3884e018109143cf3d6e96a1af7dd1736b08b396b50c"
-    }
-  },
-  "interaction/desk": {
-    "status": "preserve",
-    "version": "1.2.0",
-    "files": {
-      "modules/interaction/desk.js": "0f1b74157a6ae1de8c2da152fc2494d2ab7aeab10d64108a0513d89deb2d1f4b"
-    }
-  },
-  "objects/keepsakes": {
-    "status": "locked",
-    "version": "1.0.0",
-    "files": {
-      "modules/objects/keepsakes.js": "063463def2ddcbc324a2dd0e98d3759df0e48c381af160df67836874424dc5e2"
-    }
-  },
-  "objects/papers": {
-    "status": "locked",
-    "version": "1.0.0",
-    "files": {
-      "modules/objects/papers.js": "eab04b83847ec832c246a6bdbcf4991f5a896a8ccb08cc3466947196be6429f7"
-    }
-  },
-  "objects/registry": {
-    "status": "locked",
-    "version": "1.0.0",
-    "files": {
-      "modules/objects/registry.js": "46e0580729f345d4d8729a020a0b7216dd5c2011e74efb2f14e13704bec95f04"
-    }
-  },
-  "objects/tools": {
-    "status": "locked",
-    "version": "1.0.0",
-    "files": {
-      "modules/objects/tools.js": "8333aa3759fe309506eb57fb579291822fc0273675dab59779ab508221c0d489"
-    }
-  },
-  "renderer/marks": {
-    "status": "locked",
-    "version": "1.0.0",
-    "files": {
-      "modules/renderer/marks.js": "74ac26eab95c0382795801cc3c5d79b9f25289c7d0cf81f4fdd0053d98ff019d"
-    }
-  },
-  "renderer/scene": {
-    "status": "locked",
-    "version": "1.2.0",
-    "files": {
-      "modules/renderer/scene.js": "bc044cd25a4310ce72a061ee280f84a6535938dec53645e14ad21be45de197d7"
+      "layout/composition.js": "ce4371da800f81ddc8c97e0cb2f840829416a25b5641d98a29fcf688ccc357ba"
     }
   },
   "previews": {
     "status": "editable",
-    "version": "1.0.0",
+    "version": "2.0.0",
     "files": {
-      "previews/objects.html": "14eb350db2bc7cac526cff84b22390c461d455e5db6291f295f22ef3fc60271b"
+      "previews/objects.html": "7f4c596d76148e7ad17f914da553fbff50e4f2cd3f11a5352e51cf8800ef0c88"
+    }
+  },
+  "properties/erasable": {
+    "status": "preserve",
+    "version": "2.0.0",
+    "files": {
+      "properties/erasable.js": "efd0215c56294a1a17ded5300e1823429c4b1bc72bd225ee79dae7201b24f699"
+    }
+  },
+  "properties/marks": {
+    "status": "preserve",
+    "version": "2.0.0",
+    "files": {
+      "properties/marks.js": "c708e8c83a60f59b94041652033837e626bc0842645a67531b133b8c87a4723e"
+    }
+  },
+  "properties/movable": {
+    "status": "preserve",
+    "version": "2.0.0",
+    "files": {
+      "properties/movable.js": "76d428a12d22151cb69d9987e5cd6f4478230d8d4c18f39fc91e37a0d6b3f498"
+    }
+  },
+  "properties/page-tools": {
+    "status": "preserve",
+    "version": "2.0.0",
+    "files": {
+      "properties/page-tools.css": "9a3b77cbdc22e4547a1b831e16418e5bebe8f8958b0d78bca9dd87fa3ed2daa9",
+      "properties/page-tools.js": "8d0cd0a927774cbcccff840f44959a3884c07c90878b0c5f08114399402c35ec"
+    }
+  },
+  "properties/rotatable": {
+    "status": "preserve",
+    "version": "2.0.0",
+    "files": {
+      "properties/rotatable.js": "cc9950d3e974f601c10fbf20be193a75f0871ecba3c07e6eb75f9538aec931a5"
+    }
+  },
+  "properties/stampable": {
+    "status": "preserve",
+    "version": "2.0.0",
+    "files": {
+      "properties/stampable.js": "1b2905ca1d4559c872725e46a7f9e9276b26a73a1acd2b31fcdf9271bce2ffbb"
+    }
+  },
+  "properties/storable": {
+    "status": "preserve",
+    "version": "2.0.0",
+    "files": {
+      "properties/storable.js": "ce9e57d38cfcaefed4f0754121f9cab896c4950f3ce7fd63db1665d3e8456b60"
+    }
+  },
+  "properties/writable": {
+    "status": "preserve",
+    "version": "2.0.0",
+    "files": {
+      "properties/writable.js": "be69c910cf282bb2d75ce90b68fd06f3d6777921273f4f941a946a6f44745e25"
     }
   },
   "tests": {
     "status": "preserve",
-    "version": "1.2.0",
+    "version": "2.0.0",
     "files": {
+      "tests/boundaries.cjs": "f4806eb4912bb9e11030ac65f37a4e59bf0bff6f06af94f3419992b996c2e287",
       "tests/browser.cjs": "1cd4193d1dab86d993b64a63cb7a137b6d0feaf6bfb67c1fd7a7610dc304aa25",
-      "tests/cache.cjs": "0c554f064fef877496a33e7819502d6f78122b850b5c067802bb34d0fdbb6395"
+      "tests/cache.cjs": "6f37d79958de9ac027c1b15ade6319f4ecc85adea8e8baa07d1e8da520592bbb",
+      "tests/inventory.cjs": "bd0329003444e094888aafd9487f4976599bac329a33b394ff080e054eaa4229"
     }
   },
-  "passport/passport": {
-    "status": "locked",
-    "version": "1.2.0",
+  "Tingxu-Chen.vcf": {
+    "status": "preserve",
+    "version": "1.0.0",
     "files": {
-      "modules/passport/passport.css": "a8a7d88b2656b813c4d6797c1a632e2972e4eb17e97f245cf4bf9f3cbecbb932",
-      "modules/passport/passport.js": "94c9ff18fb3b21e31f1ea642d9a4870b0f44aab7909b0ca123992864edcca96d"
+      "Tingxu-Chen.vcf": "1be413d99f913ea1f5a6a691891798bd890f2bcd18cb3d541eb711e78070d068"
     }
   }
 }

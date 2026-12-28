@@ -9,21 +9,25 @@ const hash = s => createHash('sha256').update(s).digest('hex');
 const manifest = 'modules.json';
 // HTML revalidates on each visit. The CDN permits JS and CSS to stay in a
 // browser's cache for hours. Update URLs only when the actual file changes.
-const html = read('index.html');
-const versioned = html.replace(/(src|href)="([\w./-]+\.(?:css|js))(?:\?v=[a-f0-9]+)?"/g,
-  (_, attr, file) => attr+'="'+file+'?v='+hash(read(file)).slice(0,12)+'"');
-if (html !== versioned) {
-  if (args.includes('--refresh-assets')) fs.writeFileSync('index.html', versioned);
-  else {
-    console.error('Stale asset URLs. Run node check-modules.cjs --refresh-assets and review index.html.');
-    process.exitCode = 1;
+for(const page of ['index.html','previews/objects.html']){
+  const html = read(page);
+  const versioned = html.replace(/(src|href)="([\w./-]+\.(?:css|js))(?:\?v=[a-f0-9]+)?"/g,
+    (_, attr, file) => attr+'="'+file+'?v='+hash(read(file)).slice(0,12)+'"');
+  if (html !== versioned) {
+    if (args.includes('--refresh-assets')) fs.writeFileSync(page, versioned);
+    else {
+      console.error('Stale asset URLs. Run node check-modules.cjs --refresh-assets and review '+page);
+      process.exitCode = 1;
+    }
   }
 }
-const files = fs.globSync(['modules/**/*','layout/**/*','art/**/*','*.css','app.js','index.html','*.vcf','previews/**/*','tests/**/*'])
+const files = fs.globSync(['core/**/*','desktop/**/*','entities/**/*','properties/**/*','inventory/**/*',
+  'layout/**/*','art/**/*','*.css','app.js','index.html','*.vcf','previews/**/*','tests/**/*'])
   .filter(f => fs.statSync(f).isFile()).map(f => f.replaceAll('\\','/')).sort();
 const snapshot = {};
 for (const f of files) {
-  const group = f.startsWith('modules/') ? f.slice(8).replace(/\.(js|css)$/, '') :
+  const group = f.startsWith('entities/') ? f.split('/').slice(0,2).join('/') :
+    /^(core|desktop|inventory|properties)\//.test(f) ? f.replace(/\.(js|css)$/, '') :
     f.startsWith('art/') ? f.replace(/\.(webp|svg)$/, '') : f.split('/')[0];
   const data = /\.(css|js|cjs|html|json|svg|vcf)$/.test(f) ? read(f) : fs.readFileSync(f);
   (snapshot[group] ??= {})[f] = hash(data);
@@ -31,8 +35,8 @@ for (const f of files) {
 if (init) {
   const modules = {};
   for (const [name, files] of Object.entries(snapshot)) {
-    const status = /^(art\/|objects\/|renderer\/|layout$)/.test(name) ? 'locked' :
-      /^(interaction\/|inspection\/|index.html|Tingxu-Chen.vcf|tests)/.test(name) ? 'preserve' : 'editable';
+    const status = /^(art\/|entities\/|desktop\/renderer|core\/art|layout$)/.test(name) ? 'locked' :
+      /^(core\/|desktop\/|inventory\/|properties\/|index.html|Tingxu-Chen.vcf|tests)/.test(name) ? 'preserve' : 'editable';
     modules[name] = { status, version: '1.0.0', files };
   }
   fs.writeFileSync(manifest, JSON.stringify(modules, null, 2)+'\n', {flag:'wx'});

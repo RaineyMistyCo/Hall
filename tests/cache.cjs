@@ -9,11 +9,12 @@ const types={'.html':'text/html','.js':'application/javascript','.css':'text/css
 const previous='c33c8e3';
 function git(...args){return execFileSync('git',args,{maxBuffer:8*1024*1024});}
 const files=git('ls-files','--cached','--others','--exclude-standard','--',
-  'index.html','hall.css','app.js','modules','layout','art').toString().split('\n').filter(p=>types[path.extname(p)] && fs.existsSync(p));
-const old=new Set(git('ls-tree','-r','--name-only',previous).toString().split('\n'));
+  'index.html','hall.css','app.js','core','desktop','entities','inventory','properties','layout','art').toString().split('\n').filter(p=>types[path.extname(p)] && fs.existsSync(p));
+const old=git('ls-tree','-r','--name-only',previous).toString().split('\n')
+  .filter(p=>types[path.extname(p)]);
 const current=new Map(files.map(p=>[p,fs.readFileSync(p)]));
 const gitChanged=new Set(git('diff','--name-only',previous).toString().split('\n'));
-const original=new Map(files.filter(p=>old.has(p)).map(p=>[p,gitChanged.has(p)?git('show',previous+':'+p):current.get(p)]));
+const original=new Map(old.map(p=>[p,!current.has(p)||gitChanged.has(p)?git('show',previous+':'+p):current.get(p)]));
 let phase='old',partial=false;
 const server=http.createServer((req,res)=>{
   const p=new URL(req.url,'http://localhost/').pathname.slice(1)||'index.html';
@@ -43,7 +44,7 @@ const server=http.createServer((req,res)=>{
       await page.waitForSelector('dialog[data-fold="open"]',{timeout:2200}).catch(()=>{});
       const result=await page.evaluate(()=>({view:document.querySelector('dialog').className,fold:document.querySelector('dialog').dataset.fold,old:!!document.querySelector('.spread')}));
       console.log(partial?'older desk.js only':'all prior scripts cached',result,errors);
-      if(result.fold!=='open' || errors.length)process.exitCode=1;
+      if(result.fold!=='open' || errors.length || await page.locator('#inventory-toggle').count()!==1)process.exitCode=1;
       await page.close();
     }
   } finally {server.close();await browser.close();}

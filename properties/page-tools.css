@@ -1,0 +1,14 @@
+.paper-tools {
+  position:absolute; left:50%; bottom:.75rem; transform:translateX(-50%); z-index:4;
+  display:flex; padding:.18rem; border-radius:.45rem;
+  background:#302015f5; color:#ffebc4; white-space:nowrap;
+  box-shadow:0 4px 12px #21090044; border:1px solid #cd9d60;
+}
+.paper-tools:empty { display:none; }
+.paper-tools button { min-height:2.2rem; padding:.15rem .8rem; font-size:.92rem; }
+.paper-tools button:enabled:hover { color:#fff; text-decoration:underline; }
+.paper-tools button[aria-pressed=true] { background:#f7d99c;color:#391f0e; border-radius:.25rem; }
+.paper-tools button[aria-pressed=true]:hover { color:#812e18; }
+@media (max-height:510px) and (orientation:landscape) {
+  .paper-tools { flex-direction:column;left:.4rem;bottom:50%;transform:translateY(50%); }
+}

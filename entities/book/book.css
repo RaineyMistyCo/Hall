@@ -1,0 +1,13 @@
+#viewer.sketch #inside { background:none; }
+@media(max-width:590px){ #viewer.sketch { padding-top:3.5rem; } }
+#viewer.sketch { padding-bottom:3.7rem; }
+#viewer.sketch figure { perspective:1400px; width:min(93vw,116dvh,74rem); }
+#viewer.sketch .using { cursor:crosshair; touch-action:none; }
+#viewer.sketch .sketch-leaf { position:absolute; top:0; width:50%; pointer-events:none; }
+@media (max-width:420px) {
+  #viewer.sketch .paper-tools button { padding:.2rem .43rem; font-size:.8rem; }
+}
+@media(max-height:510px) and (orientation:landscape) {
+  #viewer.sketch { padding:0 0 0 5.6rem; }
+  #viewer.sketch figure { width:min(77vw,132dvh); }
+}

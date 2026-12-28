@@ -1,55 +1,70 @@
 # Hall · RaineyMisty & Co. 的书桌
 
-打开 [index.html](index.html) 就能使用。网站只加载本站文件。作为静态站发布时，保留目录结构，首页、样式、脚本、插画和名片文件一起提供即可。五个子站各自运行。
+直接打开 [index.html](index.html) 即可使用。静态部署保留目录结构即可，无需构建或服务器接口。首页上的五个子站各自运行。禁用 JavaScript 后仍可通过导览访问各站和联系邮箱。
 
-## 访客可以做什么
+## 边界
 
-点名片可查看联系方式和保存联系人。护照通往 Profile，山城列车、雾中湖和风车岛三张明信片分别通往 Museum、World 和 Guest，车票通往 Play。地图和底部的导览都有全部入口。没有脚本时，入口和联系邮箱仍在首页。
+每件物品在本页只注册一次。桌面和抽屉分别持有自己那一部分实例。阅读时，查看器借用同一个物品根节点和画布，合上再归还。只有缩略图会单独绘制。
 
-- 拖动物件改变位置。双指、Shift 拖动、右键拖动或滚轮可旋转。Tab 选物件，方向键移动，按住 Shift 加大步长，方括号旋转，回车使用。
-- 拖护照中部可以移动整本。捏住右侧边缘向左翻，沿原路拖回可取消。轻点或回车也可以翻开。左页的印章显示访客当地日期，右页通往 Profile。点左页、向右滑或按 Esc 合上。减少动态效果会跳过自动动画，手动拖动仍然跟手。
-- 点印章再点纸面盖章，也可把印章直接拖到纸上。印迹会逐次变浅，点印泥盒补色。点铅笔后在纸上画线。便笺两面分别留迹。
-- 把回形针拖到两张纸的重叠处，拖动其中一张可一起移动。点回形针松开。移动放大镜可以查看下方的真实画面。
-- Esc 放下工具或合上纸页，Ctrl / Command + Z 撤销。导览里可整理桌面，整理动作也可以撤销。
-
-## 改动边界
-
-| 想改什么 | 从这里开始 | 需要保留的部分 |
+| 要改的内容 | 从这里开始 | 保持独立的部分 |
 | --- | --- | --- |
-| 导览按钮、页面底色、工具提示 | [hall.css](hall.css) | 物件和构图 |
-| 横竖屏位置、大小、叠放次序 | [layout/composition.js](layout/composition.js) | 画面素材、轮廓和操作 |
-| 纸张、工具、小件的取样与轮廓 | [modules/objects/](modules/objects/) | 原稿、物件 ID 和其他类别 |
-| 阴影、放大镜、印章和铅笔效果 | [modules/renderer/](modules/renderer/) | 构图、手势和印迹数据 |
-| 拖放、键盘和工具切换 | [desk.js](modules/interaction/desk.js) | 物件绘制和默认位置 |
-| 组合移动、横竖屏换算、存档还原 | [arrangement.js](modules/interaction/arrangement.js) | 笔迹与纸面局部坐标 |
-| 护照内页、翻盖、书脊光影与手势 | [modules/passport/](modules/passport/) | 从原位置拿起，封面沿用桌面的笔迹和印章，合上后恢复原摆放 |
-| 名片背面、地图、车票和明信片内页 | [modules/inspection/](modules/inspection/) | 首页画面和手势 |
-| 子站网址、联系方式 | [index.html](index.html)、[inspection.js](modules/inspection/inspection.js)、[联系人](Tingxu-Chen.vcf) | 五个站点的链接从首页导览读取 |
+| 物品注册、属性绑定、局部纸面 | [core/entity.js](core/entity.js) | 不管理输入或容器 |
+| 初始摆放 | [layout/composition.js](layout/composition.js) | 不决定物品能力 |
+| 拖放、双指、键盘、遮挡、组合移动 | [desktop/](desktop/) | 不按具体物品 ID 分支 |
+| 印记、笔迹、擦除、旋转、收纳 | [properties/](properties/) | 不引用具体物品或容器 |
+| 护照翻盖与内页 | [entities/passport/](entities/passport/) | 复用纸面属性，独立处理书脊和动画 |
+| 手稿跨页、便笺翻面、明信片去向 | [entities/](entities/) 中各自的目录 | 不读写浏览器存档，不直接调用桌面 |
+| 抽屉分组、浏览和取放 | [inventory/](inventory/) | 只用图标、名称和分组，不去重实体 |
+| 撤销、旧存档、横竖屏换算 | [core/history.js](core/history.js) | 恢复状态时保留物品实例 |
+| 容器之间的转移、导览、启动 | [app.js](app.js) | 通过公开操作连接各部分 |
+| 子站地址和名片 | [index.html](index.html)、[名片](entities/card/card.js)、[联系人](Tingxu-Chen.vcf) | 各物品从导览获取子站地址 |
 
-[物件预览](previews/objects.html) 直接调用运行时的绘制代码，不加载交互，不读取访客的摆放。先在这里检查轮廓，再回到首页检查遮挡、手势和横竖屏构图。
+[独立预览](previews/objects.html) 不加载桌面、抽屉、布局或访客存档。可检查 18 件物品的轮廓，并直接翻阅护照和手稿。
 
-## 素材和状态
+## 添加一件物品
 
-[原图](art/original.webp) 是确认过的参考画面，也是名片、护照、印章等物件的取样来源。木桌、三张明信片、地图、手稿和信纸由内置图像生成工具按参考图补绘。其余细节由画布绘制。原始 PNG 与生成记录另存于工作区的 Hall-Artwork-v1，运行时无需访问该文件夹。
+在 `entities/` 下写自己的脚本，使用 `Hall.shapes.piece` 或 `cut` 注册。两者都通过 `Hall.entity` 包装。下面是一张最小的纸。
 
-横向基准尺寸为 1672 × 941，竖向为 820 × 1500。构图按从后到前排列。添加物件时注册轮廓与绘制函数，给两种构图各设一个位置，并补充点击行为。修改 ID 或物件数量时需同步考虑旧摆放的迁移。
+```js
+Hall.shapes.piece('memo','信纸',250,160,Hall.shapes.deckle(250,160),c=>{
+  c.fillStyle='#faeac9';
+  c.fillRect(0,0,250,160);
+},{
+  properties:{movable:true,storable:true,stampable:true,writable:true,erasable:true}
+});
+```
 
-浏览器在 localStorage 的 rm.hall.desk.1 下保存位置、角度、层次、回形针连接点、印泥和笔迹。存档仅限当前浏览器与站点。存储被禁止时仍可操作。撤销历史只保留在本页内存中，最多 24 步。
+把脚本按现有顺序加进首页和预览页。提供横竖构图坐标即可默认摆在桌上。没有坐标的可收纳物品默认进入抽屉。每件物品必须保留自己的稳定 ID。同一系列可共用 `group`，在 [groups.js](inventory/groups.js) 选择 `collection` 展开挑选，或用 `stack` 每次取出一件。独立物品省略分组。
 
-## 绘制与发布
+- `Hall.portable` 包含移动、旋转、收纳。普通纸张可直接用 `Hall.sheet`。只给某一页绑定属性时使用 `Hall.page(owner,key,properties)`。属性提供实际行为，例如 `stampable` 绑定后，纸面直接具有 `stamp` 方法。
+- `interact(point,ctx)` 接收物品局部坐标。返回的操作可包含 `tap`、`doubleTap`、`hold`、`drag`、`grab`、`drop`。悬停时也会查询，副作用写在操作回调中。拖动开始时自定义 `drag.start` 返回 false 即交还默认移动。手势期间保持最初的目标。
+- 拖放时由桌面给出接触点、相对朝向、下方物品。最上层物品挡住下方纸面。印章和铅笔根据接触面的能力工作。回形针从重叠对象中选择两张纸。收纳组合中的一件会解除组合，其余物品留在原位。
+- 需要保存的物品数据放在 `item.state`，用 `ctx.edit(fn)` 记录可撤销的变化。自定义外观变化后调用 `item.invalidate()`。连续输入在开始时调用 `ctx.remember()`，结束时调用 `ctx.save()`。移动只更新合成图层，铅笔增量追加笔迹。
+- 保留旧键 `rm.hall.desk.1`。存档记录顺序、相对坐标、旋转、收纳位置、夹点、两面印迹和各自的状态。加载时跳过已移除的 ID，新增物品按默认位置加入。撤销历史只在内存中，最多 24 步。存储被禁止时仍可操作。
 
-桌布画布负责接收输入。每件物品单独绘制一次，拖动和旋转只更新对应图层的位置和角度。只有翻面、写画、盖章和选中状态改变时才需要更新图像。放大镜独立重绘镜片区域。桌面与物件预览使用同一套轮廓和纹理。
+## 访客操作
 
-首页的本地脚本和样式链接带有按文件内容生成的版本号。修改这些文件后运行 `node check-modules.cjs --refresh-assets`，检查一起变化的 index.html。版本号在本地写入 HTML，线上不需要构建。普通检查会报告过期的链接和未记录的模块变更。
+- 点击名片查看联系方式。护照通往 Profile，山城列车、雾中湖和风车岛分别通往 Museum、World 和 Guest，车票通往 Play。地图与底部导览也保留各站入口。
+- 拖动摆放，双指、Shift 拖动、右键拖动或滚轮旋转。Tab 选择，方向键移动，Shift 加大步长，方括号旋转，回车使用。
+- 拖到背包图标或打开的抽屉内收起。抽屉的「桌面」页签也可点选收纳。点图标放回，或直接拖出摆放。收藏组可以展开、挑选、查看带印记的缩略图。I 开关抽屉，S 收纳当前键盘选中的物品。
+- 护照右缘左拖翻开，中途可以拖回。点左页、向右滑或按 Esc 合上。印章可用于左右两页，铅笔与橡皮用于左页。手稿可以用按钮或左右键翻页，缩回桌面后保留当前页。阅读时只能使用仍在桌上的工具，重复点工具可放下。
+- 点印章再点纸面，或拖印章到纸面。印迹逐次变浅，点印泥补色。点铅笔后可以写画或切换橡皮擦除一整条笔迹。便笺两面分别留迹。回形针拖到两张纸的重叠处夹住，点一下松开。拖动放大镜查看下层内容。
+- Esc 放下工具或取消拖动。Ctrl / Command + Z 撤销。导览里的「整理桌面」会恢复初始摆放和内容，可以撤销。
 
-## 检查
+## 验证与发布
 
-在 Hall 目录运行下列命令。第一条需要 Node 22 或更新版本，浏览器测试还需本地可用的 Playwright 和 Edge。缓存测试使用仓库历史中的 c33c8e3，在本机临时 HTTP 端口重现新旧资源混用。网页本身不依赖这些工具。
+保留 [参考画面](art/original.webp) 和各张贴图。完整原稿在工作区的 Hall-Artwork-v1。横向基准为 1672 × 941，竖向为 820 × 1500。造型、绘制、构图和物品 ID 的变动需要分别核对。
+
+修改 JS 或 CSS 后运行 `node check-modules.cjs --refresh-assets`，核对首页与预览页的内容版本号。发布时一同上传 HTML、脚本、样式、插画、联系人文件。
+
+在 Hall 目录运行以下检查。需要 Node 22 或更新版本，浏览器测试需要 Playwright 和 Edge。缓存测试在本地 HTTP 端口读取 Git 历史 c33c8e3，重现旧资源缓存。
 
 ```sh
 node check-modules.cjs
+node tests/boundaries.cjs
 node tests/browser.cjs
+node tests/inventory.cjs
 node tests/cache.cjs
 ```
 
-[modules.json](modules.json) 按模块记录版本和文件摘要。普通检查遇到文件变化会报告模块并返回失败。只调整界面样式并更新资源链接时可运行 `node check-modules.cjs --allow=hall.css --allow=index.html`，其他模块仍受检查。标记为 locked 的模块需同时显式指定同名的 --allow 和 --unlock。核对预览与测试后，可附加 --record 和新的 --version 更新相应基线。新建或移除模块需要单独核对清单。
+[modules.json](modules.json) 按实体目录和功能文件记录版本与摘要。普通检查遇到变化会报告模块并退出失败。只核对指定改动时可以使用 `--allow=模块名`，locked 项还需对应的 `--unlock=模块名`。完成预览和测试后，附加 `--record --version=新版本号` 更新受影响模块的基线。新增或移除模块需要单独核对清单。

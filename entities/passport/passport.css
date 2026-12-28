@@ -1,0 +1,128 @@
+/* The dialog covers the desk so the cover can start at its actual position. */
+#viewer.passport {
+  inset:0; width:100%; max-width:none; height:100%; max-height:none;
+  overflow:hidden; filter:none; animation:none; --lift:0;
+}
+#viewer.passport::backdrop { background:none; backdrop-filter:none; }
+#viewer.passport #inside {
+  display:grid; place-items:center; width:100%; height:100%; background:none;
+}
+#viewer.passport #inside::before {
+  content:""; position:absolute; inset:0; pointer-events:none;
+  background:#1c10079e; opacity:var(--lift); will-change:opacity;
+}
+#viewer.passport #close {
+  top:max(1rem,env(safe-area-inset-top)); right:max(1rem,env(safe-area-inset-right));
+  opacity:var(--lift);
+}
+.pass-book {
+  position:relative; width:min(95vw,111dvh,52rem); aspect-ratio:610 / 405;
+  transform-origin:75% 50%; perspective:min(240vw,280dvh,132rem);
+  container-type:inline-size; pointer-events:none; will-change:transform;
+  --leather:#183532;
+  --paper-ink:#193b36;
+}
+.pass-leaf,.pass-record { position:absolute; inset:0 0 0 50%; }
+.pass-leaf {
+  transform-origin:0 50%; transform-style:preserve-3d;
+  will-change:transform;
+}
+#viewer.passport[data-fold="dragging"] { cursor:grabbing; touch-action:none; }
+#viewer.passport[data-fold="dragging"] .pass-book * { cursor:grabbing; }
+#viewer .pass-leaf figure,.pass-lining {
+  position:absolute; inset:0; width:100%; height:100%;
+  -webkit-backface-visibility:hidden; backface-visibility:hidden;
+}
+#viewer .pass-leaf figure {
+  overflow:hidden;
+}
+#viewer .pass-leaf figure::after {
+  content:""; position:absolute; inset:0; background:#150d05;
+  opacity:calc(.26 * var(--shade));
+}
+.pass-leaf canvas {
+  transform-origin:top;
+  transform:scaleY(calc(1 + .048 * var(--page-edge)));
+}
+.pass-lining,.pass-record {
+  pointer-events:auto;
+  color:var(--paper-ink); font-weight:400;
+  background-color:#fbe7be;
+  background-image:linear-gradient(var(--direction),#2a170ac4,#78471745 2.6%,#a1703922 7%,transparent 17%),
+    url("../../art/stationery.webp");
+  background-size:100% 100%;
+  border:.91cqw solid var(--leather);
+  outline:1px solid #291a0e;
+}
+.pass-lining {
+  --direction:to left;
+  transform:rotateY(180deg); border-right:0;
+  text-align:center; touch-action:none; cursor:grab; user-select:none;
+  -webkit-user-select:none; -webkit-tap-highlight-color:transparent;
+}
+.pass-lining:active { cursor:grabbing; }
+.pass-lining::after {
+  position:absolute; content:""; inset:0; background:#351905;
+  opacity:calc(.28 * var(--shade)); pointer-events:none;
+}
+.pass-lining:focus-visible { outline:3px double #ffda86; }
+.pass-brand,.pass-mountain,.pass-entry,.pass-fold { position:absolute; display:block; }
+.pass-brand {
+  left:0; right:0; top:16%; color:var(--paper-ink);
+  font-size:3.95cqw; font-style:italic; letter-spacing:-.04em;
+}
+.pass-mountain {
+  top:29%; left:10%; width:80%; aspect-ratio:2.02;
+  background:url("../../art/original.webp") 46.8% 39.6% / 470% auto no-repeat;
+  mask-image:linear-gradient(transparent 1%,#000 9% 84%,transparent 98%),
+    radial-gradient(ellipse 62% 62%,#000 57%,transparent 90%);
+  mask-composite:intersect;
+  mix-blend-mode:multiply; transform:rotate(-1.8deg);
+}
+.pass-entry {
+  top:62%; left:19%; width:62%; display:flex; align-items:center; justify-content:center; gap:1.2cqw;
+  padding:1cqw; transform:rotate(-8deg); border:.36cqw solid;
+  border-radius:1.2cqw; outline:1px solid; outline-offset:-.86cqw;
+  color:#a03b27; opacity:.85; mix-blend-mode:multiply;
+  font:600 1.74cqw/1.45 Georgia,serif; text-transform:uppercase; letter-spacing:.18em;
+}
+.pass-entry img { width:7.3cqw; height:auto; border-radius:50%; mix-blend-mode:multiply; }
+.pass-entry time { display:block; font:600 2.08cqw/1.4 monospace; letter-spacing:.03em; }
+.pass-fold { left:0; right:0; bottom:12%; color:#664528; font-size:max(11px,1.8cqw); }
+.pass-lining:hover .pass-fold { color:var(--red); text-decoration:underline; text-underline-offset:.3em; }
+.pass-record {
+  --direction:to right;
+  touch-action:pan-y;
+  border-left:0;
+  padding:0 6.3cqw;
+  border-right:1.1cqw double var(--leather);
+}
+.pass-record::after {
+  content:""; position:absolute; inset:0; pointer-events:none;
+  background:linear-gradient(90deg,#3219079c,transparent); opacity:var(--shade);
+}
+.pass-head {
+  display:flex; justify-content:space-between; align-items:baseline;
+  margin-top:18%; border-bottom:1px solid #7356328c; padding-bottom:1.2cqw;
+  color:#714722; font-size:max(10px,1.7cqw); text-transform:uppercase; letter-spacing:.18em;
+}
+#viewer .pass-record h2 { font:italic 7.2cqw/1.08 var(--book); margin-top:2cqw; }
+.pass-record dl { margin:3.4cqw 0 2.5cqw; }
+.pass-record dt { color:#80512b; font-size:max(10px,1.8cqw); letter-spacing:.075em; }
+.pass-record dd { font:3.75cqw/1.34 var(--book); margin:0 0 1.9cqw; }
+.pass-record .go { padding:1.5cqw 0; font-size:max(12px,2.25cqw); }
+.pass-number { position:absolute; bottom:8%; left:0; right:0; text-align:center; color:#795739; font-size:1.55cqw; }
+@media(max-width:440px),(max-height:375px) {
+  .pass-head { margin-top:14%; padding-bottom:.65cqw; }
+  .pass-record dl { margin:2.4cqw 0 .5cqw; }
+  .pass-record .go { padding:2cqw 0; }
+  .pass-number { display:none; }
+  .pass-fold { bottom:10%; }
+}
+#viewer.passport:not([data-fold="open"]) .paper-tools { visibility:hidden; }
+.pass-lining .ink-layer,.pass-record .ink-layer { position:absolute; inset:0; z-index:2; }
+#viewer canvas.ink-layer { width:100%; height:100%; pointer-events:none; mix-blend-mode:multiply; }
+#viewer canvas.ink-layer.using { cursor:crosshair; pointer-events:auto;touch-action:none; }
+@media (max-aspect-ratio:3/2) {
+  #viewer.passport .paper-tools { bottom:max(3dvh, env(safe-area-inset-bottom)); }
+}

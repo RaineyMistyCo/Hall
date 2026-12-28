@@ -1,0 +1,103 @@
+/* The brass pull stays clear of the paper. The pocket only opens on demand. */
+#dock {
+  position:fixed;z-index:2; bottom:max(-2px,env(safe-area-inset-bottom)); left:50%; width:max-content;
+  transform:translateX(-50%); display:flex; align-items:center; padding:.18rem 1.25rem;
+  border:2px solid #46260f; border-radius:.65rem .65rem .12rem .12rem;
+  background:linear-gradient(115deg,#c89250,#ffe6a5 24%,#ce8c43 48%,#ffdfa1 78%,#a06329);
+  box-shadow:0 -2px 4px #40170070,1px 2px 1px #fee0a4 inset,0 0 0 4px #62301133 inset;
+  transition:box-shadow .16s;
+}
+#dock button {
+  display:flex; gap:.42rem; align-items:center; justify-content:center;
+  min-height:2.55rem; padding:0 .8rem;
+  font-size:1rem; letter-spacing:.1em; font-weight:bold; text-shadow:0 1px #fff8bc;
+}
+#dock:before,#dock:after {
+  position:absolute; content:""; width:7px; height:7px; border-radius:100%;
+  background:linear-gradient(52deg,#a85e23 40%,#653510 40% 60%,#d9a85b 60%);
+  border:1px solid #794116; box-shadow:1px 1px #ffecb2;
+}
+#dock:before { left:10px; } #dock:after { right:10px; }
+#drawer {position:relative;}
+#drawer:before {content:"";position:absolute;left:0; height:1.45rem; border-left:1px solid #805328; box-shadow:1px 0 #ffe5a8;}
+body:has(#viewer[open]) #dock {visibility:hidden;}
+#drawer i { width:.44rem; height:.44rem; transform:translateY(2px) rotate(45deg); border:solid currentColor; border-width:2px 0 0 2px; }
+#dock button:focus-visible {outline-offset:-3px;}
+#dock.receiving,#inventory.receiving { box-shadow:0 0 0 3px #ffefb5,0 0 24px 8px #ffca58; }
+#tally:empty {display:none;}
+#tally,.slot b {
+  color:#fff1cc; background:#892f1d; text-shadow:none; letter-spacing:0;
+  font:600 .84rem/1.32rem Georgia; border-radius:1rem; min-width:1.32rem;
+}
+#inventory {
+  --gold:#f0d395; --rule:#ccac6c73;
+  position:fixed; left:50%; bottom:calc(3.45rem + env(safe-area-inset-bottom)); z-index:3;
+  transform:translateX(-50%); width:min(38rem,96vw);
+  color:#ffedc7; border:2px solid #40210f; border-radius:.8rem; padding:.45rem 1rem;
+  background:repeating-linear-gradient(111deg,#fff3 0 0,transparent 0 2px,#050f0b09 2px 3px),
+    radial-gradient(ellipse at 50% 5%,#365248,#1d3834 76%,#152d28);
+  box-shadow:inset 0 0 0 2px #b99554,inset 0 0 0 5px #172d27,inset 0 0 0 6px #dfc08275,
+    0 12px 35px #200d0099,0 2px 6px #1c0900bb;
+}
+#inventory:not([hidden]) { animation:pocket-open .18s ease-out; }
+@keyframes pocket-open { from {opacity:0;transform:translate(-50%,10px);} }
+#inventory.unpacking {opacity:.23;}
+#inventory header,#shelf-tabs,#empty,#pockets.detail {display:flex; align-items:center;}
+#inventory header { gap:.5rem; border-bottom:1px solid var(--rule); }
+#inventory header button {min-height:2.8rem;min-width:2.4rem; color:#e4d4b6;}
+#shelf-tab,#table-tab { padding:.25rem .8rem; }
+#inventory header [aria-pressed=true] {color:var(--gold);box-shadow:0 2px var(--gold);}
+#inventory header small {font:italic .93rem Georgia;color:var(--gold); margin-left:.26rem;}
+#shelf-undo {margin-left:auto; display:grid;place-content:center;}
+#shelf-close {font:1.75rem/1 Georgia;}
+#shelf-hint { border-top:1px solid var(--rule);text-align:center; padding:.52rem 0; font-size:.84rem;color:#ecdabc; }
+#inventory button:enabled:hover { color:#fff9df; }
+#inventory button:focus-visible {outline-offset:-3px;outline-color:var(--gold);}
+#empty { gap:1.4rem; justify-content:center; padding:1.65rem .4rem; }
+#empty strong { display:block; font-size:1.15rem; font-weight:400; letter-spacing:.08em; }
+#empty button,#pockets.detail button { color:var(--gold); font-size:.93rem; padding:.6rem 0; text-decoration:underline; text-underline-offset:.3em; }
+#pockets {
+  max-height:min(42dvh,21rem); overflow:auto; overscroll-behavior:contain;
+  scrollbar-color:#b99a5a transparent; scrollbar-width:thin;
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(5.4rem,1fr));
+  padding:.6rem 0; gap:.35rem;
+}
+#pockets:empty {display:none;}
+#pockets.collection {display:flex;justify-content:safe center;overflow-x:auto; }
+#pockets.collection .slot {flex:0 0 clamp(6.2rem,24vw,9rem); touch-action:pan-x;}
+#pockets.collection .icon {height:clamp(5rem,17dvh,9rem);}
+#pockets.detail {justify-content:center;gap:2rem;}
+#pockets.detail strong { display:block; font-weight:400; }
+#pockets.detail canvas { max-width:48%;height:min(30dvh,15rem);cursor:grab;touch-action:none; }
+#inventory canvas,.unpack-preview {object-fit:contain;filter:drop-shadow(1px 4px 3px #1108007a);}
+.slot {position:relative; padding:.45rem .25rem; font-size:.88rem; border-radius:.32rem; }
+.slot:hover,.slot:focus-visible {background:#ffe2a111;}
+.slot[data-take] {cursor:grab;touch-action:pan-y;}
+.slot[data-take] .icon,.slot[data-group] .icon {touch-action:none;}
+.collection .slot[data-take] .icon {touch-action:pan-x;}
+.slot b {position:absolute;right:.22rem;top:.22rem;box-shadow:0 0 0 1px var(--gold);}
+.icon {display:grid; place-items:center; height:4.35rem; margin-bottom:.42rem;}
+.icon canvas {
+  width:90%;height:100%;min-height:0;min-width:0;grid-area:1/1;transition:transform .18s;
+}
+.icon {grid-template-rows:100%;grid-template-columns:100%;}
+.icon canvas:first-child:not(:last-child) {transform:rotate(-12deg) translate(-13%,-2%);}
+.icon canvas:last-child:not(:only-child) {transform:rotate(9deg) translateX(11%);}
+.icon.round canvas:first-child:not(:last-child) {transform:translate(-12%,-5%) scale(.84);}
+.icon.round canvas:last-child:not(:only-child) {transform:translate(10%,7%) scale(.84);}
+.slot:hover .icon canvas:last-child {transform:translateY(-4px) rotate(3deg);}
+.unpack-preview {position:fixed;top:0;left:0;z-index:4;pointer-events:none;max-width:30vw;max-height:27vh;}
+@media (max-width:530px){
+  #inventory {padding-inline:.75rem;}
+  #shelf-hint {font-size:.78rem;}
+  #pockets {grid-template-columns:repeat(4,minmax(0,1fr));}
+  #pockets.detail {gap:.8rem;}
+  .icon {height:3.65rem;}
+  #dock button {padding:0 .65rem; font-size:.94rem;}
+}
+@media (max-height:470px){
+  #pockets {max-height:36dvh;}
+  #empty {padding:.45rem;}
+  #shelf-hint {padding:.25rem 0;}
+  #pockets.collection .icon,.icon {height:3.8rem;}
+}

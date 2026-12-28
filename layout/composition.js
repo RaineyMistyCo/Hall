@@ -52,15 +52,4 @@
     if(h<570 && !portrait) { base.clip.y-=38; base.gear.y-=14; }
     return {base,scale,width,height,portrait};
   };
-  Hall.localPoint = (item,p) => {
-    const dx=(p.x-item.x)/item.size, dy=(p.y-item.y)/item.size;
-    const cos=Math.cos(item.angle),sin=Math.sin(item.angle);
-    return {x:dx*cos+dy*sin+item.w/2,y:dy*cos-dx*sin+item.h/2};
-  };
-  Hall.globalPoint = (item,p) => {
-    const dx=(p.x-item.w/2)*item.size,dy=(p.y-item.h/2)*item.size;
-    return {x:item.x+dx*Math.cos(item.angle)-dy*Math.sin(item.angle),
-            y:item.y+dy*Math.cos(item.angle)+dx*Math.sin(item.angle)};
-  };
-  Hall.clamp = clamp;
 })();

@@ -1,0 +1,53 @@
+// Change the cast, not the production desktop. The test intercepts only the
+// entry scripts, registering a new page with no authored pose or custom handler.
+const fs=require('node:fs');
+const path=require('node:path');
+const assert=require('node:assert/strict');
+const {chromium}=require('playwright');
+const read=f=>fs.readFileSync(f,'utf8');
+const ids=['passport','book','card','map','gear','copper','penny','stamp','pad','pencil',
+  'leaf','lens','note','clip','ticket','train','lake','mill'];
+const quote='["\'\x60]';
+const itemName=new RegExp(quote+'('+ids.join('|')+')'+quote);
+for(const f of fs.globSync(['desktop/*.js','app.js','inventory/inventory.js'])){
+  assert.doesNotMatch(read(f),itemName,f+' knows an entity by name');
+}
+for(const f of fs.globSync(['entities/**/*.js','properties/*.js'])){
+  assert.doesNotMatch(read(f),/\b(?:desk|inventory|localStorage)\.\w|\b(?:Hall|H)\.entities\.get\(/,f+' depends on a container');
+}
+const fixture=`
+  Hall.shapes.piece('test-paper','测试纸',230,180,Hall.shapes.deckle(230,180),
+    c=>c.fillRect(0,0,230,180),{properties:{movable:true,stampable:true,storable:true}});
+`;
+(async()=>{
+  const browser=await chromium.launch({channel:'msedge'});
+  try{
+    const page=await browser.newPage({viewport:{width:1672,height:941}});
+    const errors=[];
+    page.on('pageerror',e=>errors.push(String(e)));
+    page.setDefaultTimeout(3500);
+    await page.route('**/entities/passport/passport.js*',route=>route.fulfill({contentType:'application/javascript',body:fixture}));
+    await page.goto(path.resolve('index.html'));
+    await page.waitForSelector('body.ready');
+    assert(await page.evaluate(()=>!Hall.entities.has('passport') && Hall.entities.has('test-paper')));
+    await page.locator('#inventory-toggle').click();
+    await page.locator('[data-take=test-paper]').click();
+    await page.locator('#shelf-close').click();
+    const paper=page.locator('[data-id=test-paper]');
+    const state=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('rm.hall.desk.1')).items.find(i=>i.id==='test-paper'));
+    await paper.press('ArrowLeft');
+    await paper.press(']');
+    assert((await state()).dx<0);
+    assert.equal((await state()).turn,0);
+    await page.mouse.click(1281,677);await page.mouse.click(825,473);
+    assert.equal((await state()).marks.length,1);
+    await page.locator('#put-down').click();
+    await page.reload();await page.waitForSelector('body.ready');
+    assert(await paper.isVisible());
+    assert(await page.evaluate(()=>Hall.entities.get('test-paper').marks.length===1));
+    await paper.press('s');
+    assert((await state()).stored);
+    assert.deepEqual(errors,[]);
+    console.log('Hall OK: removed passport, inserted isolated paper, moved, refused rotation, stamped, restored, stored.');
+  }finally{await browser.close();}
+})();

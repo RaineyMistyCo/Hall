@@ -14,25 +14,58 @@
   <link rel="preload" as="image" href="art/cards.webp">
   <link rel="preload" as="image" href="art/book.webp">
   <link rel="preload" as="image" href="art/stationery.webp">
-  <link rel="stylesheet" href="modules/inspection/inspection.css?v=1d6b2f7da2b0">
-  <link rel="stylesheet" href="hall.css?v=138955fba2a0">
-  <link rel="stylesheet" href="modules/passport/passport.css?v=a8a7d88b2656">
+  <link rel="stylesheet" href="core/view.css?v=c0cea569be59">
+  <link rel="stylesheet" href="hall.css?v=dd43a37f58a6">
+  <link rel="stylesheet" href="properties/page-tools.css?v=9a3b77cbdc22">
+  <link rel="stylesheet" href="entities/card/card.css?v=6144ea22bbca">
+  <link rel="stylesheet" href="entities/ticket/ticket.css?v=16a4742197e7">
+  <link rel="stylesheet" href="entities/postcards/postcards.css?v=21e461fffc40">
+  <link rel="stylesheet" href="entities/map/map.css?v=fbb24ceae8cd">
+  <link rel="stylesheet" href="entities/passport/passport.css?v=7617296e462c">
+  <link rel="stylesheet" href="entities/book/book.css?v=b4443c9e545e">
+  <link rel="stylesheet" href="inventory/inventory.css?v=ed18781a14e1">
   <script>
     document.documentElement.classList.add('loading');
     setTimeout(() => document.documentElement.classList.remove('loading'), 6500);
   </script>
-  <script defer src="modules/objects/registry.js?v=46e0580729f3"></script>
-  <script defer src="modules/objects/papers.js?v=eab04b83847e"></script>
-  <script defer src="modules/objects/tools.js?v=8333aa3759fe"></script>
-  <script defer src="modules/objects/keepsakes.js?v=063463def2dd"></script>
-  <script defer src="layout/composition.js?v=c6ed35feaf28"></script>
-  <script defer src="modules/renderer/marks.js?v=74ac26eab95c"></script>
-  <script defer src="modules/renderer/scene.js?v=bc044cd25a43"></script>
-  <script defer src="modules/interaction/arrangement.js?v=7e2b2a498445"></script>
-  <script defer src="modules/interaction/desk.js?v=0f1b74157a6a"></script>
-  <script defer src="modules/passport/passport.js?v=94c9ff18fb3b"></script>
-  <script defer src="modules/inspection/inspection.js?v=02cae408d0a8"></script>
-  <script defer src="app.js?v=0c91fc668fed"></script>
+  <script defer src="core/entity.js?v=8f9e1975e7ad"></script>
+  <script defer src="core/properties.js?v=ce495a09ef85"></script>
+  <script defer src="core/art.js?v=316b2d7dc208"></script>
+  <script defer src="core/view.js?v=5122b0446f3f"></script>
+  <script defer src="properties/marks.js?v=c708e8c83a60"></script>
+  <script defer src="properties/movable.js?v=76d428a12d22"></script>
+  <script defer src="properties/rotatable.js?v=cc9950d3e974"></script>
+  <script defer src="properties/storable.js?v=ce9e57d38cfc"></script>
+  <script defer src="properties/stampable.js?v=1b2905ca1d45"></script>
+  <script defer src="properties/writable.js?v=be69c910cf28"></script>
+  <script defer src="properties/erasable.js?v=efd0215c5629"></script>
+  <script defer src="properties/page-tools.js?v=8d0cd0a92777"></script>
+  <script defer src="entities/card/card.js?v=a834e2c214f7"></script>
+  <script defer src="entities/passport/passport.js?v=82c7fe8acc5d"></script>
+  <script defer src="entities/postcards/postcards.js?v=73f35718a02d"></script>
+  <script defer src="entities/map/map.js?v=b4bfd3cb5c64"></script>
+  <script defer src="entities/book/book.js?v=3ebbce7ca108"></script>
+  <script defer src="entities/note/note.js?v=9d5b55fdbe4d"></script>
+  <script defer src="entities/ticket/ticket.js?v=af548f03380a"></script>
+  <script defer src="entities/pencil/pencil.js?v=e1147b89f379"></script>
+  <script defer src="entities/stamp/stamp.js?v=7abee9b4ebb0"></script>
+  <script defer src="entities/pad/pad.js?v=fa9885a00ba1"></script>
+  <script defer src="entities/clip/clip.js?v=1716e677a8c2"></script>
+  <script defer src="entities/lens/lens.js?v=36a1f72c82b5"></script>
+  <script defer src="entities/leaf/leaf.js?v=85da35fe8f70"></script>
+  <script defer src="entities/coins/coins.js?v=63f515c25ff7"></script>
+  <script defer src="entities/gear/gear.js?v=a1023ffe855c"></script>
+  <script defer src="layout/composition.js?v=ce4371da800f"></script>
+  <script defer src="core/history.js?v=888c46287451"></script>
+  <script defer src="desktop/spatial.js?v=63838c7ec31d"></script>
+  <script defer src="desktop/placement.js?v=ceace8ca1bc3"></script>
+  <script defer src="desktop/renderer.js?v=423389158323"></script>
+  <script defer src="desktop/desktop.js?v=a34f48eb970f"></script>
+  <script defer src="desktop/interaction.js?v=46ea04108404"></script>
+  <script defer src="desktop/keyboard.js?v=c4efc93b5b13"></script>
+  <script defer src="inventory/groups.js?v=4f1b82381b5a"></script>
+  <script defer src="inventory/inventory.js?v=3795accf7ac7"></script>
+  <script defer src="app.js?v=2adb0cf51fe0"></script>
 </head>
 <body>
   <main>
@@ -40,15 +73,47 @@
     <img id="cover" src="art/original.webp" width="1672" height="941" alt="木桌上的名片、护照、风景明信片、手绘地图、机械鸟手稿和印章">
     <canvas id="desk" aria-hidden="true"></canvas>
     <div id="objects" class="sr" role="group" aria-label="桌上的物件" aria-describedby="keys"></div>
-    <p class="sr" id="keys">回车查看或使用，方向键移动，左右方括号旋转，Esc 放下工具。可在导览中直接打开各个网站。</p>
+    <p class="sr" id="keys">回车查看或使用，方向键移动，左右方括号旋转，S 收纳，I 开关抽屉，Esc 放下工具。可在导览中直接打开各个网站。</p>
     <span id="hover" hidden></span>
     <output id="notice" aria-live="polite"></output>
     <div id="tools" hidden>
       <span id="usage"></span>
+      <button id="switch-tool" hidden></button>
       <button id="undo-mark">撤销</button>
       <button id="put-down">放下</button>
     </div>
-    <button id="drawer" aria-label="书桌导览" aria-haspopup="dialog" hidden><span>导览</span><i></i></button>
+    <div id="dock" hidden>
+      <button id="inventory-toggle" aria-expanded="false" aria-controls="inventory" aria-label="抽屉" title="抽屉 · 拖入物品收纳 (I)">
+        <svg viewBox="0 0 32 32" width="27" height="27" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 7V5a4 3 0 0 1 8 0v2M5 14V9q0-3 3-3h16q3 0 3 3v5l-8 4h-6zM5 12 4 25q0 3 3 3h18q3 0 3-3l-1-13M10 17v7m12-7v7"/>
+          <rect x="13" y="15" width="6" height="6" rx="1" fill="#f7d28e"/>
+        </svg>
+        <span>抽屉</span><b id="tally"></b>
+      </button>
+      <button id="drawer" aria-label="书桌导览" aria-haspopup="dialog"><span>导览</span><i></i></button>
+    </div>
+    <section id="inventory" hidden aria-label="物品收纳">
+      <header>
+        <div id="shelf-tabs">
+          <button id="shelf-tab">抽屉 <small id="stored-count"></small></button>
+          <button id="table-tab">桌面 <small id="desk-count"></small></button>
+        </div>
+        <button id="pocket-back" hidden></button>
+        <button id="shelf-undo" disabled aria-label="撤销上一步" title="撤销">
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 3-5 5 5 5M2 8h10a4.5 4.5 0 0 1 0 9H9"/></svg>
+        </button>
+        <button id="shelf-close" aria-label="收起抽屉">×</button>
+      </header>
+      <div id="empty">
+        <svg width="86" height="65" viewBox="0 0 86 65" aria-hidden="true" fill="none" stroke="#e6c381" stroke-width="1.4" stroke-linejoin="round">
+          <g transform="rotate(-15 40 36)"><rect x="10" y="9" width="47" height="39" rx="2"/><path d="M15 37 32 20l10 11 8-8"/><circle cx="21" cy="19" r="4"/></g>
+          <g transform="rotate(12 50 39)"><rect fill="#213e37" x="21" y="17" width="57" height="38" rx="1"/><path d="M21 18 49 39 78 18M21 54l21-20m36 20L57 34"/><circle cx="49" cy="38" fill="#a34529" r="6"/></g>
+        </svg>
+        <div><strong>抽屉还是空的</strong><button id="pick-items">挑几件物品收起来  →</button></div>
+      </div>
+      <div id="pockets"></div>
+      <footer id="shelf-hint"></footer>
+    </section>
     <section id="directory" aria-label="书桌导览">
       <div class="kicker">RaineyMisty &amp; Co.   /   Hall</div>
       <h2>书桌导览</h2>
@@ -61,7 +126,7 @@
         <a id="contact" href="mailto:tic128@pitt.edu"><span>Contact</span>联系我</a>
       </nav>
       <div id="help" hidden>
-        <p>轻点翻看，拖动摆放。双指旋转，或按住 Shift 拖动。捏住护照右缘向左翻，向右滑合上。点印章、铅笔或放大镜即可使用。把回形针拖到两张纸重叠处，可以夹住它们。</p>
+        <p>轻点翻看，拖动摆放。双指旋转，或按住 Shift 拖动。捏住护照右缘向左翻，向右滑合上。点印章、铅笔或放大镜即可使用。把回形针拖到两张纸重叠处，可以夹住它们。拖到背包图标收纳，也可以在抽屉的「桌面」中点选。按 I 开关抽屉，选中物品按 S 收纳。</p>
         <div class="actions"><button id="undo">撤销上一步</button><button id="reset">整理桌面</button></div>
         <small>摆放和笔迹只保存在当前浏览器。整理后可撤销。</small>
       </div>
