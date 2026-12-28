@@ -39,9 +39,10 @@
   };
   function sprite(object,art,paint) {
     const bitmap=document.createElement('canvas');
-    bitmap.width=object.w*2; bitmap.height=object.h*2;
+    const scale=object.artScale??2;
+    bitmap.width=object.w*scale; bitmap.height=object.h*scale;
     const c=bitmap.getContext('2d');
-    c.scale(2,2);
+    c.scale(scale,scale);
     c.clip(object.path,'evenodd');
     c.imageSmoothingQuality='high';
     paint.call(object,c,art);
@@ -77,7 +78,7 @@
   // Zoomed views reuse the real face canvas. Only thumbnails get a new bitmap.
   H.picture=(item,canvas=document.createElement('canvas'),limit=Infinity)=>{
     const [w,h]=item.crop || [item.w,item.h];
-    const ratio=Math.min(2,limit/Math.max(w,h));
+    const ratio=Math.min(item.artScale??2,limit/Math.max(w,h));
     canvas.width=Math.round(w*ratio);
     canvas.height=Math.round(h*ratio);
     canvas.removeAttribute('style');

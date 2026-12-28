@@ -32,7 +32,8 @@
       const items=[...desk.items,...inventory.items].map((item,index)=>{
         const base=origin(item);
         const {marks,reverse,...state}=item.state;
-        return {id:item.id,stored:index>=desk.items.length || (desk.layout.base[item.id]?undefined:false),
+        const startsOnDesk=desk.layout.base[item.id] && !base.initial?.stored;
+        return {id:item.id,stored:index>=desk.items.length || (startsOnDesk?undefined:false),
           dx:(item.x-base.x)/width,dy:(item.y-base.y)/height,turn:item.angle-base.angle,
           joint:anchor && item!==anchor && desk.bundle.includes(item.id)?H.localPoint(item,anchor):undefined,
           marks,reverse,state:Object.keys(state).length?state:undefined};
@@ -51,7 +52,11 @@
         if(!all.delete(record?.id))continue;
         const item=entities.get(record.id);
         const pos=origin(item);
-        const {dx=0,dy=0,turn=0,marks,reverse,state}=record;
+        // Older saves omit "stored" for desk items. Only adopt a new
+        // starting pose for an untouched item, never one a visitor placed.
+        const initial=pos.initial && record.stored===undefined && !record.dx && !record.dy && !record.turn;
+        const {dx=0,dy=0,turn=0,stored}=initial?pos.initial:record;
+        const {marks,reverse,state}=record;
         const valid=[dx,dy,turn].every(Number.isFinite);
         item.size=pos.size;
         const bounds=H.positionBounds(item,desk.layout);
@@ -65,7 +70,7 @@
           if(typeof reverse==='boolean')saved.reverse=reverse;
           item.reset(saved);
         }
-        if(item.thumbnail && (record.stored ?? !base[item.id]))inventory.items.push(item);
+        if(item.thumbnail && (stored ?? !base[item.id]))inventory.items.push(item);
         else desk.items.push(item);
       }
       inventory.repack();

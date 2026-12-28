@@ -59,6 +59,9 @@ const fixture=`
     assert(await page.evaluate(()=>Hall.entities.get('test-paper').marks.length===1));
     // A rigid cover blocks the edge. The flat fixture can be clipped even without writing.
     const bundle=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('rm.hall.desk.1')).bundle);
+    const stored=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('rm.hall.desk.1')).items
+      .filter(i=>i.stored).map(i=>i.id));
+    const previous=await stored();
     async function drag(x,y,u,v){
       await page.mouse.move(x,y);await page.mouse.down();
       await page.mouse.move(u,v,{steps:5});await page.mouse.up();
@@ -80,8 +83,7 @@ const fixture=`
     assert.deepEqual(await bundle(),clipped);
     await paper.press('s');
     assert.deepEqual(await bundle(),[],'Storing any sheet releases the whole stack');
-    assert.deepEqual(await page.evaluate(()=>JSON.parse(localStorage.getItem('rm.hall.desk.1')).items
-      .filter(i=>i.stored).map(i=>i.id)),clipped);
+    assert.deepEqual(await stored(),[...previous,...clipped]);
     await page.keyboard.press('Control+z');
     assert.deepEqual(await bundle(),clipped);
     await page.mouse.click(825,556);

@@ -35,6 +35,10 @@
         angle:degrees*Math.PI/180, size:k*stretch
       };
     }
+    // Keep the original pose as the anchor for saved offsets. On first
+    // unpacking, leave the solar portrait clear of the lunar coin.
+    base.penny.initial={stored:true,dx:(portrait?39:5)/width,dy:(portrait?-6:50)/height,
+      turn:(portrait?-15:5)*Math.PI/180};
     // Preserve the small still life around the lighthouse as the viewport changes.
     base.lens.x=base.map.x+107*base.map.size;
     base.lens.y=base.map.y+62*base.map.size;

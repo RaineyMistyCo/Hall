@@ -26,7 +26,7 @@
   </script>
   <script defer src="core/entity.js?v=8f9e1975e7ad"></script>
   <script defer src="core/properties.js?v=a492877eceba"></script>
-  <script defer src="core/art.js?v=e91eb7973bcc"></script>
+  <script defer src="core/art.js?v=3ba97500e938"></script>
   <script defer src="core/view.js?v=5122b0446f3f"></script>
   <script defer src="core/tool-cursor.js?v=febae2e24dd4"></script>
   <script defer src="properties/graphite.js?v=73ada34585df"></script>
@@ -64,13 +64,14 @@
   <script defer src="entities/lens/frame.js?v=1ff940f69439"></script>
   <script defer src="entities/lens/lens.js?v=b1194e39636d"></script>
   <script defer src="entities/leaf/leaf.js?v=d5c866f36f13"></script>
-  <script defer src="entities/coins/coins.js?v=63f515c25ff7"></script>
+  <script defer src="entities/coins/metal.js?v=640b41dacefd"></script>
+  <script defer src="entities/coins/coins.js?v=4cb217783f35"></script>
   <script defer src="entities/gear/gear.js?v=a1023ffe855c"></script>
   <script defer src="entities/ink/cap.js?v=cf54f574e4f5"></script>
   <script defer src="entities/ink/label.js?v=d6dadfd5447b"></script>
   <script defer src="entities/ink/ink.js?v=27260ea9a9c4"></script>
-  <script defer src="layout/composition.js?v=cb1c32c17b45"></script>
-  <script defer src="core/history.js?v=1596da050a9e"></script>
+  <script defer src="layout/composition.js?v=ed30a2e857e1"></script>
+  <script defer src="core/history.js?v=dbf6620c3fad"></script>
   <script defer src="desktop/spatial.js?v=aa7eb195df59"></script>
   <script defer src="desktop/placement.js?v=52e730941792"></script>
   <script defer src="desktop/renderer.js?v=27bc109b4e2d"></script>
@@ -86,7 +87,7 @@
     <h1 class="sr">RaineyMisty &amp; Co. · Tingxu Chen 的书桌</h1>
     <canvas id="desk" aria-hidden="true"></canvas>
     <div id="objects" class="sr" role="group" aria-label="桌上的物件" aria-describedby="keys"></div>
-    <p class="sr" id="keys">回车查看或使用，方向键移动，左右方括号旋转，S 收纳，I 开关抽屉，Esc 放下工具。名片、明信片和车票按回车翻面，按 Tab 选择背面的链接。选中印泥盒时，回车开合。拿着印章时，回车蘸印泥，Shift 加回车在盖内试印，合盖后回车在盖外试印。可在导览中直接打开各个网站。</p>
+    <p class="sr" id="keys">回车查看或使用，方向键移动，左右方括号旋转，S 收纳，I 开关抽屉，Esc 放下工具。硬币、银杏叶和纸片按回车翻面，按 Tab 选择背面的链接。选中印泥盒时，回车开合。拿着印章时，回车蘸印泥，Shift 加回车在盖内试印，合盖后回车在盖外试印。可在导览中直接打开各个网站。</p>
     <span id="hover" hidden></span>
     <output id="notice" aria-live="polite"></output>
     <div id="tools" hidden>
@@ -139,7 +140,7 @@
         <a id="contact" href="mailto:tic128@pitt.edu"><span>Contact</span>联系我</a>
       </nav>
       <div id="help" hidden>
-        <p>拖动物品摆放，双指旋转或按住 Shift 拖动。轻点纸片或银杏叶翻面，夹住时先点回形针松开。点护照翻开，点右页 Profile 访问档案。点手稿拿起，点书外空白处放回。拿起铅笔后，点笔的另一端或滚动滚轮切换书写和擦除。</p>
+        <p>拖动物品摆放，双指旋转或按住 Shift 拖动。轻点硬币、纸片或银杏叶翻面，夹住时先点回形针松开。点护照翻开，点右页 Profile 访问档案。点手稿拿起，点书外空白处放回。拿起铅笔后，点笔的另一端或滚动滚轮切换书写和擦除。</p>
         <p>拖动手稿书页或按左右方向键翻页。第一页往前翻、最后一页往后翻都能合书。合上后书仍在手里，点一下书封或反向拖动就能翻开。点 × 或按 Esc 原样放回桌面，收进抽屉后封面朝上。</p>
         <p>点印章拿起，滚轮转动印纹。可以盖在纸边、两张纸的接缝或银杏叶上。点红色印泥补色，点空桌面侧放，点黄铜托碗放回。空手点盒盖开合，拿着印章可以在盖子两面试印。</p>
         <p>把印章放回托碗，拿起时能看到碗底的浅印。把便笺或车票压在盒盖内侧的印迹上，翻面看看纸背。大纸片会被边沿架住，可以试试合上盒盖，在外侧转印。</p>

@@ -91,6 +91,7 @@ const key='rm.hall.desk.1';
     }),'Keep the reading area clear and the subdued reflection fixed in desk coordinates');
     // The exposed part of the lake postcard can turn while its bottom stays under the card.
     const stack=()=>page.evaluate(()=>[...Hall.entities.values()]
+      .filter(i=>i.element.isConnected && !i.element.parentElement.hidden)
       .sort((a,b)=>a.element.parentElement.style.zIndex-b.element.parentElement.style.zIndex)
       .map(i=>i.id));
     const original=await stack();
@@ -99,7 +100,7 @@ const key='rm.hall.desk.1';
     await page.waitForFunction(key=>JSON.parse(localStorage.getItem(key))?.items
       .some(i=>i.id==='lake' && Math.abs(i.turn-.09)<1e-6),key);
     assert.deepEqual(await stack(),original,'Wheel rotation must preserve the displayed stack');
-    assert.deepEqual(await page.evaluate(key=>JSON.parse(localStorage.getItem(key)).items.map(i=>i.id),key),
+    assert.deepEqual(await page.evaluate(key=>JSON.parse(localStorage.getItem(key)).items.filter(i=>!i.stored).map(i=>i.id),key),
       original,'Wheel rotation must preserve the saved stack');
     await undo();await frames();
     const cd=await page.context().newCDPSession(page);

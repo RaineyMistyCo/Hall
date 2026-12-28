@@ -132,10 +132,10 @@ const key='rm.hall.desk.1';
     const object=id=>page.locator('#objects [data-id="'+id+'"]');
     const shelf=page.locator('#inventory-toggle'),close=page.locator('#shelf-close');
     const stored=()=>page.evaluate(key=>JSON.parse(localStorage.getItem(key)).items
-      .filter(i=>i.stored).map(i=>i.id).sort(),key);
+      .filter(i=>i.stored && ['stamp','tray'].includes(i.id)).map(i=>i.id).sort(),key);
     const together=async()=>{
       assert.deepEqual(await stored(),['stamp','tray']);
-      assert.equal(await page.locator('#pockets .slot').count(),1);
+      assert.equal(await page.locator('[data-take=stamp], [data-take=tray]').count(),1);
       assert.equal(await page.locator('[data-take=tray] canvas').count(),1);
       assert(await page.evaluate(()=>Hall.entities.get('stamp').support===Hall.entities.get('tray')));
     };

@@ -64,9 +64,9 @@
   },
   "core/art": {
     "status": "locked",
-    "version": "2.0.20",
+    "version": "2.0.39",
     "files": {
-      "core/art.js": "e91eb7973bcc0437e503745cfe8530a34ae4624f9c2bddc937687fab4ca04b8d"
+      "core/art.js": "3ba97500e938ddb549cd911403b0e2bd0b996d8197be82141ca4a93260780af5"
     }
   },
   "core/entity": {
@@ -78,9 +78,9 @@
   },
   "core/history": {
     "status": "preserve",
-    "version": "2.0.35",
+    "version": "2.0.39",
     "files": {
-      "core/history.js": "1596da050a9e44bd84c4e50000ca47e34beff3adc75ddf40cbdbb50800469381"
+      "core/history.js": "dbf6620c3fad70991d78bde694b8455f5652a41d8bd18bb3b4c11ad1ee3508e0"
     }
   },
   "core/properties": {
@@ -167,9 +167,12 @@
   },
   "entities/coins": {
     "status": "locked",
-    "version": "2.0.0",
+    "version": "2.0.39",
     "files": {
-      "entities/coins/coins.js": "63f515c25ff7e727f2ff1ef176b23e398cb1515967a602f1f5fff7ebda735cb3"
+      "entities/coins/coins.js": "4cb217783f356f264ba4627fe88bae357f868df223ad4611d98cf4c7158c2b0b",
+      "entities/coins/emblems.webp": "9b7ced5e9f69c3f494173338fe9d337526822114cb6a3d27345648e56d283127",
+      "entities/coins/metal.js": "640b41dacefd80234c82add274ba4bded432ada2010d569c75379a9d7fb31aab",
+      "entities/coins/portraits.webp": "282c3451b39f11aacaaa7d1ab5dde316d243629ffe4ee3c5350368cfb91d66ee"
     }
   },
   "entities/gear": {
@@ -286,9 +289,9 @@
   },
   "index.html": {
     "status": "preserve",
-    "version": "2.0.38",
+    "version": "2.0.39",
     "files": {
-      "index.html": "b632184cb7f4ffacb9535586c80992b8dd4ce3ee31a82261a52d8d9afd375dea"
+      "index.html": "dfe562dab9c705e35068e50622f984ad075c186eed23b3b2b20cade5dfcf346d"
     }
   },
   "inventory/groups": {
@@ -308,16 +311,16 @@
   },
   "layout": {
     "status": "locked",
-    "version": "2.0.31",
+    "version": "2.0.39",
     "files": {
-      "layout/composition.js": "cb1c32c17b4506760e78334b3256390d872b52f2a5d5462efb7fae254a596262"
+      "layout/composition.js": "ed30a2e857e13619721c62afd3e912111af0edde2479095dd3294a5e544a9327"
     }
   },
   "previews": {
     "status": "editable",
-    "version": "2.0.38",
+    "version": "2.0.39",
     "files": {
-      "previews/objects.html": "e13110ff539ef903838953a875731c2bfde9d1d47ce84221bdc417e813bcf15d"
+      "previews/objects.html": "d5d908bf95bb4e7e1dd641060056111bd4ea9537e4c9ddfe5b796db4fcbe91e0"
     }
   },
   "properties/erasable": {
@@ -414,20 +417,21 @@
   },
   "tests": {
     "status": "preserve",
-    "version": "2.0.38",
+    "version": "2.0.39",
     "files": {
       "tests/blot.cjs": "e33c69ccb12e0ed5385ce3a9e812f8c0a6f10c3089da5a4fcbf7f1fb161d2aee",
       "tests/book.cjs": "eb98a77f52cade51c4911fd40d70cbe678ec4d804e27533e95f049cf7832b321",
-      "tests/boundaries.cjs": "8987690a9755fa8e419b16f38b8cced87dabb38b6a19fd1be18b446023b5c4a3",
+      "tests/boundaries.cjs": "50d78538956c00fe6bbacb08574d0822818696782e88bcedf212e1aa79f1bc36",
       "tests/browser.cjs": "9d505d513146af1b535c57a4586cf3c96277886be652418b5b65007af306faae",
       "tests/cache.cjs": "a02bde8a9fb88c9e4027c04e516edd8bd48a9d18ce202cf9e43b3a6673d1058a",
-      "tests/clip.cjs": "55a10d720c4c58499bc549fff58ef55cfeb6ff35c49299c30dd3ea59d71fd7fd",
-      "tests/gestures.cjs": "e65a8972fbc469e5f399df235c3b3c361e196bea5a8dd9fee74828f12d36d561",
+      "tests/clip.cjs": "243e3811a6ddd5d48c94a56545c48344ad840295c118fa6ec551cf2525f092c9",
+      "tests/coins.cjs": "f150e79b07fdaea94afef2750e9c4530fe6522e5f2026f9f5943b9428021b80c",
+      "tests/gestures.cjs": "27a48c839a952d3784deb22d0dd0e4c3437b1a97343d96b5c1006d42e2a8bdfd",
       "tests/ink.cjs": "17960eeb4e3b1b7d3be567ca7d75f105aab5bb34d511024855a89b7226f34e1a",
-      "tests/inventory.cjs": "dd215096100e146dc1347270071210410e000a956705fafc390612acaf1de648",
+      "tests/inventory.cjs": "f31de93f1ea22a97ccf106e0aaa0f8349e8dc7114c0df7bcef70151a41cf1df1",
       "tests/pad.cjs": "17ad7d6bbeace8a91245e3dd641ef796b4b2cbd167da8357c4b4b6236467b240",
       "tests/pencil.cjs": "1fb31d98f9b1ef6f704345dfccbea2c863153076b77c97e2bf58bca688a7a962",
-      "tests/press.cjs": "e9d3cad7019330e1623bfac560ca3613360232781c37f17b5c4f28b78b07ef09",
+      "tests/press.cjs": "1125b8c0dcd88e5308894a3f88203e7a39dd5b9682cf63de407f38aacc706ddc",
       "tests/stamp.cjs": "a97f68e8ea2e7790a14fcd1f40739ffd99d9528751e6531d611916cc1f5e805c"
     }
   },

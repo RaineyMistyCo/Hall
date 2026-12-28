@@ -44,12 +44,20 @@ Hall.shapes.piece('memo','信纸',250,160,Hall.shapes.deckle(250,160),c=>{
 - 回形针沿两端的内圈金属丝分别取样，外圈擦边不会夹住。每端从上往下选取露出边缘的 `flat` 物品，遇到遮挡只停止这一端。两端的结果合为一组，同一件只计一次。夹住后纸片与银杏叶暂停翻面，松开后恢复。已朝上的背面链接仍然可用，触摸、键盘和导览都不能强行翻面。
 - 物品可用 `compose(peers)` 按组合成员的真实轮廓生成局部图像和投影参数。组合或布局变化时重新合成，移动、旋转时复用。桌面和放大镜共用合成结果。拿起组合时，所有成员围绕同一个抓取点缩放。
 - 需要保存的物品数据放在 `item.state`，用 `ctx.edit(fn)` 记录可撤销的变化。自定义外观变化后调用 `item.invalidate()`。连续输入在开始时调用 `ctx.remember()`，结束时调用 `ctx.save()`。移动只更新合成图层，铅笔增量追加笔迹。
-- 名片、明信片、车票和银杏叶绑定 [reversible](properties/reversible.js)。各物品自己绘制背面，提供朗读文本和局部坐标中的链接区域。`state.reverse` 决定显示哪面。键盘和指针共用链接，桌面、抽屉、放大镜使用同一张面图。
+- 名片、明信片、车票、银杏叶和硬币绑定 [reversible](properties/reversible.js)。各物品自己绘制背面，提供朗读文本和局部坐标中的链接区域。`state.reverse` 决定显示哪面。键盘和指针共用链接，桌面、抽屉、放大镜使用同一张面图。
 - [银杏叶](entities/leaf/leaf.js)用局部坐标中的叶柄中心线指定 `mirrorAxis`。背面贴图和轮廓沿这条斜轴镜像，翻面时叶扇和投影共用转轴、角度和时序。桌面光源的偏移独立于翻面，侧立时由 `edge` 补出叶柄和叶缘的厚度。两面分别留章，不绑定书写或擦除。
 - 桌面移动时用 `desk.redraw(members)` 指定变化的物品，重排或整体变化时用 `desk.redraw()`。增减或重排物品要替换 `desk.items` 数组，这样渲染器只在顺序变化时重建图层索引。
 - [放大镜](entities/lens/lens.js)用 `underlay.covers` 筛选取样对象，进入或离开镜片的物品都会触发更新。镜内画布单独增强暗线边缘，保留纸面亮度。[镜框与光照](entities/lens/frame.js)将[木纹和黄铜](entities/lens/materials.webp)绘入底图，镜片中央保持透明，边缘反光和镜圈高光按桌面光源绘制。木柄和套环按笔直的柄轴投影光线。
 - 滚轮旋转时保持物品和同组成员原有的叠放顺序，连续旋转同一物品时即时更新角度，停下 250 毫秒后合并写入一次。切换编辑目标或离开页面会提前保存。双指旋转结束后，剩下一指继续拖动即可执行放下操作。
 - 保留旧键 `rm.hall.desk.1`。存档记录顺序、相对坐标、旋转、收纳位置、夹点、两面印迹和各自的状态。加载时跳过已移除的 ID，新增物品按默认位置加入。撤销历史只在内存中，最多 24 步。存储被禁止时仍可操作。
+
+## 日月双币
+
+[硬币实体](entities/coins/coins.js)沿用旧存档的 `copper` 和 `penny`，分别对应日神金币与月神银币。[人像正面](entities/coins/portraits.webp)和[纹章背面](entities/coins/emblems.webp)都按左金右银取图。两张图分别校准外圈，统一投到直径 96 的圆面上。为保留放大镜里的铭文和浮雕，硬币用 `artScale:5` 缓存币面，其他物品默认用 2。
+
+轻点或按回车翻面，滚轮只改变桌面朝向。[金属绘制](entities/coins/metal.js)负责倒角、齿边、翻面动画和投影。两枚币各自保存朝向，翻到一半再点或撤销会从当前角度返回。
+
+[初始构图](layout/composition.js)把金币放在桌上，银币收入「抽屉 → 硬币」。`base.penny.initial` 指定收纳状态和首次取出时相对原坐标的偏移。旧存档中未动过的银币采用这个初始状态，已摆过的银币保留位置和角度。取出后显式保存 `stored:false`，刷新或撤销时按存档恢复。
 
 ## 铅笔
 
@@ -127,6 +135,7 @@ node check-modules.cjs
 node tests/boundaries.cjs
 node tests/browser.cjs
 node tests/clip.cjs
+node tests/coins.cjs
 node tests/gestures.cjs
 node tests/inventory.cjs
 node tests/stamp.cjs
