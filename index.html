@@ -33,7 +33,7 @@
   <script defer src="core/art.js?v=838c7535594d"></script>
   <script defer src="core/view.js?v=5122b0446f3f"></script>
   <script defer src="core/tool-cursor.js?v=d2d00bddd831"></script>
-  <script defer src="properties/marks.js?v=32718dce5b51"></script>
+  <script defer src="properties/marks.js?v=16fb03a4542f"></script>
   <script defer src="properties/movable.js?v=93fa938d2dae"></script>
   <script defer src="properties/rotatable.js?v=cc9950d3e974"></script>
   <script defer src="properties/flat.js?v=b33c44877c87"></script>
@@ -52,24 +52,26 @@
   <script defer src="entities/pencil/pencil.js?v=e1147b89f379"></script>
   <script defer src="entities/stamp/rain-cloud.js?v=a988a8eb01c6"></script>
   <script defer src="entities/stamp/round-wood.js?v=b6d5d077d0a7"></script>
-  <script defer src="entities/stamp/press.js?v=08700d8de86b"></script>
+  <script defer src="entities/stamp/press.js?v=0c6ed60a13a0"></script>
   <script defer src="entities/stamp/stamp.js?v=697530c898e1"></script>
-  <script defer src="entities/pad/pad.js?v=fa9885a00ba1"></script>
+  <script defer src="entities/pad/case.js?v=fb4ccb146804"></script>
+  <script defer src="entities/pad/oil.js?v=c51e4d20c720"></script>
+  <script defer src="entities/pad/pad.js?v=bc94291f835e"></script>
   <script defer src="entities/clip/clip.js?v=3b9cba785690"></script>
   <script defer src="entities/lens/lens.js?v=bfcd1d431664"></script>
   <script defer src="entities/leaf/leaf.js?v=122d2f99b2cb"></script>
   <script defer src="entities/coins/coins.js?v=63f515c25ff7"></script>
   <script defer src="entities/gear/gear.js?v=a1023ffe855c"></script>
-  <script defer src="layout/composition.js?v=a306dd45a21b"></script>
+  <script defer src="layout/composition.js?v=b9f63660768f"></script>
   <script defer src="core/history.js?v=d46bb87132ae"></script>
-  <script defer src="desktop/spatial.js?v=0fe7159c4a76"></script>
-  <script defer src="desktop/placement.js?v=4909806cb5d4"></script>
-  <script defer src="desktop/renderer.js?v=38602812f79c"></script>
-  <script defer src="desktop/desktop.js?v=96358a704f52"></script>
+  <script defer src="desktop/spatial.js?v=e3db2aea8401"></script>
+  <script defer src="desktop/placement.js?v=aaefc3ead88c"></script>
+  <script defer src="desktop/renderer.js?v=d24c4920d238"></script>
+  <script defer src="desktop/desktop.js?v=9859bd7b4f8a"></script>
   <script defer src="desktop/interaction.js?v=180ba5648b24"></script>
-  <script defer src="desktop/keyboard.js?v=aa8f61cf6ab2"></script>
+  <script defer src="desktop/keyboard.js?v=f8df3a3d50b1"></script>
   <script defer src="inventory/groups.js?v=4f1b82381b5a"></script>
-  <script defer src="inventory/inventory.js?v=bb1cee5bc6ce"></script>
+  <script defer src="inventory/inventory.js?v=8a1fb1555531"></script>
   <script defer src="app.js?v=24f155a8c998"></script>
 </head>
 <body>
@@ -77,7 +79,7 @@
     <h1 class="sr">RaineyMisty &amp; Co. · Tingxu Chen 的书桌</h1>
     <canvas id="desk" aria-hidden="true"></canvas>
     <div id="objects" class="sr" role="group" aria-label="桌上的物件" aria-describedby="keys"></div>
-    <p class="sr" id="keys">回车查看或使用，方向键移动，左右方括号旋转，S 收纳，I 开关抽屉，Esc 放下工具。可在导览中直接打开各个网站。</p>
+    <p class="sr" id="keys">回车查看或使用，方向键移动，左右方括号旋转，S 收纳，I 开关抽屉，Esc 放下工具。选中印泥盒时，回车开合。拿着印章时，回车蘸印泥，Shift 加回车在盖内试印，合盖后回车在盖外试印。可在导览中直接打开各个网站。</p>
     <span id="hover" hidden></span>
     <output id="notice" aria-live="polite"></output>
     <div id="tools" hidden>
@@ -131,7 +133,7 @@
       </nav>
       <div id="help" hidden>
         <p>轻点翻看，拖动摆放。双指旋转，或按住 Shift 拖动。捏住护照右缘左滑翻开，向右滑合上。点铅笔或放大镜即可使用。</p>
-        <p>点印章拿起，滚轮转动印纹。可以盖在纸边、两张纸的接缝或银杏叶上。点印泥盒补色，点空桌面侧放，点黄铜托碗放回。</p>
+        <p>点印章拿起，滚轮转动印纹。可以盖在纸边、两张纸的接缝或银杏叶上。点红色印泥补色，点空桌面侧放，点黄铜托碗放回。空手点盒盖开合，拿着印章可以在盖子两面试印。</p>
         <p>让回形针的内圈压住纸边或银杏叶，两端可以各夹一叠。拖动其中任意一件，把回形针对准新的纸边，看到「松手再夹」就能继续夹。轻点回形针松开，再点一次原地夹回。</p>
         <p>拖到背包图标收纳，也可以在抽屉的「桌面」中点选。夹在一起的物品请先松开。按 I 开关抽屉，选中物品按 S 收纳。</p>
         <div class="actions"><button id="undo">撤销上一步</button><button id="reset">整理桌面</button></div>

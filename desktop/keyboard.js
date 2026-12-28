@@ -9,12 +9,14 @@
       button.textContent=item.name;
       button.onfocus=()=>{desk.focus=item;desk.redraw();};
       button.onblur=()=>{desk.focus=null;desk.redraw();};
-      button.onclick=()=>{
+      button.onclick=e=>{
         if(busy())return;
+        const local=item.activationPoint?.(desk.tool,e.shiftKey);
+        const point=local?Hall.globalPoint(item,local):item;
         if(desk.tool){
-          const stroke=desk.applyTool(item,item);
+          const stroke=desk.applyTool(item,point);
           if(stroke)desk.save();
-        }else desk.interact(item,item).tap?.();
+        }else desk.interact(item,point).tap?.();
       };
       button.onkeydown=e=>{
         if(busy() || e.ctrlKey || e.metaKey || e.altKey)return;

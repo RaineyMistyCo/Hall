@@ -71,5 +71,5 @@
     ctx.restore();
     return true;
   }
-  Object.assign(window.Hall,{seal,stampDesign,imprints,printDiameter:107,drawMarks,appendStroke});
+  Object.assign(window.Hall,{seal,stampDesign,imprints,stampCoverage:coverage,printDiameter:107,drawMarks,appendStroke});
 })();

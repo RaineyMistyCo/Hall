@@ -33,9 +33,10 @@
     function top(point,except,extra=0){
       return desk.items.findLast(i=>i!==except && !i.lifted && H.contains(i,point,extra));
     }
-    function contact(item,point){
+    function contact(item,point,surface){
       if(!item)return null;
-      return {surface:item.surface,point:H.localPoint(item,point),angle:item.angle,targetSize:item.size,
+      const local=H.localPoint(item,point);
+      return {surface:surface || H.surfaceAt(item,local),point:local,angle:item.angle,targetSize:item.size,
         scale:(desk.layout.portrait ? .8 : 1)/item.size};
     }
     // Taps and drops share the same geometry. A moving group cannot hit itself.
@@ -52,7 +53,7 @@
     }
     function disk(owner,point,radius,angle){
       const items=desk.items.filter(i=>i!==owner && !i.lifted);
-      return H.diskContacts(items,point,radius,angle).map(({item,mask})=>({...contact(item,point),mask}));
+      return H.diskContacts(items,point,radius,angle).map(({item,surface,mask})=>({...contact(item,point,surface),mask}));
     }
     return {group,raise,join,move,turn,take,place,top,contact,probe,disk};
   };

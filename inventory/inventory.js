@@ -195,6 +195,7 @@
       node.onpointercancel=node.onlostpointercapture=e=>{if(drag?.id===e.pointerId)finish();};
     }
     function add(item){
+      item.onStored?.();
       thumbnails.delete(item);
       inventory.items.push(item);
     }

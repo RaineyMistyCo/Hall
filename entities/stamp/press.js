@@ -58,7 +58,7 @@
       if(seated){item.x=tray.x;item.y=tray.y;}
     };
 
-    const empty='印泥用完了，点印泥盒重新蘸取';
+    const empty='印泥用完了，请蘸红色印泥。盒盖合着时，先放下印章再开盖';
     const dry=()=>item.state.ink<cutoff;
     function imprint(hits,ctx){
       if(dry()){ctx.say(empty);return;}

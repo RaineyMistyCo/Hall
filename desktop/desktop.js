@@ -37,6 +37,7 @@
       return {
         say,link,activate,edit:desk.edit,save:desk.save,remember:desk.remember,coalesce:desk.coalesce,
         tools:()=>desk.items.flatMap(i=>i.tools || []),
+        redraw:()=>redraw([item]),reduced:desk.reduced.matches,
         origin:()=>({
           x:item.x*desk.layout.scale,y:item.y*desk.layout.scale,
           scale:item.size*desk.layout.scale,angle:item.angle

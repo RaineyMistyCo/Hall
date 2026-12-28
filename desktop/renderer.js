@@ -80,8 +80,9 @@
     }
     function face(layer,item,outline,factor,resolution){
       const pad=24/item.size;
+      const top=pad+(item.bleedTop||0);
       const ctx=layer.face.getContext('2d');
-      raster(ctx,-pad,-pad,item.w+pad*2,item.h+pad*2,factor,resolution);
+      raster(ctx,-pad,-top,item.w+pad*2,item.h+top+pad,factor,resolution);
       H.drawBitmap(ctx,item);
       H.drawOverlay(ctx,item);
       if(outline){

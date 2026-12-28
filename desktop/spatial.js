@@ -24,6 +24,9 @@
   };
 
   const ctx=document.createElement('canvas').getContext('2d');
+  // Regions are ordered front to back. The remaining body still occludes
+  // objects below even if it has no interaction of its own.
+  Hall.surfaceAt=(item,{x,y})=>item.regions?.find(r=>ctx.isPointInPath(r.path,x,y))?.surface || item.surface;
   Hall.contains=(item,point,extra=0)=>{
     const {x,y}=Hall.localPoint(item,point);
     if(x < -extra || y < -extra || x > item.w+extra || y > item.h+extra)return false;
@@ -47,12 +50,17 @@
     for(let j=items.length-1;j>=0;j--){
       const item=items[j],p=Hall.localPoint(item,point),r=radius/item.size;
       if(p.x < -r || p.y < -r || p.x>item.w+r || p.y>item.h+r)continue;
+      for(const region of item.regions || [])sample(item,region);
+      sample(item,item);
+    }
+    return contacts;
+    function sample(item,{path,surface}){
       const pos=Hall.localPoint(frame,item),scale=item.size/frame.size;
       brush.clearRect(0,0,n,n);
       brush.save();
       brush.clip(circle);
       brush.translate(pos.x,pos.y);brush.rotate(item.angle-angle);brush.scale(scale,scale);
-      brush.translate(-item.w/2,-item.h/2);brush.fill(item.path,'evenodd');
+      brush.translate(-item.w/2,-item.h/2);brush.fill(path,'evenodd');
       brush.restore();
       const data=brush.getImageData(0,0,n,n).data;
       let visible=false,obscured=false;
@@ -62,8 +70,8 @@
         else{taken[i]=1;visible=true;continue;}
         data[4*i+3]=0;
       }
-      if(!visible)continue;
-      if(!obscured){contacts.push({item});continue;}
+      if(!visible)return;
+      if(!obscured){contacts.push({item,surface});return;}
       // Only a partially hidden surface needs a mask; ordinary marks stay small.
       const spans=[];
       for(let y=0;y<n;y++){
@@ -75,8 +83,7 @@
           spans.push(y,left,x-left);
         }
       }
-      contacts.push({item,mask:{n,spans}});
+      contacts.push({item,surface,mask:{n,spans}});
     }
-    return contacts;
   };
 })();
