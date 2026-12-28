@@ -107,16 +107,16 @@
   },
   "desktop/interaction": {
     "status": "preserve",
-    "version": "2.0.33",
+    "version": "2.0.40",
     "files": {
-      "desktop/interaction.js": "b86f323ced5382b7c33978b3ad73e3245a9f74d59e5b259a09af6ffec8d2562e"
+      "desktop/interaction.js": "86ec2aac3476b136177eead2c7af3ce00f135069f7ba80cd0aae18317d82d40c"
     }
   },
   "desktop/keyboard": {
     "status": "preserve",
-    "version": "2.0.33",
+    "version": "2.0.40",
     "files": {
-      "desktop/keyboard.js": "fd638e4bbaa1365ab2f372da485656d1591befd7305d2cf723e3d11b6097286e"
+      "desktop/keyboard.js": "49a17eb2b7020d2f980620a9312cdad35169f1481762710341eb4e5e48d4ef25"
     }
   },
   "desktop/placement": {
@@ -128,9 +128,9 @@
   },
   "desktop/renderer": {
     "status": "locked",
-    "version": "2.0.37",
+    "version": "2.0.40",
     "files": {
-      "desktop/renderer.js": "27bc109b4e2d707500e548bfcd7b0d8f878b91bec1194f9b82fad87e5e4a62e6"
+      "desktop/renderer.js": "5bfb9b438c9564b5e545e321e35ab509412c9e8d403423c80e28d7a978de0712"
     }
   },
   "desktop/spatial": {
@@ -167,11 +167,11 @@
   },
   "entities/coins": {
     "status": "locked",
-    "version": "2.0.39",
+    "version": "2.0.40",
     "files": {
-      "entities/coins/coins.js": "4cb217783f356f264ba4627fe88bae357f868df223ad4611d98cf4c7158c2b0b",
+      "entities/coins/coins.js": "ae61f65be0d3c5947cba608f10d837fb24bc808f871c8ec2877a3793d8356dc1",
       "entities/coins/emblems.webp": "9b7ced5e9f69c3f494173338fe9d337526822114cb6a3d27345648e56d283127",
-      "entities/coins/metal.js": "640b41dacefd80234c82add274ba4bded432ada2010d569c75379a9d7fb31aab",
+      "entities/coins/metal.js": "e9b60b6dfa0ffaefbcce3f485e67050e5fff9dc457a0f12b33d1a4d7ec5fe767",
       "entities/coins/portraits.webp": "282c3451b39f11aacaaa7d1ab5dde316d243629ffe4ee3c5350368cfb91d66ee"
     }
   },
@@ -289,9 +289,9 @@
   },
   "index.html": {
     "status": "preserve",
-    "version": "2.0.39",
+    "version": "2.0.40",
     "files": {
-      "index.html": "dfe562dab9c705e35068e50622f984ad075c186eed23b3b2b20cade5dfcf346d"
+      "index.html": "21bd4a2dcfda9719002e1fa5636a97e348f312cd5f109c912d561741e8af5fcf"
     }
   },
   "inventory/groups": {
@@ -318,9 +318,9 @@
   },
   "previews": {
     "status": "editable",
-    "version": "2.0.39",
+    "version": "2.0.40",
     "files": {
-      "previews/objects.html": "d5d908bf95bb4e7e1dd641060056111bd4ea9537e4c9ddfe5b796db4fcbe91e0"
+      "previews/objects.html": "51137a38584c66723c01658402580c2b9647f2b2b18e2d229407a8a8ad0f15c9"
     }
   },
   "properties/erasable": {
@@ -417,7 +417,7 @@
   },
   "tests": {
     "status": "preserve",
-    "version": "2.0.39",
+    "version": "2.0.40",
     "files": {
       "tests/blot.cjs": "e33c69ccb12e0ed5385ce3a9e812f8c0a6f10c3089da5a4fcbf7f1fb161d2aee",
       "tests/book.cjs": "eb98a77f52cade51c4911fd40d70cbe678ec4d804e27533e95f049cf7832b321",
@@ -425,7 +425,7 @@
       "tests/browser.cjs": "9d505d513146af1b535c57a4586cf3c96277886be652418b5b65007af306faae",
       "tests/cache.cjs": "a02bde8a9fb88c9e4027c04e516edd8bd48a9d18ce202cf9e43b3a6673d1058a",
       "tests/clip.cjs": "243e3811a6ddd5d48c94a56545c48344ad840295c118fa6ec551cf2525f092c9",
-      "tests/coins.cjs": "f150e79b07fdaea94afef2750e9c4530fe6522e5f2026f9f5943b9428021b80c",
+      "tests/coins.cjs": "b351fe31895beb3842502296c9b34ec8201b9ad03afe435f29661b3f92744015",
       "tests/gestures.cjs": "27a48c839a952d3784deb22d0dd0e4c3437b1a97343d96b5c1006d42e2a8bdfd",
       "tests/ink.cjs": "17960eeb4e3b1b7d3be567ca7d75f105aab5bb34d511024855a89b7226f34e1a",
       "tests/inventory.cjs": "f31de93f1ea22a97ccf106e0aaa0f8349e8dc7114c0df7bcef70151a41cf1df1",

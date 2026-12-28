@@ -193,8 +193,11 @@
         const moved=poseChanged || layer.z!==z || layer.grip!==grip;
         if(poseChanged || regrouped || layer.revision!==item.revision)changed.add(item);
         const reverse=!!item.state.reverse;
-        if(item.flip && !resized && !layer.hidden && reverse!==layer.reverse && !desk.reduced.matches)
-          item.flip(layer.face,layer.shadow,reverse,factor);
+        // An explicit transition can land on the very same side.
+        const flip=item.nextFlip || (reverse!==layer.reverse && item.flip);
+        if(item.nextFlip)item.nextFlip=null;
+        if(flip && !resized && !layer.hidden && !desk.reduced.matches)
+          flip.call(item,layer.face,layer.shadow,reverse,factor,layer.reverse);
         if(repaint && !H.appendStroke(layer.face.getContext('2d'),item,!rebuild))
           face(layer,item,outline,factor,resolution);
         if(moved){

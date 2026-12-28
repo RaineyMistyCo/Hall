@@ -16,6 +16,8 @@
         if(desk.tool){
           const stroke=desk.applyTool(item,point);
           if(stroke)desk.save();
+        }else if(e.shiftKey && item.secondary){
+          item.secondary(desk.context(item));
         }else if(item.setSide){
           if(desk.bundle.includes(item.id))return;
           desk.edit(()=>{desk.raise(item);item.setSide(!item.state.reverse);});

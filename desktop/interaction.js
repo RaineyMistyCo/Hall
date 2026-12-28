@@ -63,6 +63,7 @@
     }
     function begin(g,mode){
       clearTimeout(holdTimer);
+      lastTap=null;
       desk.remember();
       g.action.grab?.();
       g.members=desk.raise(g.item);
@@ -120,7 +121,7 @@
         return;
       }
       const item=top(p) || (touch && top(p,null,8/desk.layout.scale));
-      if(!item){transfer.close();return;}
+      if(!item){lastTap=null;transfer.close();return;}
       const action=interact(item,p);
       active={mode:'pressed',item,action,touch,rotate:e.shiftKey||e.button===2};
       grip(active,e.pointerId,p);
@@ -237,12 +238,19 @@
     }
     function tap({item,action,rotate},e){
       transfer.close();
+      const previous=lastTap;
+      lastTap=null;
       if(rotate)return;
-      if(action.doubleTap && lastTap?.item===item && e.timeStamp-lastTap.time<330){
-        clearTimeout(lastTap.timer);lastTap=null;action.doubleTap();
-      }else if(action.doubleTap){
-        lastTap={item,time:e.timeStamp,timer:setTimeout(()=>action.tap?.(e.pointerType),330)};
-      }else action.tap?.(e.pointerType);
+      // A second tap continues the first action. Never delay a single tap
+      // or leave a timer that could run after the item has been put away.
+      if(action.doubleTap && previous?.item===item && previous.revision===item.revision &&
+        previous.type===e.pointerType && e.timeStamp-previous.time<330 &&
+        Math.hypot(e.clientX-previous.x,e.clientY-previous.y)<(e.pointerType==='touch'?28:16)){
+        action.doubleTap();return;
+      }
+      action.tap?.(e.pointerType);
+      if(action.doubleTap)lastTap={item,revision:item.revision,type:e.pointerType,
+        x:e.clientX,y:e.clientY,time:e.timeStamp};
     }
     function drop(g,e){
       const {item,action}=g;
@@ -282,6 +290,9 @@
       if(g.mode==='drag')drop(g,e);
       desk.save();
     }
+    const forgetTap=()=>{lastTap=null;};
+    document.addEventListener('pointerdown',e=>{if(e.target!==canvas)forgetTap();},true);
+    document.addEventListener('keydown',forgetTap);
     canvas.addEventListener('pointerdown',down);
     canvas.addEventListener('pointermove',motion);
     canvas.addEventListener('pointerup',end);
@@ -299,6 +310,7 @@
     });
     canvas.addEventListener('contextmenu',e=>e.preventDefault());
     canvas.addEventListener('wheel',e=>{
+      forgetTap();
       if(e.ctrlKey||e.metaKey||transfer.busy()||!e.deltaY)return;
       const tool=desk.tool || desk.grab?.tool;
       // A held gesture is transient. It must not change the stored desk pose
