@@ -25,20 +25,52 @@ const key='rm.hall.desk.1';
       for(const [u,v] of points)await mouse.move(u,v,{steps:3});
       await mouse.up({button:'right'});
     }
-    // At either edge only a few pixels of the curved tip overlap the card.
+    async function place(x,y,u,v,expected,preview){
+      await mouse.move(x,y);await mouse.down();await mouse.move(u,v,{steps:4});
+      const hover=page.locator('#hover');
+      if(preview)assert.match(await hover.innerText(),preview);
+      else assert(await hover.isHidden(),'Outer wire alone must not offer to clip');
+      await mouse.up();
+      assert.deepEqual((await state()).bundle,expected,`Drop at ${u},${v}`);
+    }
+    // Each outer wire brushes an edge before the inner hook reaches it.
     const one=['card','clip'];
-    await mouse.move(888,786);await mouse.down();await mouse.move(788,692,{steps:4});
-    assert.match(await page.locator('#hover').innerText(),/1 张/);
-    await mouse.up();
-    assert.deepEqual((await state()).bundle,one,'The double bend can catch one sheet by its rim');
-    await mouse.click(788,692);
-    await drag(788,692,788,241);
-    assert.deepEqual((await state()).bundle,one,'The single bend can catch the opposite edge by its rim');
-    await drag(788,241,748,271);
+    await place(888,786,788,692,[]);
+    await place(788,692,788,672,one,/1 件/);
+    await mouse.click(788,672);
+    await place(788,672,788,241,[]);
+    await place(788,241,788,267,one,/1 件/);
+    await drag(788,267,748,297);
     const moved=await positions();
     assert.equal(moved.card.x,748);assert.equal(moved.card.y,496);
     assert.deepEqual((await state()).bundle,one);
-    await mouse.click(748,271);
+    await mouse.click(748,297);
+    assert.deepEqual((await state()).bundle,[]);
+    await page.locator('#drawer').click();await page.locator('#reset').click();
+    await place(888,786,1030,789,['leaf','clip'],/1 件/);
+    await mouse.click(1030,789);
+    // Only the outer loop overlaps the leaf at the notch between its lobes.
+    await place(1030,789,1070,670,one,/1 件/);
+    await mouse.click(1070,670);
+    await place(1070,670,1000,663,['card','leaf','clip'],/两端共夹 2 件/);
+    await mouse.click(1000,663);
+    await drag(1000,663,75,380);
+    // Opposite hooks span a gap. Each holds two independent layers.
+    await drag(767,185,788,471);
+    await drag(1214,795,788,731);
+    await drag(1000,727,770,703);
+    const both=['card','lake','note','leaf','clip'];
+    await place(75,380,788,645,both,/两端共夹 4 件/);
+    const held=await positions();
+    await drag(770,710,835,680);
+    const shifted=await positions();
+    for(const id of both){
+      assert.equal(shifted[id].x,held[id].x+65,id);
+      assert.equal(shifted[id].y,held[id].y-30,id);
+    }
+    await page.reload();await page.waitForSelector('body.ready');
+    assert.deepEqual((await state()).bundle,both);
+    await mouse.click(853,615);
     assert.deepEqual((await state()).bundle,[]);
     await page.locator('#drawer').click();await page.locator('#reset').click();
     await drag(888,786,75,380);
@@ -56,17 +88,18 @@ const key='rm.hall.desk.1';
     assert.deepEqual((await state()).bundle,bundle,'The single bend can lead after a half turn');
     await mouse.click(1140,704);
     await rotate(1164,680,[1164,728],[1116,728]);
-    await mouse.move(1140,704);await mouse.down();await mouse.move(1140,698);
-    assert.match(await page.locator('#hover').innerText(),/7/);
-    await mouse.up();await frames();
-    assert.deepEqual((await state()).bundle,bundle);
+    // The train postcard spans both hooks until the clip moves closer to the edge.
+    await place(1140,704,1140,698,['mill','card','map','clip'],/3 件/);
+    await mouse.click(1140,698);
+    await place(1140,698,1140,710,bundle,/7 件/);
+    await frames();
     assert(await page.evaluate(()=>{
       const clip=Hall.entities.get('clip');
       window.joinedImage=clip.composite?.bitmap;
       return joinedImage && joinedImage!==clip.bitmap;
     }));
     const before=await positions();
-    await drag(1140,698,990,583);
+    await drag(1140,710,990,595);
     const after=await positions();
     assert.deepEqual((await state()).bundle,bundle);
     for(const id of Object.keys(after)){
@@ -79,7 +112,7 @@ const key='rm.hall.desk.1';
     for(const id of bundle)assert(Math.abs(turned[id].angle-after[id].angle-.09)<.001);
     assert(await page.evaluate(()=>Hall.entities.get('clip').composite.bitmap===joinedImage),'Rigid motion reuses the mask');
     const dock=await page.locator('#inventory-toggle').boundingBox();
-    await drag(990,583,dock.x+dock.width/2,dock.y+dock.height/2);
+    await drag(990,595,dock.x+dock.width/2,dock.y+dock.height/2);
     assert.deepEqual((await state()).bundle,bundle,'Dropping on the drawer must not detach the clip');
     await page.reload();await page.waitForSelector('body.ready');
     await page.setViewportSize({width:390,height:844});await frames();
@@ -102,6 +135,6 @@ const key='rm.hall.desk.1';
     assert.deepEqual((await state()).bundle,bundle);
     assert(await page.evaluate(()=>!!Hall.entities.get('clip').composite));
     assert.deepEqual(errors,[]);
-    console.log('Hall clip OK: both ends, shallow grip, one and seven sheets, drag, rotation, storage, touch, release, undo.');
+    console.log('Hall clip OK: inner hooks, outer misses, leaf, simultaneous stacks, one and seven sheets, drag, rotation, storage, touch, release, undo.');
   }finally{await browser.close();}
 })();

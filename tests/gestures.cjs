@@ -33,8 +33,12 @@ const key='rm.hall.desk.1';
     await page.goto(home);await ready();
     const rest=await shadowOffset('card');
     await shadowOffset('map');
-    assert(await page.evaluate(()=>['card','lake','map','mill','note','ticket','train']
+    assert(await page.evaluate(()=>['card','lake','leaf','map','mill','note','ticket','train']
       .every(id=>Hall.entities.get(id).properties.flat) && !Hall.entities.get('passport').properties.flat));
+    assert(await page.evaluate(()=>{
+      const leaf=Hall.entities.get('leaf');
+      return !leaf.properties.stampable && !leaf.properties.writable && !leaf.properties.erasable;
+    }));
     // The exposed part of the lake postcard can turn while its bottom stays under the card.
     const stack=()=>page.evaluate(()=>[...Hall.entities.values()]
       .sort((a,b)=>a.element.parentElement.style.zIndex-b.element.parentElement.style.zIndex)

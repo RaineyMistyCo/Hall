@@ -174,7 +174,8 @@ const folder=process.argv[2];
     await drag(365,754,830,430);
     await capture('lens');
     await page.keyboard.press('Control+z');
-    await drag(862,824,454,448);
+    // Leave the lower inner hook clear of the train postcard's corner.
+    await drag(862,824,454,462);
     assert.deepEqual((await state()).bundle,['train','card','clip']);
     const joints=async()=> (await state()).items.filter(i=>i.joint).map(i=>i.joint);
     const savedJoints=await joints();

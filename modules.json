@@ -100,9 +100,9 @@
   },
   "desktop/interaction": {
     "status": "preserve",
-    "version": "2.0.7",
+    "version": "2.0.8",
     "files": {
-      "desktop/interaction.js": "43bf527fffd2547aafec7bb150b8c7ec7696402a1f251afa2c5716173181c756"
+      "desktop/interaction.js": "b17e9317cc951dc73d8dc75f8e065c6c00a8a1056e0d9b6645da4fb000475c46"
     }
   },
   "desktop/keyboard": {
@@ -151,9 +151,9 @@
   },
   "entities/clip": {
     "status": "locked",
-    "version": "2.0.7",
+    "version": "2.0.8",
     "files": {
-      "entities/clip/clip.js": "d2299caad67c1a2f508a561246fa29595ae0943f4159724daf9f4804493bcf9f"
+      "entities/clip/clip.js": "e4ddeda3231e3cf4ce33e8a73ae51f9d8ba5018ca1776518e9b77fc326912c0a"
     }
   },
   "entities/coins": {
@@ -172,9 +172,9 @@
   },
   "entities/leaf": {
     "status": "locked",
-    "version": "2.0.0",
+    "version": "2.0.8",
     "files": {
-      "entities/leaf/leaf.js": "85da35fe8f7080b5e8c2b973526866d080701ed60dbe6ae1964f943777ba9f23"
+      "entities/leaf/leaf.js": "6d5f7c7f4c581c5ce2d39a712a049c5aa7dff77f338b97b8dfa2f35fd0d0be2a"
     }
   },
   "entities/lens": {
@@ -253,9 +253,9 @@
   },
   "index.html": {
     "status": "preserve",
-    "version": "2.0.7",
+    "version": "2.0.8",
     "files": {
-      "index.html": "b7b809f1fe2edf873f4a1aeb3a1fc046f6ab487059402a6478dd8eb38f0310f9"
+      "index.html": "e115e825fb7a5646c56db2efe4c88dcd9ede3b924810cde87f7080ac78627c26"
     }
   },
   "inventory/groups": {
@@ -282,9 +282,9 @@
   },
   "previews": {
     "status": "editable",
-    "version": "2.0.7",
+    "version": "2.0.8",
     "files": {
-      "previews/objects.html": "0ab6fe6f2ed64162ec6b9edc89a7ba904511184658e091d81deed085cd90f2fe"
+      "previews/objects.html": "75f0731efdd7de35c017f39c696a90629e016738d14a1ed1ab7a53c6da59fc25"
     }
   },
   "properties/erasable": {
@@ -353,13 +353,13 @@
   },
   "tests": {
     "status": "preserve",
-    "version": "2.0.7",
+    "version": "2.0.8",
     "files": {
       "tests/boundaries.cjs": "e9a1ff615525bb3a50cae2338a0ac09ca2163c7f7f69915049cfd502c43d3838",
-      "tests/browser.cjs": "ff0d8cf55beee7f4e234fa2742c83667e567186935be22e0752d4c0823ce266b",
+      "tests/browser.cjs": "b2ee125e00878cb84a393f09aca3f1f13a79b0ca8201f6569c840d4716296f8b",
       "tests/cache.cjs": "6f37d79958de9ac027c1b15ade6319f4ecc85adea8e8baa07d1e8da520592bbb",
-      "tests/clip.cjs": "030435ee0e76effcd5367aae5120b9e53c2894a081d87932e375f5525ff2504b",
-      "tests/gestures.cjs": "c852d135211a720ae1106e750d385bbcaf0e9d8f955210ceca30eb133b18d3a3",
+      "tests/clip.cjs": "32fcbef105b7cde3d9596e183b277f0bae173a550fcab4dd97bed1e60a79b147",
+      "tests/gestures.cjs": "fab27e3bf4851baa433b36054b5e361854c46459d00dec2a1525801e1e9e0d78",
       "tests/inventory.cjs": "bd0329003444e094888aafd9487f4976599bac329a33b394ff080e054eaa4229"
     }
   },

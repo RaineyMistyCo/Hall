@@ -110,8 +110,10 @@
     }
     function sample(item,probe){
       const point=probe?H.globalPoint(item,probe):item;
+      const points=probe?.points?.map(p=>H.globalPoint(item,p)) || [point];
       const radius=(probe?.radius??0)*item.size;
-      const below=desk.items.filter(i=>i!==item && !i.lifted && H.contains(i,point,radius/i.size));
+      const below=desk.items.filter(i=>i!==item && !i.lifted &&
+        points.some(p=>H.contains(i,p,radius/i.size)));
       return {point,below,hit:desk.contact(below.at(-1),point)};
     }
     function contact({item,action}){
