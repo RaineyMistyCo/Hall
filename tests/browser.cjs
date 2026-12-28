@@ -24,6 +24,31 @@ const folder=process.argv[2];
       await page.mouse.move(x,y);
       await page.mouse.down();await page.mouse.move(u,v,{steps:6});await page.mouse.up();
     }
+    async function enter(p,expectedPose){
+      // Hold startup to check the otherwise very short pre-render frame.
+      let resume;
+      const gate=new Promise(resolve=>{resume=resolve;});
+      await p.route('**/app.js*',async route=>{await gate;await route.continue();},{times:1});
+      try{
+        if(expectedPose)await p.reload({waitUntil:'commit'});
+        else await p.goto(home,{waitUntil:'commit'});
+        await p.waitForSelector('#desk',{state:'attached'});
+        assert.equal(await p.locator('main img[src="art/original.webp"]').count(),0);
+        assert(await p.locator('#desk').isHidden());
+        await p.evaluate(()=>{
+          const observer=new MutationObserver(()=>{
+            if(!document.body.classList.contains('ready'))return;
+            window.firstPose=document.querySelector('[data-entity=card]')?.parentElement.style.transform;
+            observer.disconnect();
+          });
+          observer.observe(document.body,{attributes:true,attributeFilter:['class']});
+        });
+      }finally{resume();}
+      await p.waitForSelector('body.ready');
+      const pose=await p.locator('[data-entity=card]').evaluate(el=>el.parentElement.style.transform);
+      assert(pose && pose===await p.evaluate(()=>window.firstPose));
+      if(expectedPose)assert.equal(pose,expectedPose);
+    }
     async function dialog(x,y,type) {
       await page.mouse.click(x,y);
       await page.waitForSelector('dialog.'+type+'[open]');
@@ -40,8 +65,7 @@ const folder=process.argv[2];
       await page.keyboard.press('Escape');
       await page.waitForSelector('dialog',{state:'hidden'});
     }
-    await page.goto(home);
-    await page.waitForSelector('body.ready');
+    await enter(page);
     assert.equal(await page.locator('#objects button').count(),18);
     await capture('desktop');
     await dialog(790,462,'calling');
@@ -130,7 +154,7 @@ const folder=process.argv[2];
     const moved=await item('card');
     assert(moved.dy>.3);
     await capture('revealed');
-    await page.reload(); await page.waitForSelector('body.ready');
+    await enter(page,await page.locator('[data-entity=card]').evaluate(el=>el.parentElement.style.transform));
     assert.deepEqual(await item('card'),moved);
     await page.mouse.click(1281,677);
     await page.mouse.click(498,234);
@@ -199,7 +223,7 @@ const folder=process.argv[2];
     const touch=await browser.newPage({hasTouch:true,isMobile:true,reducedMotion:'reduce',viewport:{width:390,height:844},deviceScaleFactor:2});
     touch.setDefaultTimeout(3000);
     touch.on('pageerror',e=>errors.push(String(e)));
-    await touch.goto(home);await touch.waitForSelector('body.ready');
+    await enter(touch);
     await capture('phone',touch);
     await touch.touchscreen.tap(80,110);
     assert.equal(await touch.locator('dialog').getAttribute('data-fold'),'open');

@@ -246,16 +246,16 @@
   },
   "hall.css": {
     "status": "editable",
-    "version": "2.0.0",
+    "version": "2.0.1",
     "files": {
-      "hall.css": "dd43a37f58a65fc000621fbe431e670757b2d07a89e95542838453c53e3c1253"
+      "hall.css": "950a4e308b4d165e6ae198c24fd26ce31b0f5dd850331a924154027d96b84bce"
     }
   },
   "index.html": {
     "status": "preserve",
-    "version": "2.0.0",
+    "version": "2.0.1",
     "files": {
-      "index.html": "69c5cd8ed1a48382b4f43ca9b654b84cfd291c94158da8b15a80e16dbede9406"
+      "index.html": "a1451c4d0163b1dc4665a3e11d0e2e040cda519a4b05fdff6f41bcfc12af6262"
     }
   },
   "inventory/groups": {
@@ -346,10 +346,10 @@
   },
   "tests": {
     "status": "preserve",
-    "version": "2.0.0",
+    "version": "2.0.1",
     "files": {
       "tests/boundaries.cjs": "f4806eb4912bb9e11030ac65f37a4e59bf0bff6f06af94f3419992b996c2e287",
-      "tests/browser.cjs": "1cd4193d1dab86d993b64a63cb7a137b6d0feaf6bfb67c1fd7a7610dc304aa25",
+      "tests/browser.cjs": "051235700aad5f92d29a051085d237424d55d5099d8016fb281a1948b80367eb",
       "tests/cache.cjs": "6f37d79958de9ac027c1b15ade6319f4ecc85adea8e8baa07d1e8da520592bbb",
       "tests/inventory.cjs": "bd0329003444e094888aafd9487f4976599bac329a33b394ff080e054eaa4229"
     }
