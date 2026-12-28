@@ -101,7 +101,11 @@
       if(e.key==='Escape'){
         if(input.busy())input.cancel();
         else if(inventory.opened())inventory.escape();
-        else desk.putDown();
+        else if(desk.tool)desk.putDown();
+        else{
+          const item=desk.items.findLast(i=>i.state.open && i.dismiss);
+          if(item)item.dismiss(desk.context(item));
+        }
         return;
       }
       if(busy())return;

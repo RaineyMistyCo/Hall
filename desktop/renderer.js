@@ -92,7 +92,9 @@
         ctx.lineWidth=1.65/factor;ctx.strokeStyle='#fff2a9';ctx.setLineDash([7,4]);ctx.stroke(path);
         if(item.focusRegion){
           ctx.setLineDash([]);ctx.strokeStyle='#9b3117';
-          ctx.lineWidth=2/factor;ctx.strokeRect(...item.focusRegion);
+          ctx.lineWidth=2/factor;
+          if(item.focusRegion instanceof Path2D)ctx.stroke(item.focusRegion);
+          else ctx.strokeRect(...item.focusRegion);
         }
         ctx.restore();
       }

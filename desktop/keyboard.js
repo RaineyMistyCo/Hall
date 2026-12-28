@@ -42,13 +42,13 @@
         });
       };
       container.append(button);
-      for(const link of item.backLinks || []){
+      for(const link of item.backLinks || item.pageLinks || []){
         const a=document.createElement('a');
         a.href=link.to?desk.context(item).link(link.to):link.href;
         if(link.download)a.download='';
         a.textContent=link.label;
         a.onfocus=()=>{
-          item.focusRegion=link.rect;
+          item.focusRegion=link.path || link.rect;
           item.invalidate();button.onfocus();
         };
         a.onblur=()=>{
@@ -63,6 +63,10 @@
     return ()=>{
       for(const [item,button] of buttons){
         button.hidden=!desk.items.includes(item);
+        if(item.pageLinks){
+          button.setAttribute('aria-expanded',String(item.state.open));
+          for(const link of item.pageLinks)link.anchor.hidden=button.hidden || !item.state.open;
+        }
         if(!item.backLinks)continue;
         const back=!!item.state.reverse;
         button.setAttribute('aria-pressed',String(back));

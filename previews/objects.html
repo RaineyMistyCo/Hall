@@ -22,7 +22,7 @@
   <link rel="stylesheet" href="core/view.css?v=c0cea569be59">
   <link rel="stylesheet" href="properties/page-tools.css?v=22c2984ef630">
   <link rel="stylesheet" href="entities/map/map.css?v=fbb24ceae8cd">
-  <link rel="stylesheet" href="entities/passport/passport.css?v=7617296e462c">
+  <link rel="stylesheet" href="entities/passport/passport.css?v=4266b794f003">
   <link rel="stylesheet" href="entities/book/book.css?v=54a1d61e6eeb">
   <script defer src="core/entity.js?v=8f9e1975e7ad"></script>
   <script defer src="core/properties.js?v=a492877eceba"></script>
@@ -40,9 +40,9 @@
   <script defer src="properties/reversible.js?v=d361cfb2f585"></script>
   <script defer src="properties/writable.js?v=be69c910cf28"></script>
   <script defer src="properties/erasable.js?v=efd0215c5629"></script>
-  <script defer src="properties/page-tools.js?v=e208ab2a2fcb"></script>
   <script defer src="entities/card/card.js?v=8d3ede7ed61a"></script>
-  <script defer src="entities/passport/passport.js?v=736855721ce5"></script>
+  <script defer src="entities/passport/paper.js?v=754bd7fdaf95"></script>
+  <script defer src="entities/passport/passport.js?v=b82b35f0f448"></script>
   <script defer src="entities/postcards/postcards.js?v=9c1aedc76001"></script>
   <script defer src="entities/map/map.js?v=b4bfd3cb5c64"></script>
   <script defer src="entities/book/paper.js?v=eee80ed3ff2a"></script>
@@ -78,7 +78,18 @@
         id.textContent=item.id;
         caption.textContent=item.name;
         caption.append(id);
-        if(item.id==='passport' || item.id==='book'){
+        const picture=Hall.picture(item);
+        if(item.pageLinks){
+          const button=document.createElement('button');
+          button.textContent='独立翻阅';
+          button.onclick=()=>{
+            item.interact(item.activationPoint(),{reduced:true,raise(){},redraw(){},edit:fn=>fn()}).tap();
+            Hall.picture(item,picture);
+            button.textContent=item.state.open?'合上':'独立翻阅';
+          };
+          caption.append(button);
+        }
+        if(item.id==='book'){
           const button=document.createElement('button');
           button.textContent='独立翻阅';
           button.onclick=()=>item.interact({x:0,y:0},{
@@ -88,7 +99,6 @@
           }).tap();
           caption.append(button);
         }
-        const picture=Hall.picture(item);
         if(item.setSide){
           const button=document.createElement('button');
           button.textContent='翻面';

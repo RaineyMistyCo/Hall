@@ -41,10 +41,10 @@ const server=http.createServer((req,res)=>{
       await page.goto(url+'?visit=2');
       await page.waitForSelector('body.ready',{timeout:4500});
       await page.mouse.click(135,185);
-      await page.waitForSelector('dialog[data-fold="open"]',{timeout:2200}).catch(()=>{});
-      const result=await page.evaluate(()=>({view:document.querySelector('dialog').className,fold:document.querySelector('dialog').dataset.fold,old:!!document.querySelector('.spread')}));
+      await page.waitForSelector('[data-entity="passport"][data-fold="open"]',{timeout:2200,state:'attached'}).catch(()=>{});
+      const result=await page.evaluate(()=>({view:document.querySelector('dialog').open,fold:document.querySelector('[data-entity="passport"]')?.dataset.fold,old:!!document.querySelector('.spread')}));
       console.log(partial?'older desk.js only':'all prior scripts cached',result,errors);
-      if(result.fold!=='open' || errors.length || await page.locator('#inventory-toggle').count()!==1)process.exitCode=1;
+      if(result.view || result.fold!=='open' || errors.length || await page.locator('#inventory-toggle').count()!==1)process.exitCode=1;
       await page.close();
     }
   } finally {server.close();await browser.close();}

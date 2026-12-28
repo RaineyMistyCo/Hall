@@ -52,7 +52,6 @@ const folder=process.argv[2];
     async function dialog(x,y,type) {
       await page.mouse.click(x,y);
       await page.waitForSelector('dialog.'+type+'[open]');
-      if(type==='passport')await page.waitForSelector('dialog[data-fold="open"]');
       if(type==='atlas') {
         const destinations=await page.locator('dialog figure a').evaluateAll(links=>links.map(a=>a.hostname.split('.')[0]));
         assert.deepEqual(destinations.sort(),['guest','museum','play','profile','world']);
@@ -64,28 +63,37 @@ const folder=process.argv[2];
     await enter(page);
     assert.equal(await page.locator('#objects button').count(),19);
     await capture('desktop');
-    await dialog(176,236,'passport');
-    // An edge drag is reversible and must not reposition the passport.
+    const folded=async (p,phase)=>{
+      await p.waitForSelector('[data-entity=passport][data-fold="'+phase+'"]',{state:'attached'});
+      assert(await p.locator('dialog').isHidden());
+      assert(!await p.evaluate(()=>Hall.entities.get('passport').lifted));
+    };
+    const spot=(p,x,y)=>p.evaluate(([x,y])=>{
+      const book=Hall.entities.get('passport'),scale=Hall.composition(innerWidth,innerHeight).scale;
+      const point=Hall.globalPoint(book,new DOMMatrix().translate(book.w/2,book.h/2)
+        .rotate(-book.straighten).transformPoint({x:x-152.5,y:y-202.5}));
+      return [point.x*scale,point.y*scale];
+    },[x,y]);
+    const pose=p=>p.evaluate(()=>{
+      const b=Hall.entities.get('passport');return [b.x,b.y,b.size,b.angle];
+    });
+    const homePose=await pose(page);
+    await page.mouse.click(176,236);await folded(page,'open');
+    assert.deepEqual(await pose(page),homePose);
+    assert((await spot(page,-290,202))[0]<0,'The left page is allowed off screen');
+    await capture('passport');
+    await page.mouse.click(176,236);await folded(page,'closed');
+    // A right-edge drag can be reversed before release without changing the desk.
+    const savedPose=await state();
     await page.mouse.move(354,242);
-    await page.mouse.down();
-    await page.mouse.move(168,275,{steps:5});
-    await page.waitForSelector('dialog[data-fold="dragging"]');
-    const coverAngle=()=>page.locator('.pass-leaf').evaluate(el=>new DOMMatrix(getComputedStyle(el).transform).m11);
-    const firstTurn=await coverAngle();
-    assert(firstTurn>0 && firstTurn<.7);
-    await page.mouse.move(317,250,{steps:4});
-    assert(await coverAngle()>firstTurn);
-    await page.mouse.up();
-    await page.waitForSelector('dialog',{state:'hidden'});
-    await drag(354,242,90,292);
-    await page.waitForSelector('dialog[data-fold="open"]');
-    const record=await page.locator('.pass-record').boundingBox();
-    const rx=record.x+42,ry=record.y+record.height*.42;
-    await page.mouse.click(rx,ry);
-    await page.waitForSelector('dialog[data-fold="open"]');
-    await drag(rx,ry,rx+record.width*.67,ry);
-    await page.waitForSelector('dialog',{state:'hidden'});
-    assert.equal(await state(),null);
+    await page.mouse.down();await page.mouse.move(168,275,{steps:5});
+    await folded(page,'dragging');
+    await page.mouse.move(317,250,{steps:4});await page.mouse.up();
+    await folded(page,'closed');
+    assert.deepEqual(await state(),savedPose);
+    await drag(354,242,90,292);await folded(page,'open');
+    await page.keyboard.press('Escape');await folded(page,'closed');
+    assert.deepEqual(await pose(page),homePose);
     // A trackpad burst is one rotation and one undo.
     await page.mouse.move(790,462);
     await page.mouse.wheel(0,20);
@@ -93,7 +101,7 @@ const folder=process.argv[2];
     await page.waitForFunction(key=>JSON.parse(localStorage.getItem(key))?.items.find(i=>i.id==='card').turn>.03,key);
     await page.keyboard.press('Control+z');
     assert.equal((await item('card')).turn,0);
-    // Turning the cover is transient, even if the passport was moved, rotated and stamped.
+    // The sheet and its marks follow the same fixed hinge after a move and a turn.
     await drag(176,236,489,432);
     await page.locator('#objects button[data-id="passport"]').press(']');
     await page.mouse.click(1281,677);
@@ -102,23 +110,12 @@ const folder=process.argv[2];
     const savedBook=await item('passport');
     assert(savedBook.dx>0 && savedBook.turn>0 && savedBook.marks.length===1);
     await page.mouse.click(489,432);
-    await page.waitForSelector('dialog[data-fold="open"]');
-    const lining=page.locator('.pass-lining');
-    const left=await lining.boundingBox();
-    const edge=left.x+25,mid=left.y+left.height/2;
-    await drag(edge,mid,edge+left.width*.2,mid);
-    await page.waitForSelector('dialog[data-fold="open"]');
-    await page.mouse.move(edge,mid);
-    await page.mouse.down();
-    await page.mouse.move(edge+left.width*1.42,mid,{steps:6});
-    assert.equal(await page.locator('dialog').getAttribute('data-fold'),'dragging');
-    assert(await page.locator('.pass-leaf').evaluate(node=>{
-      const matrix=new DOMMatrix(getComputedStyle(node).transform);
-      return matrix.m11>0 && matrix.m11<1 && Math.abs(matrix.m13)>.5;
-    }));
-    await capture('passport-turn');
-    await page.mouse.up();
-    await page.waitForSelector('dialog',{state:'hidden'});
+    await folded(page,'open');
+    const [edge,mid]=await spot(page,-278,202);
+    await drag(edge,mid,edge+45,mid);await folded(page,'open');
+    await page.mouse.move(edge,mid);await page.mouse.down();
+    await page.mouse.move(edge+390,mid,{steps:6});await folded(page,'dragging');
+    await capture('passport-turn');await page.mouse.up();await folded(page,'closed');
     assert.deepEqual(await item('passport'),savedBook);
     await page.locator('#drawer').click(); await page.locator('#reset').click();
     async function flip(id,x,y){
@@ -215,10 +212,10 @@ const folder=process.argv[2];
       await page.locator('#objects button[data-id="'+id+'"]').press('Enter');
       const href='https://'+site+'.raineymisty.com/';
       if(id==='passport'){
-        await page.waitForSelector('dialog[data-fold="open"]');
-        assert.equal(await page.locator('dialog[open] .go').getAttribute('href'),href);
-        await page.keyboard.press('Escape');
-        await page.waitForSelector('dialog',{state:'hidden'});
+        await folded(page,'open');
+        await page.keyboard.press('Tab');
+        assert.equal(await page.locator('#objects a:focus').getAttribute('href'),href);
+        await page.keyboard.press('Escape');await folded(page,'closed');
       }else{
         assert((await item(id)).reverse);
         assert(await page.locator('dialog').isHidden());
@@ -246,6 +243,11 @@ const folder=process.argv[2];
         if(e.target.matches('a')){e.preventDefault();visits.push(e.target.getAttribute('href'));}
       });
     });
+    await page.locator('#objects [data-id=passport]').press('Enter');
+    await folded(page,'open');
+    await page.mouse.click(...await spot(page,104,309));
+    assert.deepEqual(await page.evaluate(()=>visits.splice(0)),['https://profile.raineymisty.com/']);
+    await page.keyboard.press('Escape');await folded(page,'closed');
     const point=async(id,x,y)=>page.evaluate(([id,x,y])=>{
       const p=Hall.globalPoint(Hall.entities.get(id),{x,y});
       return [p.x,p.y];
@@ -281,11 +283,9 @@ const folder=process.argv[2];
     await enter(touch);
     await capture('phone',touch);
     await touch.touchscreen.tap(80,110);
-    assert.equal(await touch.locator('dialog').getAttribute('data-fold'),'open');
-    assert(await touch.locator('dialog.passport .go').isVisible());
+    await folded(touch,'open');
     await capture('passport-mobile',touch);
-    await touch.locator('.pass-lining').tap();
-    await touch.waitForSelector('dialog',{state:'hidden'});
+    await touch.touchscreen.tap(80,110);await folded(touch,'closed');
     await touch.touchscreen.tap(198,446);
     assert(await touch.locator('dialog').isHidden());
     assert(await touch.evaluate(()=>Hall.entities.get('card').state.reverse));
@@ -309,16 +309,18 @@ const folder=process.argv[2];
     await touch.emulateMedia({reducedMotion:'no-preference'});
     await send('touchStart',[{x:144,y:115,id:1}]);
     await send('touchMove',[{x:117,y:120,id:1}]);
-    await touch.waitForSelector('dialog[data-fold="dragging"]');
+    await folded(touch,'dragging');
     await send('touchMove',[{x:35,y:126,id:1}]);
-    await send('touchEnd',[]);
-    await touch.waitForSelector('dialog[data-fold="open"]');
-    await send('touchStart',[{x:50,y:410,id:1}]);
-    await send('touchMove',[{x:120,y:410,id:1}]);
-    await touch.waitForSelector('dialog[data-fold="dragging"]');
-    await send('touchMove',[{x:307,y:410,id:1}]);
-    await send('touchEnd',[]);
-    await touch.waitForSelector('dialog',{state:'hidden'});
+    await send('touchEnd',[]);await folded(touch,'open');
+    // Move an opened passport without closing, then drag the exposed left edge.
+    await send('touchStart',[{x:80,y:112,id:1}]);
+    await send('touchMove',[{x:300,y:330,id:1}]);await send('touchEnd',[]);
+    await folded(touch,'open');
+    const [tx,ty]=await spot(touch,-282,200);
+    await send('touchStart',[{x:tx,y:ty,id:1}]);
+    await send('touchMove',[{x:tx+41,y:ty,id:1}]);await folded(touch,'dragging');
+    await send('touchMove',[{x:tx+164,y:ty,id:1}]);await send('touchEnd',[]);
+    await folded(touch,'closed');
     const plain=await browser.newPage({javaScriptEnabled:false});
     await plain.goto(home);
     assert(await plain.locator('#links a').first().isVisible());

@@ -8,9 +8,9 @@
   },
   "app.js": {
     "status": "editable",
-    "version": "2.0.21",
+    "version": "2.0.27",
     "files": {
-      "app.js": "3b6068ff49acb88257de438ad6b68d8525736aa99235017aa7a90fb1d8ed3008"
+      "app.js": "80613ae340d80dc4ba3fb2ecccdc69fbfebb0fe47d3646a0cfd9decc926f4c1b"
     }
   },
   "art/book": {
@@ -114,9 +114,9 @@
   },
   "desktop/keyboard": {
     "status": "preserve",
-    "version": "2.0.20",
+    "version": "2.0.27",
     "files": {
-      "desktop/keyboard.js": "a8af5aa1f36ae2486645f112adcef8e9e905b39e8f421b94687e0597404eba55"
+      "desktop/keyboard.js": "c1e0e2f66dfe26031e42075da95f77b54eb0d2b27c482ab180e00f41c0c4a03d"
     }
   },
   "desktop/placement": {
@@ -128,9 +128,9 @@
   },
   "desktop/renderer": {
     "status": "locked",
-    "version": "2.0.22",
+    "version": "2.0.27",
     "files": {
-      "desktop/renderer.js": "42e546f1d181a1fb58a3722d718c4c72268b84177a79d14875eae3aa8eb9c7f5"
+      "desktop/renderer.js": "95660d10e5e3821a0a1ff6c1113b427493d182dbe3fc916f7afdf196a7a429db"
     }
   },
   "desktop/spatial": {
@@ -219,10 +219,12 @@
   },
   "entities/passport": {
     "status": "locked",
-    "version": "2.0.3",
+    "version": "2.0.27",
     "files": {
-      "entities/passport/passport.css": "7617296e462ca7fd743c3c81a329b320d0e811aefcb099e6558b91924c13360a",
-      "entities/passport/passport.js": "736855721ce57c4326ff4fd95a8e373630d0707b66e50259e3d6a5b55a564898"
+      "entities/passport/cover.webp": "2bbdd028456e5edf26f73b6decc8878e1e70db31fceb5f7d9be659758c399ea1",
+      "entities/passport/paper.js": "754bd7fdaf95ec4f711fcf6a3e7f4ffa2f177929a1a7f0161d4b5319eccc6995",
+      "entities/passport/passport.css": "4266b794f003a0b222c243cfa054c9162374b5090430bc7e526e03cc984ced49",
+      "entities/passport/passport.js": "b82b35f0f448a1ee0a1500c7e63eae76d799d935f049924872808476be8c52fa"
     }
   },
   "entities/pencil": {
@@ -268,9 +270,9 @@
   },
   "index.html": {
     "status": "preserve",
-    "version": "2.0.26",
+    "version": "2.0.27",
     "files": {
-      "index.html": "322127b0f65ac3111b161a24c293b73cd290909a44e796061ecbe28e53770e70"
+      "index.html": "71fb4830b09af29f1424ec7c3c17bf14ea07e4f03a4b4c1b91ffea2fdc3134aa"
     }
   },
   "inventory/groups": {
@@ -297,9 +299,9 @@
   },
   "previews": {
     "status": "editable",
-    "version": "2.0.26",
+    "version": "2.0.27",
     "files": {
-      "previews/objects.html": "8032e9679ba5bee713d4d98863443b4544c8b303eaf4e74b19fa390a397ed421"
+      "previews/objects.html": "1c7903e0245d209db1ad920b365d49cba52bf578c7ca3ffc58f1290a1c8b91d6"
     }
   },
   "properties/erasable": {
@@ -389,19 +391,19 @@
   },
   "tests": {
     "status": "preserve",
-    "version": "2.0.26",
+    "version": "2.0.27",
     "files": {
       "tests/blot.cjs": "e33c69ccb12e0ed5385ce3a9e812f8c0a6f10c3089da5a4fcbf7f1fb161d2aee",
       "tests/book.cjs": "ca7bfbfe14d19fadb175f556386087ab4e3762f6c029f588da689593ed30a02a",
       "tests/boundaries.cjs": "f115f3e132d413e40f243f9a31bda28398f1f95f942d8320a16443dc1ad16202",
-      "tests/browser.cjs": "ff969fb7b575a1a3e83924967bc2e9efc8f3640dc0e8d346a1cf7ed0dd1b7686",
-      "tests/cache.cjs": "6f37d79958de9ac027c1b15ade6319f4ecc85adea8e8baa07d1e8da520592bbb",
+      "tests/browser.cjs": "ce84878a00f621077f20a36a17e3a2f16d1f8b2d7026f7a69f3ae93958ab1769",
+      "tests/cache.cjs": "a02bde8a9fb88c9e4027c04e516edd8bd48a9d18ce202cf9e43b3a6673d1058a",
       "tests/clip.cjs": "42dc792114e99a59c2387cb285d12096fdd203ffb65fe1eba9ffd04a72d5091f",
       "tests/gestures.cjs": "f6dcb24db13474a14fb905732a8fd597e8a9e28069770995886b0e830fe6f1ff",
-      "tests/inventory.cjs": "fe445e51d9b638d6189f9ef12b5d0c542e0f491fd27a62f2a5abf148de89f979",
+      "tests/inventory.cjs": "2b5156a37df2b1f28afe9bbc9d784f5724417674243a3fa5a247b02124788e18",
       "tests/pad.cjs": "17ad7d6bbeace8a91245e3dd641ef796b4b2cbd167da8357c4b4b6236467b240",
       "tests/press.cjs": "33c12ed5b3ad564fd0d7f0881d53be8d1b2d9a0122e600148a3f7cda805ec76f",
-      "tests/stamp.cjs": "b6b90852932b1def9a0445471bf9ec57c5127d9dfa0d33c714ac8f6d5256e72a"
+      "tests/stamp.cjs": "a97f68e8ea2e7790a14fcd1f40739ffd99d9528751e6531d611916cc1f5e805c"
     }
   },
   "Tingxu-Chen.vcf": {

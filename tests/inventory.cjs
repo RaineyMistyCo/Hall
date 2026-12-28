@@ -105,32 +105,46 @@ const home=path.resolve('index.html');
     await click('#shelf-close');
     await page.setViewportSize({width:1672,height:941});
     await page.evaluate(()=>window.identities=[...Hall.entities.values()].map(i=>[i,i.element,i.face]));
+    // Work directly on both exposed pages using the ordinary desk tools.
+    await drag([180,240],[850,470]);
+    await obj('passport').press(']');
     await obj('passport').press('Enter');
-    await page.waitForSelector('[data-fold=open]');
-    const press=name=>page.locator('.paper-tools button').filter({hasText:name}).click();
-    await press('印章');
-    for(const side of ['lining','record']){
-      const canvas=page.locator('.pass-'+side+' .ink-layer');
-      await page.mouse.click(...await bounds(canvas,.78,.38));
-      assert.equal((await state('passport')).state.pages[side==='record'?'identity':'lining'].length,1);
+    const spread=async()=>{
+      await page.waitForSelector('[data-entity=passport][data-fold=open]',{state:'attached'});
+      assert(await page.locator('dialog').isHidden());
+      assert.equal(await page.locator('.paper-tools').count(),0);
+    };
+    await spread();
+    const point=(x,y)=>page.evaluate(([x,y])=>{
+      const item=Hall.entities.get('passport');
+      const p=Hall.globalPoint(item,new DOMMatrix().translate(item.w/2,item.h/2)
+        .rotate(-item.straighten).transformPoint({x:x-152.5,y:y-202.5}));
+      return [p.x,p.y];
+    },[x,y]);
+    await obj('stamp').press('Enter');
+    for(const [side,x] of [['lining',-140],['identity',165]]){
+      await page.mouse.click(...await point(x,152));
+      const marks=(await state('passport')).state.pages[side];
+      assert.equal(marks.length,1);
+      assert(Math.abs(marks[0].x-165)<1 && Math.abs(marks[0].y-152)<1);
     }
-    await press('铅笔');
-    const left=page.locator('.pass-lining .ink-layer');
-    assert(!(await page.locator('.pass-record .ink-layer').evaluate(node=>node.classList.contains('using'))));
-    const from=await bounds(left,.21,.43);
-    await drag(from,await bounds(left,.5,.63));
+    await click('#put-down');
+    await obj('pencil').press('Enter');
+    const from=await point(-230,195);
+    await drag(from,await point(-155,260));
     assert.equal((await state('passport')).state.pages.lining.length,2);
-    await press('橡皮');
+    await click('#switch-tool');
     await page.mouse.click(...from);
     assert.equal((await state('passport')).state.pages.lining.length,1);
+    await click('#put-down');
     await capture('passport-marks');
-    await same();await escape();
+    await same();
+    const stamps=(await state('passport')).state.pages;
     await obj('passport').press('s');
+    assert.equal((await state('passport')).state.open,false);
     await click(inventory);await click('[data-take=passport]');await click('#shelf-close');
-    await obj('passport').press('Enter');
-    await page.waitForSelector('[data-fold=open]');
-    assert.equal(await page.locator('.ink-layer').count(),2);
-    assert(await left.evaluate(node=>node.getContext('2d').getImageData(0,0,node.width,node.height).data.some(v=>v)));
+    await obj('passport').press('Enter');await spread();
+    assert.deepEqual((await state('passport')).state.pages,stamps);
     await escape();
     await obj('book').press('Enter');
     const turn=async key=>{await page.keyboard.press(key);await page.waitForSelector('.sketch-leaf',{state:'detached'});};
@@ -191,7 +205,8 @@ const home=path.resolve('index.html');
     assert.equal((await state('card')).marks.length,edgeMarks.length+1);
     await page.goto(path.resolve('previews/objects.html'));
     await page.getByText('独立翻阅').first().click();
-    await page.waitForSelector('dialog.passport[data-fold=open]');
+    assert(await page.locator('dialog').isHidden());
+    assert(await page.evaluate(()=>Hall.entities.get('passport').state.open));
     assert(await page.evaluate(()=>!Hall.createDesktop && !Hall.createInventory));
     await escape();
     await page.getByText('独立翻阅').last().click();await turn('ArrowRight');
