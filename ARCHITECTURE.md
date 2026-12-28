@@ -19,7 +19,7 @@
 | 容器之间的转移、导览、启动 | [app.js](app.js) | 通过公开操作连接各部分 |
 | 子站地址和名片 | [index.html](index.html)、[名片](entities/card/card.js)、[联系人](Tingxu-Chen.vcf) | 各物品从导览获取子站地址 |
 
-[独立预览](previews/objects.html) 不加载桌面、抽屉、布局或访客存档。可检查 19 件物品的轮廓，并直接翻阅护照和手稿。
+[独立预览](previews/objects.html) 不加载桌面、抽屉、布局或访客存档。可检查 20 件物品的轮廓，并直接翻阅护照和手稿。
 
 ## 添加一件物品
 
@@ -48,6 +48,12 @@ Hall.shapes.piece('memo','信纸',250,160,Hall.shapes.deckle(250,160),c=>{
 - 桌面移动时用 `desk.redraw(members)` 指定变化的物品，重排或整体变化时用 `desk.redraw()`。增减或重排物品要替换 `desk.items` 数组，这样渲染器只在顺序变化时重建图层索引。放大镜用 `underlay.covers` 筛选取样对象，进入或离开镜片的物品都会触发更新。
 - 滚轮旋转时保持物品和同组成员原有的叠放顺序，连续旋转同一物品时即时更新角度，停下 250 毫秒后合并写入一次。切换编辑目标或离开页面会提前保存。双指旋转结束后，剩下一指继续拖动即可执行放下操作。
 - 保留旧键 `rm.hall.desk.1`。存档记录顺序、相对坐标、旋转、收纳位置、夹点、两面印迹和各自的状态。加载时跳过已移除的 ID，新增物品按默认位置加入。撤销历史只在内存中，最多 24 步。存储被禁止时仍可操作。
+
+## 墨水瓶
+
+[墨水瓶](entities/ink/ink.js) 使用[原图](entities/ink/bottle.webp)的坐标绘制瓶身、[瓶盖](entities/ink/cap.js)和[纸签](entities/ink/label.js)。瓶盖有独立绘制和命中轮廓，目前保持拧紧。只有纸签能接受印章，印迹保存在 `state.pages.label`，与印章的余墨分开。
+
+修改 [label.js](entities/ink/label.js) 顶部的 `site` 即可配置朋友的入口。`title` 和 `subtitle` 分别控制两行字，`null` 沿用原画，空字符串留白。`href` 留空时不跳转，填写完整的 HTTP 或 HTTPS 地址后可点纸签或用键盘选中墨水瓶按回车访问。拖动纸签仍可移动瓶子。
 
 ## 印章
 
@@ -108,6 +114,7 @@ node tests/clip.cjs
 node tests/gestures.cjs
 node tests/inventory.cjs
 node tests/stamp.cjs
+node tests/ink.cjs
 node tests/press.cjs
 node tests/blot.cjs
 node tests/pad.cjs

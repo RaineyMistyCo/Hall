@@ -179,6 +179,16 @@
       "entities/gear/gear.js": "a1023ffe855c3c122ec9a19445a5426d6009fc731faeda337df7fd4e77ba08ef"
     }
   },
+  "entities/ink": {
+    "status": "locked",
+    "version": "2.0.28",
+    "files": {
+      "entities/ink/bottle.webp": "bdfbab3e43af2023b244a705f70fc44e7bf2187e8b9c5225790bcb88afa25289",
+      "entities/ink/cap.js": "cf54f574e4f54954ed86bb7ae94bb75bf82b89f1585d118a4284fe0cdef53335",
+      "entities/ink/ink.js": "aa507a159cc13c8d9667879eb64b7e8b40290ba67883c669ab53ecbd21c583e5",
+      "entities/ink/label.js": "1fa169144fbe367d32bf9bfe1e23f272374a81fe6bef20fe6c01928d2c143f3b"
+    }
+  },
   "entities/leaf": {
     "status": "locked",
     "version": "2.0.11",
@@ -270,9 +280,9 @@
   },
   "index.html": {
     "status": "preserve",
-    "version": "2.0.27",
+    "version": "2.0.28",
     "files": {
-      "index.html": "71fb4830b09af29f1424ec7c3c17bf14ea07e4f03a4b4c1b91ffea2fdc3134aa"
+      "index.html": "d8a14c873184a4aaa85671f746ea66f88b32ba54c285eeccff7c7339a87fa18a"
     }
   },
   "inventory/groups": {
@@ -292,16 +302,16 @@
   },
   "layout": {
     "status": "locked",
-    "version": "2.0.15",
+    "version": "2.0.28",
     "files": {
-      "layout/composition.js": "b9f63660768f0373b523d837167c2cd49514971f4177ef86317fc8ab362eae6a"
+      "layout/composition.js": "195943a37005e7f4dcbb7bb7b7bfbd45f8b66a06563c729ce53eeaff0674d30f"
     }
   },
   "previews": {
     "status": "editable",
-    "version": "2.0.27",
+    "version": "2.0.28",
     "files": {
-      "previews/objects.html": "1c7903e0245d209db1ad920b365d49cba52bf578c7ca3ffc58f1290a1c8b91d6"
+      "previews/objects.html": "0aeb1c9ac8ea6acecb4f4c7f2852aaf0f834e794a17fa13b32696d4363b6dd69"
     }
   },
   "properties/erasable": {
@@ -391,16 +401,17 @@
   },
   "tests": {
     "status": "preserve",
-    "version": "2.0.27",
+    "version": "2.0.28",
     "files": {
       "tests/blot.cjs": "e33c69ccb12e0ed5385ce3a9e812f8c0a6f10c3089da5a4fcbf7f1fb161d2aee",
       "tests/book.cjs": "ca7bfbfe14d19fadb175f556386087ab4e3762f6c029f588da689593ed30a02a",
-      "tests/boundaries.cjs": "f115f3e132d413e40f243f9a31bda28398f1f95f942d8320a16443dc1ad16202",
-      "tests/browser.cjs": "ce84878a00f621077f20a36a17e3a2f16d1f8b2d7026f7a69f3ae93958ab1769",
+      "tests/boundaries.cjs": "e7fe12fbbed33a3e434f0f92dced78011bca341eccd37d857921babb7a3e72c5",
+      "tests/browser.cjs": "811967961626dbeb6a777e9ee04379fe971f8075864fb34cf9c34d1065b33698",
       "tests/cache.cjs": "a02bde8a9fb88c9e4027c04e516edd8bd48a9d18ce202cf9e43b3a6673d1058a",
       "tests/clip.cjs": "42dc792114e99a59c2387cb285d12096fdd203ffb65fe1eba9ffd04a72d5091f",
       "tests/gestures.cjs": "f6dcb24db13474a14fb905732a8fd597e8a9e28069770995886b0e830fe6f1ff",
-      "tests/inventory.cjs": "2b5156a37df2b1f28afe9bbc9d784f5724417674243a3fa5a247b02124788e18",
+      "tests/ink.cjs": "c4c616a037c81db35bb3c88c9c7d6b8f811770c7fc563053d290733558fedb93",
+      "tests/inventory.cjs": "65d231644df8d026fc2cb9f2e2931991fed3c45e87b926e1984ff66b07e72c58",
       "tests/pad.cjs": "17ad7d6bbeace8a91245e3dd641ef796b4b2cbd167da8357c4b4b6236467b240",
       "tests/press.cjs": "33c12ed5b3ad564fd0d7f0881d53be8d1b2d9a0122e600148a3f7cda805ec76f",
       "tests/stamp.cjs": "a97f68e8ea2e7790a14fcd1f40739ffd99d9528751e6531d611916cc1f5e805c"

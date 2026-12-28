@@ -6,7 +6,7 @@ const assert=require('node:assert/strict');
 const {chromium}=require('playwright');
 const read=f=>fs.readFileSync(f,'utf8');
 const ids=['passport','book','card','map','gear','copper','penny','stamp','pad','pencil',
-  'leaf','lens','note','clip','ticket','train','lake','mill','tray'];
+  'leaf','lens','note','clip','ticket','train','lake','mill','tray','ink'];
 const quote='["\'\x60]';
 const itemName=new RegExp(quote+'('+ids.join('|')+')'+quote);
 for(const f of fs.globSync(['desktop/*.js','app.js','inventory/inventory.js'])){

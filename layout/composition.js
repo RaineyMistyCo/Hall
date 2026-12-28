@@ -5,7 +5,7 @@
     map:[214,778,12], ticket:[243,72,-10], lake:[767,185,-5], train:[526,227,-18],
     mill:[983,247,11], passport:[221,276,0], book:[1568,300,11,.87],
     pencil:[1195,358,0], note:[1214,795,-12], pad:[1508,742,20],
-    copper:[748,736,-9], penny:[787,775,0], gear:[1037,858,0],
+    ink:[590,777,-54], copper:[748,736,-9], penny:[787,775,0], gear:[1037,858,0],
     leaf:[1000,789,0], clip:[888,786,0], tray:[1290,644,0,.89], stamp:[1290,644,0,.89],
     lens:[321,840,0], card:[788,466,0]
   };
@@ -14,7 +14,7 @@
     ticket:[225,75,-11,1.05], passport:[178,249,1,.94],
     pencil:[424,222,-4,.89], lake:[406,501,-5,1.02], train:[191,547,-14,1.05],
     mill:[632,549,14,1.04], pad:[684,1267,-12,.82], note:[613,1098,-13,.94],
-    gear:[435,1351,0,1.03], copper:[561,362,-16], penny:[619,352,24],
+    ink:[440,1209,-65,.94], gear:[435,1351,0,1.03], copper:[561,362,-16], penny:[619,352,24],
     leaf:[295,1076,18,.84], clip:[437,1076,-8], tray:[703,1035,0,.82], stamp:[703,1035,0,.82],
     lens:[183,1380,0,1.1],card:[415,797,-4,1.09]
   };
@@ -53,7 +53,14 @@
       base.leaf.x+=gapX*.09;
       base.clip.x+=gapX*.1;
     }
-    if(h<570 && !portrait) { base.clip.y-=38; base.gear.y-=14; }
+    if(!portrait){
+      // The lens grows with the map on squarer screens. Leave the cap clear.
+      base.ink.x+=Math.min(38,gapY*.13);
+      if(h<570){
+        base.clip.y-=38; base.gear.y-=14;
+        base.ink.y-=24;base.ink.size*=.90;
+      }
+    }
     return {base,scale,width,height,portrait};
   };
 })();
