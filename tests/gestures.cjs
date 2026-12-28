@@ -33,7 +33,7 @@ const key='rm.hall.desk.1';
     await page.goto(home);await ready();
     const rest=await shadowOffset('card');
     await shadowOffset('map');
-    assert(await page.evaluate(()=>['card','lake','leaf','map','mill','note','ticket','train']
+    assert(await page.evaluate(()=>['card','lake','leaf','maple','map','mill','note','ticket','train']
       .every(id=>Hall.entities.get(id).properties.flat) && !Hall.entities.get('passport').properties.flat));
     assert(await page.evaluate(()=>{
       const leaf=Hall.entities.get('leaf');
@@ -42,7 +42,8 @@ const key='rm.hall.desk.1';
     const leafPose=()=>page.evaluate(()=>{
       const i=Hall.entities.get('leaf');
       const hit=(x,y)=>Hall.contains(i,Hall.globalPoint(i,{x,y}));
-      return [i.state.reverse,i.angle,hit(7,220),hit(73,124),hit(45,40),hit(147,135)];
+      // The asymmetric scallop and its reflection across the petiole.
+      return [i.state.reverse,i.angle,hit(7,220),hit(73,124),hit(176,142),hit(20,35)];
     });
     const front=await leafPose();
     assert.deepEqual(front.slice(2),[true,true,true,false]);
@@ -72,6 +73,26 @@ const key='rm.hall.desk.1';
     await undo();await frames();
     assert.deepEqual(await leafPose(),front);
     await page.waitForFunction(()=>Hall.entities.get('leaf').element.childElementCount===1);
+    // Rays through the bore, between spokes and between teeth must reach the desk.
+    const mesh=()=>page.evaluate(()=>{
+      const gear=Hall.entities.get('gear');
+      const probe=(r,a,metal)=>{
+        const p=Hall.globalPoint(gear,{x:59+r*Math.cos(a),y:59+r*Math.sin(a)});
+        return Hall.contains(gear,p)===metal && Hall.covers(gear,p)===metal;
+      };
+      if(!probe(0,0,false) || !probe(12,0,true))return false;
+      for(let i=0;i<16;i++){
+        const a=i*Math.PI/8;
+        if(!probe(53,a,true) || !probe(53,a+Math.PI/16,false) ||
+           !probe(27,a,i%2===0))return false;
+      }
+      return true;
+    });
+    assert(await mesh());
+    await page.mouse.click(1049,858);await frames();
+    assert(await page.evaluate(()=>Hall.entities.get('gear').angle>1));
+    assert(await mesh());await shadowOffset('gear');
+    await undo();await frames();
     // Sample just the lighting layer in desk coordinates, without scenery.
     assert(await page.evaluate(()=>{
       const lens=Hall.entities.get('lens'),{x,y}=lens.underlay;

@@ -4,6 +4,7 @@
   const groups={
     postcards:{name:'明信片',display:'collection',shape:'fan'},
     coins:{name:'硬币',display:'collection',shape:'round'},
+    leaves:{name:'树叶',display:'collection',shape:'fan'},
     clips:{name:'回形针',display:'stack'}
   };
   Hall.pockets=items=>{

@@ -48,7 +48,7 @@ const home=path.resolve('index.html');
     assert(await obj('penny').isVisible());
     await capture('empty');
     await click('#pick-items');
-    assert.equal(await page.locator('[data-store]').count(),20);
+    assert.equal(await page.locator('[data-store]').count(),21);
     await capture('all');
     await click('#shelf-close');
     await page.evaluate(()=>window.identities=[...Hall.entities.values()].map(i=>[i,i.element,i.face]));
@@ -219,7 +219,7 @@ const home=path.resolve('index.html');
       {id:'card',dx:.04,dy:.03,turn:.2,marks:[{points:[32,32,52,60],width:2}]}
     ]})),key);
     await page.reload();await ready(page);
-    assert.equal(await page.locator('#objects button:not([hidden])').count(),19);
+    assert.equal(await page.locator('#objects button:not([hidden])').count(),20);
     assert(await obj('penny').isHidden());
     await obj('card').press('s');
     assert.equal((await state('card')).marks.length,1);
