@@ -37,7 +37,7 @@ const key='rm.hall.desk.1';
       .every(id=>Hall.entities.get(id).properties.flat) && !Hall.entities.get('passport').properties.flat));
     assert(await page.evaluate(()=>{
       const leaf=Hall.entities.get('leaf');
-      return !leaf.properties.stampable && !leaf.properties.writable && !leaf.properties.erasable;
+      return leaf.properties.stampable && !leaf.properties.writable && !leaf.properties.erasable;
     }));
     // The exposed part of the lake postcard can turn while its bottom stays under the card.
     const stack=()=>page.evaluate(()=>[...Hall.entities.values()]

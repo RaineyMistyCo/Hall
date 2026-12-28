@@ -35,7 +35,7 @@
     }
     function context(item){
       return {
-        say,link,activate,edit:desk.edit,save:desk.save,remember:desk.remember,
+        say,link,activate,edit:desk.edit,save:desk.save,remember:desk.remember,coalesce:desk.coalesce,
         tools:()=>desk.items.flatMap(i=>i.tools || []),
         origin:()=>({
           x:item.x*desk.layout.scale,y:item.y*desk.layout.scale,
@@ -49,6 +49,8 @@
         moveBy:(dx,dy)=>desk.move(item,item.x+dx,item.y+dy),
         rotate:radians=>desk.edit(()=>{desk.raise(item);desk.turn(item,radians);}),
         probe:shape=>desk.probe(item,shape),
+        preview:p=>{desk.pointer={x:p.x,y:p.y,printed:true};},
+        disk:(point,radius,angle)=>desk.disk(item,point,radius,angle),
         joined:()=>desk.bundle.includes(item.id),
         detach:()=>{if(desk.bundle.includes(item.id))desk.bundle=[];},
         join:others=>desk.join(item,others)
@@ -63,11 +65,15 @@
       }
       if(target===tool.owner){activate(null);return;}
       const contact=desk.contact(target,p);
+      if(tool.place){
+        tool.place(p,contact,context(tool.owner));
+        return;
+      }
       if(!tool.accepts(contact)){say('请在可用的纸面上操作');return;}
       const blocked=tool.blocked?.(contact);
       if(blocked){say(blocked);return;}
       desk.remember();
-      desk.pointer=tool.held?{...p,printed:true}:null;
+      desk.pointer=null;
       const move=tool.apply(contact,context(tool.owner));
       if(!move)desk.save();
       redraw();

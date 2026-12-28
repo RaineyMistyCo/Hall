@@ -243,14 +243,26 @@
     });
     canvas.addEventListener('contextmenu',e=>e.preventDefault());
     canvas.addEventListener('wheel',e=>{
-      if(e.ctrlKey||e.metaKey||active||desk.tool||transfer.busy()||!e.deltaY)return;
+      if(e.ctrlKey||e.metaKey||transfer.busy()||!e.deltaY)return;
+      const delta=H.wheelAngle(e);
+      const tool=desk.tool || desk.grab?.tool;
+      if(tool?.rotate){
+        e.preventDefault();
+        if(active)tool.rotate(delta);
+        else{
+          desk.pointer=point(e);
+          desk.coalesce(tool.owner,250,()=>tool.rotate(delta));
+        }
+        redraw([]);
+        return;
+      }
+      if(active || desk.tool)return;
       const item=top(point(e));
       if(!item?.turn)return;
       e.preventDefault();
-      const pixels=e.deltaY*(e.deltaMode===1?32:e.deltaMode===2?innerHeight:1);
       desk.coalesce(item,250,first=>{
         const members=desk.group(item);
-        desk.turn(item,H.clamp(pixels*.0009,-.15,.15),members);
+        desk.turn(item,delta,members);
         if(!first)redraw(members);
       });
     },{passive:false});

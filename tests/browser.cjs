@@ -66,7 +66,7 @@ const folder=process.argv[2];
       await page.waitForSelector('dialog',{state:'hidden'});
     }
     await enter(page);
-    assert.equal(await page.locator('#objects button').count(),18);
+    assert.equal(await page.locator('#objects button').count(),19);
     await capture('desktop');
     await dialog(790,462,'calling');
     await dialog(176,236,'passport');
@@ -269,9 +269,9 @@ const folder=process.argv[2];
     await plain.goto(home);
     assert(await plain.locator('#links a').first().isVisible());
     await page.goto(path.resolve('previews/objects.html'));
-    await page.waitForSelector('figure:nth-child(18) canvas');
-    assert.equal(await page.locator('figure').count(),18);
+    await page.waitForSelector('figure:nth-child(19) canvas');
+    assert.equal(await page.locator('figure').count(),19);
     assert.deepEqual(errors,[]);
-    console.log('Hall OK: 18 objects, reversible passport, all views, wheel, stamp, pencil, undo, lens, clip, keyboard, persistence, touch, no JS.');
+    console.log('Hall OK: 19 objects, reversible passport, all views, wheel, stamp, pencil, undo, lens, clip, keyboard, persistence, touch, no JS.');
   }finally{await browser.close();}
 })();

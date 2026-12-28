@@ -31,7 +31,10 @@
         desk.edit(()=>{
           desk.raise(item);
           if(rotation)desk.turn(item,key==='['?-.1:.1);
-          else desk.move(item,item.x+d*((key==='ArrowRight')-(key==='ArrowLeft')),item.y+d*((key==='ArrowDown')-(key==='ArrowUp')));
+          else{
+            if(item.support)item.releaseSupport();
+            desk.move(item,item.x+d*((key==='ArrowRight')-(key==='ArrowLeft')),item.y+d*((key==='ArrowDown')-(key==='ArrowUp')));
+          }
         });
       };
       container.append(button);

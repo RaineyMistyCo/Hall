@@ -37,9 +37,15 @@
         if(!active?.held || e.pointerType==='touch')return;
         const box=viewer.getBoundingClientRect(),scale=canvas.getBoundingClientRect().width/w;
         preview(active,{x:e.clientX-box.left+viewer.scrollLeft,y:e.clientY-box.top+viewer.scrollTop,printed:e.type==='pointerdown'},
-          scale,box.width,box.height);
+          scale);
       }
       canvas.addEventListener('pointerleave',()=>preview(),options);
+      canvas.addEventListener('wheel',e=>{
+        if(!active?.rotate || e.ctrlKey || e.metaKey || !e.deltaY)return;
+        e.preventDefault();
+        ctx.coalesce(active.owner,250,()=>active.rotate(H.wheelAngle(e)));
+        aim(e);
+      },{signal,passive:false});
       canvas.addEventListener('pointerdown',e=>{
         if(!active || !e.isPrimary || e.button!==0)return;
         e.stopPropagation();

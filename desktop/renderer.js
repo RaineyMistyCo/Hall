@@ -162,7 +162,8 @@
         }
         const factor=item.size*scale;
         const resolution=Math.min(2,factor*density*(item.detail||1.35));
-        const resized=factor!==layer.factor || resolution!==layer.resolution;
+        const resized=factor!==layer.factor || resolution!==layer.resolution ||
+          layer.w!==item.w || layer.h!==item.h;
         // Members keep their relative pose through a rigid move or turn. Rebuild
         // their shared artwork only on joining, separation or layout restore.
         const regrouped=item.compose && (layer.bundle!==desk.bundle || resized);
@@ -189,7 +190,7 @@
           const x=item.x*scale-w/2+(grip?grip.item.x-item.x+(grip.dx??0):0)*offset;
           const y=item.y*scale-h/2+(grip?grip.item.y-item.y+(grip.dy??0):0)*offset;
           node.style.transform=`translate3d(${x}px,${y}px,0) rotate(${item.angle}rad) scale(${lift})`;
-          if(layer.factor!==factor){
+          if(resized){
             node.style.width=w+'px';
             node.style.height=h+'px';
           }
@@ -198,7 +199,7 @@
         if(shadeChanged)shade(layer,item,scale,!!grip);
         if(shadeChanged || layer.angle!==item.angle)projectShadow(layer,item.angle);
         if(moved || repaint){
-          Object.assign(layer,{x:item.x,y:item.y,angle:item.angle,z,hidden,grip,factor,resolution,
+          Object.assign(layer,{x:item.x,y:item.y,w:item.w,h:item.h,angle:item.angle,z,hidden,grip,factor,resolution,
             revision:item.revision,outline});
         }
       }

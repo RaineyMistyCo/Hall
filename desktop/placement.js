@@ -3,7 +3,7 @@
   const H=window.Hall;
   H.placement=desk=>{
     const group=item=>desk.bundle.includes(item.id)
-      ?desk.items.filter(i=>desk.bundle.includes(i.id)):[item];
+      ?desk.items.filter(i=>desk.bundle.includes(i.id)):[item,...desk.items.filter(i=>i.support===item)];
     function raise(item,set=group(item)){
       if(!set.every((i,n)=>i===desk.items[desk.items.length-set.length+n]))
         desk.items=[...desk.items.filter(i=>!set.includes(i)),...set];
@@ -21,12 +21,14 @@
     function move(item,x,y,members=group(item)){item.move?.(x,y,members,desk.layout);}
     function turn(item,radians,members=group(item)){item.turn?.(radians,members);}
     function take(item){
+      for(const i of desk.items)if(i.support===item)i.releaseSupport();
       if(desk.bundle.includes(item.id))desk.bundle=[];
       desk.items=desk.items.filter(other=>other!==item);
     }
     function place(item,point){
       desk.items=[...desk.items,item];
       if(point)move(item,point.x,point.y);
+      item.onPlaced?.(desk.items);
     }
     function top(point,except,extra=0){
       return desk.items.findLast(i=>i!==except && !i.lifted && H.contains(i,point,extra));
@@ -48,6 +50,10 @@
       }
       return Array.isArray(shape)?shape.map(sample):sample(shape);
     }
-    return {group,raise,join,move,turn,take,place,top,contact,probe};
+    function disk(owner,point,radius,angle){
+      const items=desk.items.filter(i=>i!==owner && !i.lifted);
+      return H.diskContacts(items,point,radius,angle).map(({item,mask})=>({...contact(item,point),mask}));
+    }
+    return {group,raise,join,move,turn,take,place,top,contact,probe,disk};
   };
 })();

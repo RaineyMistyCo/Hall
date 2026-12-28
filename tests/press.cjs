@@ -1,0 +1,115 @@
+// Press across live cutouts, then split and restore them.
+const {chromium}=require('playwright');
+const path=require('node:path');
+const assert=require('node:assert/strict');
+const key='rm.hall.desk.1';
+(async()=>{
+  const browser=await chromium.launch({channel:'msedge'});
+  try{
+    const page=await browser.newPage({viewport:{width:1672,height:941}});
+    page.setDefaultTimeout(5000);
+    const errors=[];
+    page.on('pageerror',e=>errors.push(e.message));
+    const ready=()=>page.waitForSelector('body.ready');
+    const frames=()=>page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
+    const pose=id=>page.evaluate(id=>{
+      const i=Hall.entities.get(id);
+      return {x:i.x,y:i.y,angle:i.angle,turn:!!i.turn,...i.state};
+    },id);
+    const mouse=page.mouse,click=(x,y)=>mouse.click(x,y);
+    async function drag(x,y,u,v){
+      await mouse.move(x,y);await mouse.down();await mouse.move(u,v,{steps:6});await mouse.up();await frames();
+    }
+    const reset=async()=>{await page.locator('#drawer').click();await page.locator('#reset').click();await frames();};
+    await page.goto(path.resolve('index.html'));await ready();
+    const tray=await pose('tray');
+    await click(1290,644);
+    await mouse.move(451,576);
+    await mouse.wheel(0,100);
+    await page.waitForFunction(()=>Hall.entities.get('stamp').angle>.08);
+    const heading=(await pose('stamp')).angle;
+    assert.equal((await pose('map')).angle,12*Math.PI/180);
+    assert.deepEqual(await pose('tray'),tray);
+    // The rubber transformation is projection * rotation. Its axes cannot
+    // spin in screen space with the material printed on them.
+    assert(await page.evaluate(()=>{
+      const H=Hall,tool=H.entities.get('stamp').tools[0],matrices=[];
+      const side=H.roundWood.held({draw:c=>matrices.push(c.getTransform())});
+      const c=document.createElement('canvas').getContext('2d');
+      side.draw(c,0);side.draw(c,tool.angle());
+      const projected=matrices[0].rotate(tool.angle()*180/Math.PI);
+      const guide=document.querySelector('.desk-pieces>.tool-guide');
+      const g=new DOMMatrix(getComputedStyle(guide).transform);
+      return Math.abs(Math.atan2(g.b,g.a)-tool.angle())<.001 &&
+        ['a','b','c','d'].every(k=>Math.abs(matrices.at(-1)[k]-projected[k])<.0001);
+    }));
+    const outside=await page.evaluate(()=>!Hall.contains(Hall.entities.get('card'),{x:451,y:576}));
+    assert(outside,'The press centre must be outside the card');
+    await click(451,576);
+    assert.equal((await pose('stamp')).ink,.915,'Two surfaces consume ink only once');
+    const card=await pose('card'),map=await pose('map');
+    assert.equal(card.marks.length,1);
+    assert.equal(map.marks.length,1);
+    assert(Math.abs(map.angle+map.marks[0].angle-heading)<.0001);
+    assert(Math.abs(card.angle+card.marks[0].angle-heading)<.0001);
+    assert(map.marks[0].mask?.spans.length);
+    await page.keyboard.press('Control+z');
+    for(const id of ['map','card'])assert.equal((await pose(id)).marks.length,0);
+    assert.equal((await pose('stamp')).ink,1);
+    await click(451,576);
+    await click(1000,724);
+    assert.equal((await pose('leaf')).marks.length,1);
+    await click(1220,586);await frames();
+    const lying=await pose('stamp');
+    assert(lying.lying && !lying.turn && lying.angle===0);
+    assert.equal(lying.heading,heading);
+    assert.equal(lying.ink,.83);
+    assert.deepEqual(await pose('tray'),tray);
+    await mouse.wheel(0,120);await frames();
+    await page.locator('[data-id=stamp]').press(']');
+    assert.deepEqual(await pose('stamp'),lying);
+    await drag(786,466,963,265);
+    await page.reload();await ready();
+    assert.deepEqual(await pose('stamp'),lying);
+    assert.deepEqual((await pose('map')).marks,map.marks);
+    // Draw the detached lower mark by itself. Nothing should emerge on the
+    // right where the card covered the rim at the moment of contact.
+    assert(await page.evaluate(()=>{
+      const H=Hall,s=H.entities.get('map'),mark=s.marks[0];
+      const canvas=document.createElement('canvas');
+      canvas.width=canvas.height=240;
+      const c=canvas.getContext('2d');
+      H.seal(c,{...mark,x:120,y:120,size:2,angle:s.angle+mark.angle});
+      const inkAt=x=>c.getImageData(x,115,18,10).data.some((v,i)=>i%4===3 && v>0);
+      return inkAt(10) && !inkAt(212);
+    }));
+    await click(1220,586);await mouse.move(1290,644);
+    await mouse.wheel(0,100);
+    await page.waitForFunction(()=>Hall.entities.get('stamp').tools[0].angle()>.16);
+    await click(1290,644);
+    const seated=await pose('stamp');
+    assert(!seated.lying && seated.turn && seated.angle>.16);
+    assert.equal(seated.x,tray.x);assert.equal(seated.y,tray.y);
+    await page.reload();await ready();
+    assert.deepEqual(await pose('stamp'),seated);
+    await reset();
+    await drag(1290,644,1180,603);
+    assert((await pose('stamp')).lying);
+    await drag(1180,603,1290,644);
+    assert(!(await pose('stamp')).lying);
+    await drag(1343,644,1373,635);
+    for(const id of ['tray','stamp'])assert.equal((await pose(id)).x,1320);
+    await click(1320,635);await click(1180,603);
+    assert.equal((await pose('tray')).x,1320);
+    assert.equal((await pose('stamp')).x,1180);
+    await page.evaluate(key=>localStorage.setItem(key,JSON.stringify({
+      items:[{id:'stamp',dx:0,dy:0,turn:.2,marks:[],state:{ink:.32}}]
+    })),key);
+    await page.reload();await ready();
+    assert.equal((await pose('stamp')).ink,.32);
+    await click(1290,644);
+    assert(await page.evaluate(()=>Hall.entities.get('stamp').lifted),'A legacy stamp stays above the new tray');
+    assert.deepEqual(errors,[]);
+    console.log('Hall press OK: one projected rotation, two visible surfaces, frozen masks, leaf, lying, reseating, movable tray and older saves.');
+  }finally{await browser.close();}
+})();

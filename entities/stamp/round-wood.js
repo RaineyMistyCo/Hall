@@ -50,7 +50,8 @@
   // the sphere are lost at this viewing angle, not the full overhead cap.
   const cut=-160;
   function held(design){
-    return {w:144,h:176,draw(c){
+    const silhouette=new Path2D('M124 7L141 16Q151 44 124 61Q104 71 98 84Q116 98 112 118L100 152C87 191 -9 156 4 113L19 85Q27 74 50 79Q68 67 69 42Q67 6 102 4Q115 2 124 7Z');
+    return {w:144,h:176,path:silhouette,draw(c,angle=0){
       c.save();
       c.scale(144/648,176/792);
       c.translate(-1016,-30);
@@ -67,8 +68,11 @@
       c.restore();
       c.translate(1239,662);
       c.rotate(axis);
+      // Spin the circular die in its own plane, then reflect it and
+      // foreshorten it into the fixed ellipse of the rubber face.
       c.scale(-3.10,1.93);
-      relief(c,design,[['#541512',2.4],['#ff9c72',-1.1],['#c44930',0]]);
+      c.rotate(angle);
+      relief(c,design,[['#541512',2.4],['#ff9c72',-1.1],['#c44930',0]],angle);
       c.restore();
     }};
   }

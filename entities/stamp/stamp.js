@@ -1,8 +1,17 @@
 (() => {
   'use strict';
   const H=window.Hall;
+  const brass=new Image();
+  brass.src=new URL('brass-tray.webp',document.currentScript.src);
+  const tray=H.shapes.piece('tray','黄铜印章托碗',130,130,H.shapes.circle(65,65,65),
+    c=>c.drawImage(brass,113,105,1003,1033,0,0,130,130),{
+      ready:brass.decode(),properties:{movable:true,storable:true}
+    });
   H.createStamp({
-    id:'stamp',name:'雨云印章',body:H.roundWood,design:H.rainCloud,
-    legacy:data=>Number.isFinite(data?.ink)?{ink:data.ink}:{}
+    id:'stamp',name:'雨云印章',body:H.roundWood,design:H.rainCloud,tray,
+    legacy:(data,record)=>({
+      ...(Number.isFinite(data?.ink)?{ink:data.ink}:{}),
+      lying:!!(record.dx || record.dy)
+    })
   });
 })();

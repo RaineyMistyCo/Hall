@@ -1,9 +1,9 @@
 {
   "core/tool-cursor": {
     "status": "preserve",
-    "version": "2.0.10",
+    "version": "2.0.11",
     "files": {
-      "core/tool-cursor.js": "ef980b14604365a874f7b4ac004d8bfc2f5941ee63a59e071377517ac0869d65"
+      "core/tool-cursor.js": "d2d00bddd831759cc49305ea22d2170784566df97d47de955d71982eca54dc4f"
     }
   },
   "app.js": {
@@ -78,9 +78,9 @@
   },
   "core/history": {
     "status": "preserve",
-    "version": "2.0.2",
+    "version": "2.0.11",
     "files": {
-      "core/history.js": "9e94c01d524fbd24eaa82773ed02e6151bee28250738aa2b9f49ba6eca89d3c0"
+      "core/history.js": "d46bb87132aea04f512733f5c6948d9206ae39775d79ba0c3b8532547e41f761"
     }
   },
   "core/properties": {
@@ -100,44 +100,44 @@
   },
   "desktop/desktop": {
     "status": "preserve",
-    "version": "2.0.10",
+    "version": "2.0.11",
     "files": {
-      "desktop/desktop.js": "0acec86968ddb3c455c1f83d3cb89911c632804e548ffddc409ad014dde75b71"
+      "desktop/desktop.js": "96358a704f528c2649f06041e0f2742fd0a32eb67c268e38d6881f79c7235749"
     }
   },
   "desktop/interaction": {
     "status": "preserve",
-    "version": "2.0.10",
+    "version": "2.0.11",
     "files": {
-      "desktop/interaction.js": "f3bc22db324fc5df48067653caf93cefd9a1d9ca6ffa36a949fc820efc40fb7e"
+      "desktop/interaction.js": "180ba5648b2478ff8742c186557f9efe0f5bab172f53f141ded443de4e981d7e"
     }
   },
   "desktop/keyboard": {
     "status": "preserve",
-    "version": "2.0.0",
+    "version": "2.0.11",
     "files": {
-      "desktop/keyboard.js": "c4efc93b5b13835f4be68ba8917e1ffa4245214d0a161e66cc276f98eeb9fed6"
+      "desktop/keyboard.js": "aa8f61cf6ab21334786eed19faff4e2a0ac6986b1dbd601a5dddf09d1d747a11"
     }
   },
   "desktop/placement": {
     "status": "preserve",
-    "version": "2.0.10",
+    "version": "2.0.11",
     "files": {
-      "desktop/placement.js": "79bffd49749950999543867763167bd8060c3113945909d749542f4ec6828802"
+      "desktop/placement.js": "4909806cb5d46bd12f9cb3625c5a73bc52f3e02691062f17b905a69f3b2e0636"
     }
   },
   "desktop/renderer": {
     "status": "locked",
-    "version": "2.0.10",
+    "version": "2.0.11",
     "files": {
-      "desktop/renderer.js": "8859b20c6cc2ddd1babf0d92e1c2c45decc2cd2ef4049ac1a015ab5176180601"
+      "desktop/renderer.js": "38602812f79c2a5415b4ecf0993c9fc484f73e9a636e1804f203b189d16dbeb8"
     }
   },
   "desktop/spatial": {
     "status": "preserve",
-    "version": "2.0.2",
+    "version": "2.0.11",
     "files": {
-      "desktop/spatial.js": "9c8222b4706fe0eac1bc741037a34dcb1dda1a9b52344cbc1f7fc326e0172a8d"
+      "desktop/spatial.js": "0fe7159c4a76152ef972963d734bd696e8e96609b6d87c9f00c27029d7074487"
     }
   },
   "entities/book": {
@@ -179,9 +179,9 @@
   },
   "entities/leaf": {
     "status": "locked",
-    "version": "2.0.8",
+    "version": "2.0.11",
     "files": {
-      "entities/leaf/leaf.js": "6d5f7c7f4c581c5ce2d39a712a049c5aa7dff77f338b97b8dfa2f35fd0d0be2a"
+      "entities/leaf/leaf.js": "122d2f99b2cb747fe11f3fdad1d7a000008fd426b23bd2f86cfc87221ac7c05d"
     }
   },
   "entities/lens": {
@@ -238,13 +238,14 @@
   },
   "entities/stamp": {
     "status": "locked",
-    "version": "2.0.10",
+    "version": "2.0.11",
     "files": {
-      "entities/stamp/press.js": "7ac659705f57b75abb4fe00cfb66b1660d16cd37ba016a6cd37702d3605bbfb0",
+      "entities/stamp/brass-tray.webp": "5c953872476662fef3942859fad725f730463c48c5f82065088239ae41df25d2",
+      "entities/stamp/press.js": "08700d8de86b0e6379122986cb4020fbfcb27d7a2da22667068bfbb7e8a5b29e",
       "entities/stamp/rain-cloud.js": "a988a8eb01c684e51e4f946fed07ffc4d1144e7f6d236d186b1bb0fd42ce9096",
-      "entities/stamp/round-wood.js": "dd98b70484d86daf0014fe3a56883b020d50c2f1402e6ef6aac55831f1d5af7c",
+      "entities/stamp/round-wood.js": "fab7df7da2f127566a1c358f33bab709fc5fc47bfabf5a19081dfacff955bba6",
       "entities/stamp/round-wood.webp": "a8a5825b713a843ffe4a5d4d6ba14a10666500f44ff0b67422557947c4ecbd38",
-      "entities/stamp/stamp.js": "5659563ffe395eb2ceed8e91408c6c55c4634d2cc43ab724899299f1a4070a3f",
+      "entities/stamp/stamp.js": "697530c898e140357f1e0c9410ac94e3edd0f8847cbb44697cab5bb97adf425b",
       "entities/stamp/wood-parts.webp": "cbd338278e1aaba66f73612d9c3e12961b76745cf71351f6931201ff68c066e5"
     }
   },
@@ -265,9 +266,9 @@
   },
   "index.html": {
     "status": "preserve",
-    "version": "2.0.10",
+    "version": "2.0.11",
     "files": {
-      "index.html": "29d6caef0daa3d174e40f7e64f586fe0116bf32fe24d32b19ba48a5b2f2c20d1"
+      "index.html": "d8961229f285ab9016ccb02a00781115647c50e77ae4851445b03065f23dab4e"
     }
   },
   "inventory/groups": {
@@ -287,16 +288,16 @@
   },
   "layout": {
     "status": "locked",
-    "version": "2.0.0",
+    "version": "2.0.11",
     "files": {
-      "layout/composition.js": "ce4371da800f81ddc8c97e0cb2f840829416a25b5641d98a29fcf688ccc357ba"
+      "layout/composition.js": "a306dd45a21b6c995cf0b34c9f375875f6a7c71754e36961f63ea11e61fddb54"
     }
   },
   "previews": {
     "status": "editable",
-    "version": "2.0.10",
+    "version": "2.0.11",
     "files": {
-      "previews/objects.html": "50baf58c09799f2f188a72919f988d86d5d84e14bbc191eeec89ae6fbfedaccc"
+      "previews/objects.html": "761c3c9eabae5b8e6271814e6653292d0d4308ff4a571f1462f8a9d6927b4784"
     }
   },
   "properties/erasable": {
@@ -315,9 +316,9 @@
   },
   "properties/marks": {
     "status": "preserve",
-    "version": "2.0.10",
+    "version": "2.0.11",
     "files": {
-      "properties/marks.js": "fa68168e5a0866a356c097f1eedb3bed604e4c5e01dd45763c67f1243bab7ed2"
+      "properties/marks.js": "32718dce5b5125faa553bc94690f8d43ad50190a04a3787aada30605ad38bae8"
     }
   },
   "properties/movable": {
@@ -329,10 +330,10 @@
   },
   "properties/page-tools": {
     "status": "preserve",
-    "version": "2.0.10",
+    "version": "2.0.11",
     "files": {
       "properties/page-tools.css": "22c2984ef63052f055ad83671826cd24a9c0e1378c15c21cd536ccefdc4b464e",
-      "properties/page-tools.js": "bd9722275ff99726bd907c9e66342f36cb4b93d2278b4f0cf2e8375ef02264f9"
+      "properties/page-tools.js": "e208ab2a2fcb734780789dca65dfffc509dda5a3e360508cc08b047a05009c31"
     }
   },
   "properties/rotatable": {
@@ -344,9 +345,9 @@
   },
   "properties/stampable": {
     "status": "preserve",
-    "version": "2.0.10",
+    "version": "2.0.11",
     "files": {
-      "properties/stampable.js": "62872abf44b335aae4af84e982951809398dd8b75442d64824265153fb63bcd3"
+      "properties/stampable.js": "0b56d09e4e4f6b709b90505c62ed8ab90231e0f1528ac78a7c0742157a54066b"
     }
   },
   "properties/storable": {
@@ -365,15 +366,16 @@
   },
   "tests": {
     "status": "preserve",
-    "version": "2.0.10",
+    "version": "2.0.11",
     "files": {
-      "tests/boundaries.cjs": "e9a1ff615525bb3a50cae2338a0ac09ca2163c7f7f69915049cfd502c43d3838",
-      "tests/browser.cjs": "b2ee125e00878cb84a393f09aca3f1f13a79b0ca8201f6569c840d4716296f8b",
+      "tests/boundaries.cjs": "f115f3e132d413e40f243f9a31bda28398f1f95f942d8320a16443dc1ad16202",
+      "tests/browser.cjs": "87288069d849d29595d3d61b38f567c69f8ed4a36f6a817df6e2df69dbbd75c6",
       "tests/cache.cjs": "6f37d79958de9ac027c1b15ade6319f4ecc85adea8e8baa07d1e8da520592bbb",
       "tests/clip.cjs": "42dc792114e99a59c2387cb285d12096fdd203ffb65fe1eba9ffd04a72d5091f",
-      "tests/gestures.cjs": "fab27e3bf4851baa433b36054b5e361854c46459d00dec2a1525801e1e9e0d78",
-      "tests/inventory.cjs": "bd0329003444e094888aafd9487f4976599bac329a33b394ff080e054eaa4229",
-      "tests/stamp.cjs": "d8587eb8518b028bece8815f997ee6699df3ec8981a30fa0b158b2cc0394a8aa"
+      "tests/gestures.cjs": "bd60c1a5fdc56a7fa061978fe38e89aa78edb919ecd5a1fb1f246138aa5595d9",
+      "tests/inventory.cjs": "86058de975453d165a1bb03609dbaace310927cf4199a00dd068712b24463ed1",
+      "tests/press.cjs": "70ca5f167bd305fdfb9ddc627213cc8edd6a3f7b90971bec4213797bb3136fc5",
+      "tests/stamp.cjs": "a0de8e159e168dba8fd2a80a773883ebd4bdcbc17c186ef2f41267f9aa82b65a"
     }
   },
   "Tingxu-Chen.vcf": {

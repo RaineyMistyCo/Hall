@@ -42,7 +42,7 @@ const home=path.resolve('index.html');
     await click(inventory);
     await capture('empty');
     await click('#pick-items');
-    assert.equal(await page.locator('[data-store]').count(),18);
+    assert.equal(await page.locator('[data-store]').count(),19);
     await capture('all');
     await click('#shelf-close');
     await page.evaluate(()=>window.identities=[...Hall.entities.values()].map(i=>[i,i.element,i.face]));
@@ -158,7 +158,7 @@ const home=path.resolve('index.html');
       {id:'card',dx:.04,dy:.03,turn:.2,marks:[{points:[32,32,52,60],width:2}]}
     ]})),key);
     await page.reload();await ready(page);
-    assert.equal(await page.locator('#objects button:not([hidden])').count(),18);
+    assert.equal(await page.locator('#objects button:not([hidden])').count(),19);
     await obj('card').press('s');
     assert.equal((await state('card')).marks.length,1);
     assert.equal((await state('stamp')).state.ink,.58);
@@ -166,13 +166,15 @@ const home=path.resolve('index.html');
     await page.keyboard.press('Control+z');
     assert(!(await state('card')).stored);
 
-    // Topmost contact wins, even if the top object cannot receive ink.
+    // A rigid object blocks the covered part but leaves any exposed paper available.
     await click('#drawer');await click('#reset');
     await drag([733,715],[788,466]);
     await drag([1290,644],[803,486]);
-    assert.equal((await state('card')).marks.length,0);
+    const edgeMarks=(await state('card')).marks;
+    assert.equal(edgeMarks.length,1);
+    assert(edgeMarks[0].mask?.spans.length,'The coin should mask the middle of the impression');
     await drag([803,486],[702,480]);
-    assert.equal((await state('card')).marks.length,1);
+    assert.equal((await state('card')).marks.length,edgeMarks.length+1);
     await page.goto(path.resolve('previews/objects.html'));
     await page.getByText('独立翻阅').first().click();
     await page.waitForSelector('dialog.passport[data-fold=open]');

@@ -1,6 +1,16 @@
 (() => {
   'use strict';
   const imprints=new Map();
+  const masks=new WeakMap();
+  function coverage(mask){
+    if(!masks.has(mask)){
+      const path=new Path2D(),{n,spans}=mask,unit=Hall.printDiameter/n;
+      for(let i=0;i<spans.length;i+=3)
+        path.rect((spans[i+1]-n/2)*unit,(spans[i]-n/2)*unit,spans[i+2]*unit,unit);
+      masks.set(mask,path);
+    }
+    return masks.get(mask);
+  }
   function stampDesign(id,draw){
     if(!id || imprints.has(id))throw Error('Missing or duplicate stamp design: '+id);
     const design={id,draw};
@@ -13,6 +23,7 @@
     c.save();
     c.translate(mark.x,mark.y); c.rotate(mark.angle);
     c.scale(mark.size,mark.size);
+    if(mark.mask) c.clip(coverage(mark.mask));
     c.globalCompositeOperation='multiply';
     c.globalAlpha=mark.ink;
     c.strokeStyle=c.fillStyle='#be351e';

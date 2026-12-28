@@ -22,13 +22,12 @@ const key='rm.hall.desk.1';
       const a=await guide.boundingBox(),b=await held.boundingBox();
       assert(a && b);
       assert(Math.hypot(a.x+a.width/2-x,a.y+a.height/2-y)<.1);
-      assert(b.x+b.width<=x-54 || b.x>=x+54 || b.y+b.height<=y-54 || b.y>=y+54 ||
-        Math.hypot(Math.max(b.x-x,x-b.x-b.width),Math.max(b.y-y,y-b.y-b.height))>54);
+      assert(b.x>x && b.y+b.height<y && Math.hypot(b.x-x,y-b.y-b.height)>base/2);
       return b;
     };
     await frames();
     const base=await stamp.evaluate(el=>el.getBoundingClientRect().width);
-    assert.equal(base,107);
+    assert(Math.abs(base-107*.89)<.02);
     // Compose two angles in desk space. Every light gradient keeps its world
     // direction, while the design must turn along with its wooden cap.
     assert(await page.evaluate(()=>{
@@ -48,11 +47,14 @@ const key='rm.hall.desk.1';
     await mouse.click(1290,644);
     const b=await aim(788,490);
     assert(b.x>788 && b.y+b.height<490);
+    const edge=await aim(1668,8);
+    assert(edge.x>1672 && edge.y+edge.height<0);
+    assert(Math.abs((edge.x-1668)-(b.x-788))<.01 && Math.abs((edge.y-8)-(b.y-490))<.01);
     assert(await stamp.isHidden());
     await mouse.click(788,490);
     let first=(await saved('card')).marks[0];
     assert.equal(first.design,'rain-cloud-v1');
-    assert.equal(first.size*107,base);
+    assert(Math.abs(first.size*107-base)<.02);
     assert.equal(first.angle,0);
     for(let i=0;i<10;i++)await mouse.click(520+i*52,370);
     await frames();
@@ -94,8 +96,12 @@ const key='rm.hall.desk.1';
     const paper=page.locator('.pass-lining .ink-layer');
     await paper.hover();await frames();
     assert(await page.locator('dialog>.tool-held').isVisible());
+    await mouse.wheel(0,100);
+    await page.waitForFunction(()=>Hall.entities.get('stamp').tools[0].angle()>.17);
     await paper.click();
-    assert.equal((await saved('passport')).state.pages.lining[0].design,first.design);
+    const inside=(await saved('passport')).state.pages.lining[0];
+    assert.equal(inside.design,first.design);
+    assert(Math.abs(inside.angle-.18)<.001);
     await page.keyboard.press('Escape');
     await page.locator('#drawer').click();await page.locator('#reset').click();
     await page.setViewportSize({width:390,height:844});await frames();

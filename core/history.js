@@ -8,7 +8,9 @@
     return Array.isArray(marks) && marks.every(m=>m && (m.points ?
       Array.isArray(m.points) && m.points.length>0 && !(m.points.length%2) &&
       m.points.every(Number.isFinite) && Number.isFinite(m.width) :
-      [m.x,m.y,m.size,m.angle,m.ink].every(Number.isFinite)));
+      [m.x,m.y,m.size,m.angle,m.ink].every(Number.isFinite) &&
+      (!m.mask || (m.mask.n>0 && Array.isArray(m.mask.spans) && m.mask.spans.length%3===0 &&
+        m.mask.spans.every(Number.isFinite)))));
   }
   H.history=(desk,inventory,entities,changed)=>{
     const history=[];
@@ -49,7 +51,7 @@
         item.y=H.clamp(pos.y+(valid?dy*height:0),bounds.top,bounds.bottom);
         item.angle=pos.angle+(valid?turn:0);
         if(!posesOnly){
-          const saved={...item.legacy?.(data),...state};
+          const saved={...item.legacy?.(data,record),...state};
           if(saved.pages && !Object.values(saved.pages).every(validMarks))delete saved.pages;
           if(validMarks(marks))saved.marks=marks;
           if(typeof reverse==='boolean')saved.reverse=reverse;
@@ -57,6 +59,17 @@
         }
         if(item.thumbnail && (record.stored ?? !base[item.id]))inventory.items.push(item);
         else desk.items.push(item);
+      }
+      // An older save may predate a support, placing it after its occupant.
+      for(const item of [...desk.items]){
+        const support=item.support;
+        if(!support)continue;
+        if(!desk.items.includes(support)){item.releaseSupport();continue;}
+        item.x=support.x;item.y=support.y;
+        if(desk.items.indexOf(support)>desk.items.indexOf(item)){
+          desk.items.splice(desk.items.indexOf(support),1);
+          desk.items.splice(desk.items.indexOf(item),0,support);
+        }
       }
       const bundle=data?.bundle;
       desk.bundle=Array.isArray(bundle) && bundle.every(id=>desk.items.includes(entities.get(id)))?bundle:[];

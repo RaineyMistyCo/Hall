@@ -32,4 +32,51 @@
     return ctx.isPointInPath(hit,x,y) || (item.hit && ctx.isPointInPath(item.path,x,y)) ||
       (extra>0 && ctx.isPointInStroke(hit,x,y));
   };
+
+  // Resolve a circular contact only at press time. Each point belongs to the
+  // highest surface covering it. The saved spans are in the tool's rotating
+  // local frame, so a sheet can be moved independently after the press.
+  const n=256;
+  const mask=document.createElement('canvas');
+  mask.width=mask.height=n;
+  const brush=mask.getContext('2d',{willReadFrequently:true});
+  const circle=Hall.shapes.circle(n/2,n/2,n/2);
+  Hall.diskContacts=(items,point,radius,angle)=>{
+    const frame={x:point.x,y:point.y,w:n,h:n,size:2*radius/n,angle};
+    const taken=new Uint8Array(n*n),contacts=[];
+    for(let j=items.length-1;j>=0;j--){
+      const item=items[j],p=Hall.localPoint(item,point),r=radius/item.size;
+      if(p.x < -r || p.y < -r || p.x>item.w+r || p.y>item.h+r)continue;
+      const pos=Hall.localPoint(frame,item),scale=item.size/frame.size;
+      brush.clearRect(0,0,n,n);
+      brush.save();
+      brush.clip(circle);
+      brush.translate(pos.x,pos.y);brush.rotate(item.angle-angle);brush.scale(scale,scale);
+      brush.translate(-item.w/2,-item.h/2);brush.fill(item.path,'evenodd');
+      brush.restore();
+      const data=brush.getImageData(0,0,n,n).data;
+      let visible=false,obscured=false;
+      for(let i=0;i<taken.length;i++){
+        if(data[4*i+3]<128)continue;
+        if(taken[i])obscured=true;
+        else{taken[i]=1;visible=true;continue;}
+        data[4*i+3]=0;
+      }
+      if(!visible)continue;
+      if(!obscured){contacts.push({item});continue;}
+      // Only a partially hidden surface needs a mask; ordinary marks stay small.
+      const spans=[];
+      for(let y=0;y<n;y++){
+        let x=0;
+        while(x<n){
+          if(data[(y*n+x)*4+3]<128){x++;continue;}
+          const left=x++;
+          while(x<n && data[(y*n+x)*4+3]>=128)x++;
+          spans.push(y,left,x-left);
+        }
+      }
+      contacts.push({item,mask:{n,spans}});
+    }
+    return contacts;
+  };
 })();
