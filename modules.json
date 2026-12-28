@@ -128,9 +128,9 @@
   },
   "desktop/renderer": {
     "status": "locked",
-    "version": "2.0.33",
+    "version": "2.0.36",
     "files": {
-      "desktop/renderer.js": "3a72357077f27812f4672534196e8b861682228c6358a93c08da92b84fc238dc"
+      "desktop/renderer.js": "4e0505bc26b9057d198defe29e6d081716d3069654e33578c37058ff8db6a148"
     }
   },
   "desktop/spatial": {
@@ -192,9 +192,9 @@
   },
   "entities/leaf": {
     "status": "locked",
-    "version": "2.0.33",
+    "version": "2.0.36",
     "files": {
-      "entities/leaf/leaf.js": "68f4f68a1b663153c2aa81e0e8b5752b84119ad23383584ba04ddaff9700bdc7"
+      "entities/leaf/leaf.js": "d5c866f36f13fca5b9aa4b54041b3ebc903b2392fe80748b7f4aee52c75c0b38"
     }
   },
   "entities/lens": {
@@ -286,9 +286,9 @@
   },
   "index.html": {
     "status": "preserve",
-    "version": "2.0.35",
+    "version": "2.0.36",
     "files": {
-      "index.html": "e9e7a867762ddecdfc0dfa22b3440694c6c3583c6919f4e844a8051a33bb2522"
+      "index.html": "cb664f3dacae87f52a482b0175d7b7fc9077cb9f30fa2614443be24e173137f9"
     }
   },
   "inventory/groups": {
@@ -315,9 +315,9 @@
   },
   "previews": {
     "status": "editable",
-    "version": "2.0.35",
+    "version": "2.0.36",
     "files": {
-      "previews/objects.html": "e76db840b8e428f7e5d64b9d87b19e7616f7291458038fd76b71913b9a958ece"
+      "previews/objects.html": "c10ed7e9b6c50658f05e925919f7f4f62e4a35345499df03a63e50f66fde8067"
     }
   },
   "properties/erasable": {
@@ -379,9 +379,9 @@
   },
   "properties/reversible": {
     "status": "preserve",
-    "version": "2.0.33",
+    "version": "2.0.36",
     "files": {
-      "properties/reversible.js": "261f5fd2678ed0283e3e575ea51390643a201d1965f20f133dd51d30f18ab4f0"
+      "properties/reversible.js": "ae3ccf4470fbf2a1185d588f340f5bcf3eb454267146cbeade5709d6750c4222"
     }
   },
   "properties/rotatable": {
@@ -414,7 +414,7 @@
   },
   "tests": {
     "status": "preserve",
-    "version": "2.0.35",
+    "version": "2.0.36",
     "files": {
       "tests/blot.cjs": "e33c69ccb12e0ed5385ce3a9e812f8c0a6f10c3089da5a4fcbf7f1fb161d2aee",
       "tests/book.cjs": "eb98a77f52cade51c4911fd40d70cbe678ec4d804e27533e95f049cf7832b321",
@@ -422,7 +422,7 @@
       "tests/browser.cjs": "9d505d513146af1b535c57a4586cf3c96277886be652418b5b65007af306faae",
       "tests/cache.cjs": "a02bde8a9fb88c9e4027c04e516edd8bd48a9d18ce202cf9e43b3a6673d1058a",
       "tests/clip.cjs": "55a10d720c4c58499bc549fff58ef55cfeb6ff35c49299c30dd3ea59d71fd7fd",
-      "tests/gestures.cjs": "9f4790121506f440353a89c69d77adb8b0cc51811716202a9a2a4ee74b628ba0",
+      "tests/gestures.cjs": "85663fb967989ed04aaddcb16e5ff5669669a11ffe5b226da89eb326df764940",
       "tests/ink.cjs": "17960eeb4e3b1b7d3be567ca7d75f105aab5bb34d511024855a89b7226f34e1a",
       "tests/inventory.cjs": "dd215096100e146dc1347270071210410e000a956705fafc390612acaf1de648",
       "tests/pad.cjs": "17ad7d6bbeace8a91245e3dd641ef796b4b2cbd167da8357c4b4b6236467b240",

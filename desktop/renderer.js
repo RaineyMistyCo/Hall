@@ -194,7 +194,7 @@
         if(poseChanged || regrouped || layer.revision!==item.revision)changed.add(item);
         const reverse=!!item.state.reverse;
         if(item.flip && !resized && !layer.hidden && reverse!==layer.reverse && !desk.reduced.matches)
-          item.flip(layer.face,layer.shadow,reverse);
+          item.flip(layer.face,layer.shadow,reverse,factor);
         if(repaint && !H.appendStroke(layer.face.getContext('2d'),item,!rebuild))
           face(layer,item,outline,factor,resolution);
         if(moved){

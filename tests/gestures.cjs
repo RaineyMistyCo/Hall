@@ -41,15 +41,37 @@ const key='rm.hall.desk.1';
     }));
     const leafPose=()=>page.evaluate(()=>{
       const i=Hall.entities.get('leaf');
-      const hit=x=>Hall.contains(i,Hall.globalPoint(i,{x,y:220}));
-      return [i.state.reverse,i.angle,hit(7),hit(i.w-7)];
+      const hit=(x,y)=>Hall.contains(i,Hall.globalPoint(i,{x,y}));
+      return [i.state.reverse,i.angle,hit(7,220),hit(73,124),hit(45,40),hit(147,135)];
     });
     const front=await leafPose();
-    assert.deepEqual(front.slice(2),[true,false]);
+    assert.deepEqual(front.slice(2),[true,true,true,false]);
     await page.mouse.click(1000,727);await frames();
-    assert.deepEqual(await leafPose(),[true,front[1],false,true]);
+    assert.deepEqual(await leafPose(),[true,front[1],true,true,false,true]);
+    // Sample the actual transforms, including the fixed desk-light offset.
+    assert(await page.evaluate(()=>{
+      const leaf=Hall.entities.get('leaf'),face=leaf.face,old=face.nextElementSibling;
+      const node=leaf.element.parentElement,shadow=node.querySelector('.desk-shadow');
+      const animations=node.getAnimations({subtree:true});
+      for(const a of animations)a.pause();
+      const at=(canvas,x,y)=>{
+        const matrix=new DOMMatrix(getComputedStyle(canvas).transform);
+        const p=matrix.transformPoint({x:x-leaf.w/2,y:y-leaf.h/2});
+        return [p.x/p.w+leaf.w/2,p.y/p.w+leaf.h/2];
+      };
+      for(const t of [12,85,126,145,205,270]){
+        for(const a of animations)a.currentTime=t;
+        const visible=t<145?old:face;
+        for(const [x,y] of [[7.25,220],[73.25,124]]){
+          const [u,v]=at(visible,x,y),[sx,sy]=at(shadow,x,y);
+          if(Math.hypot(u-x,v-y)>.05 || Math.hypot(sx-u-5.25,sy-v-8.4)>.05)return false;
+        }
+      }
+      return animations.length>0;
+    }),'Both stem endpoints must stay fixed while the shadow follows the light');
     await undo();await frames();
     assert.deepEqual(await leafPose(),front);
+    await page.waitForFunction(()=>Hall.entities.get('leaf').element.childElementCount===1);
     // Sample just the lighting layer in desk coordinates, without scenery.
     assert(await page.evaluate(()=>{
       const lens=Hall.entities.get('lens'),{x,y}=lens.underlay;
