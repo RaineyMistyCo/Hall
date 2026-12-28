@@ -2,17 +2,17 @@
   'use strict';
   const H=window.Hall;
   const {piece,circle}=H.shapes;
-  const magnification=1.81;
-  function covers(item,below){
+  const magnification=held=>held?2.2:1.81;
+  function covers(item,below,held){
     const center=H.globalPoint(item,item.underlay);
     const {x,y}=H.localPoint(below,center);
-    const margin=(item.underlay.r+1)*item.size/(magnification*below.size);
+    const margin=(item.underlay.r+1)*item.size/(magnification(held)*below.size);
     return x>=-margin && x<=below.w+margin && y>=-margin && y<=below.h+margin;
   }
-  function magnify(c,item,items,layout,art) {
+  function magnify(c,item,items,layout,art,held) {
     const {x,y,r}=item.underlay;
     const center=H.globalPoint(item,item.underlay);
-    const zoom=magnification/item.size;
+    const zoom=magnification(held)/item.size;
     c.save();
     c.beginPath(); c.arc(x,y,r+1,0,Math.PI*2); c.clip();
     // Re-render the artwork under the lens in its own coordinate system.

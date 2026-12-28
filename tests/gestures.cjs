@@ -119,7 +119,17 @@ const key='rm.hall.desk.1';
       window.draws=0;
       const lens=Hall.entities.get('lens').underlay;
       const draw=lens.draw;
-      lens.draw=(...args)=>{draws++;draw(...args);};
+      lens.draw=(ctx,item,...args)=>{
+        draws++;
+        const scale=ctx.scale;
+        ctx.scale=function(x,y){
+          // The first scale maps desk units into the glass.
+          ctx.scale=scale;
+          window.zoom=x*item.size;
+          scale.call(ctx,x,y);
+        };
+        draw(ctx,item,...args);
+      };
     });
     await page.mouse.click(1281,677);await page.mouse.click(500,225);await frames();
     assert.equal(await page.evaluate(()=>draws),0,'A distant seal cannot affect the lens');
@@ -128,6 +138,18 @@ const key='rm.hall.desk.1';
     assert.equal(await page.evaluate(()=>draws),1,'The map leaving the lens must clear it');
     await undo();await frames();
     assert.equal(await page.evaluate(()=>draws),2,'Undo restores the lens image');
+    const checkZoom=async expected=>{
+      await frames();
+      assert(Math.abs(await page.evaluate(()=>window.zoom)-expected)<1e-6);
+    };
+    await checkZoom(1.81);
+    await page.mouse.click(381,753);await checkZoom(2.2);
+    await page.mouse.move(788,466);await checkZoom(2.2);
+    await page.mouse.click(788,466);await checkZoom(1.81);
+    await page.mouse.down();await page.mouse.move(855,490);await checkZoom(2.2);
+    await page.mouse.up();await checkZoom(1.81);
+    await page.mouse.click(855,490);await checkZoom(2.2);
+    await page.keyboard.press('Escape');await checkZoom(1.81);
 
     const touch=await browser.newPage({hasTouch:true,isMobile:true,viewport:{width:390,height:844}});
     touch.on('pageerror',e=>errors.push(e.message));

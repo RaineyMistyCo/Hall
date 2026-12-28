@@ -125,7 +125,13 @@
       const layer=layers.get(item);
       if(item.lifted)return;
       const {x,y,r,covers,draw}=item.underlay;
-      const visible=other=>!other.lifted && other!==desk.grab?.tool?.owner && (!covers || covers(item,other));
+      const held=!!layer.grip || desk.tool?.owner===item;
+      // Picking up or setting down can change the view without moving its centre.
+      if(layer.glassHeld!==held){
+        layer.glassHeld=held;
+        changed.add(item);
+      }
+      const visible=other=>!other.lifted && other!==desk.grab?.tool?.owner && (!covers || covers(item,other,held));
       // Both leaving and entering the sampled area invalidate the previous image.
       if(!restacked && !changed.has(item)){
         let affected=false;
@@ -145,7 +151,7 @@
         raster(ctx,x-radius,y-radius,2*radius,2*radius,layer.factor,layer.resolution);
         layer.glassFactor=layer.factor;layer.glassResolution=layer.resolution;
       }else ctx.clearRect(x-radius,y-radius,2*radius,2*radius);
-      draw(ctx,item,sources,desk.layout,art);
+      draw(ctx,item,sources,desk.layout,art,held);
     }
     function draw(desk) {
       const {scale}=desk.layout;
