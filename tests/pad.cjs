@@ -134,6 +134,21 @@ const assert=require('node:assert/strict');
         return alpha();
       }
       const full=deposit(1),low=deposit(.32);
+      // A bead is under three desk units (nine texture pixels) across.
+      // Fail if any join into a continuous stroke, even on a diagonal.
+      const seen=new Uint8Array(full.length);
+      for(let i=0;i<full.length;i++){
+        if(!full[i] || seen[i])continue;
+        const stack=[i];
+        seen[i]=1;
+        while(stack.length){
+          const p=stack.pop();
+          if(Math.hypot(p%360-i%360,Math.floor(p/360)-Math.floor(i/360))>10)return false;
+          for(const q of [p-361,p-360,p-359,p-1,p+1,p+359,p+360,p+361]){
+            if(full[q] && !seen[q]){seen[q]=1;stack.push(q);}
+          }
+        }
+      }
       return full.some(v=>v>200) && full.every((v,i)=>!v || die[i]) &&
         full.some((v,i)=>!v && die[i]===255) &&
         low.filter(Boolean).length<full.filter(Boolean).length;

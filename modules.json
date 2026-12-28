@@ -208,11 +208,11 @@
   },
   "entities/pad": {
     "status": "locked",
-    "version": "2.0.17",
+    "version": "2.0.18",
     "files": {
       "entities/pad/case.js": "aa13995b7856b39b76a2165abc512cba01f407b4e05c096c9d0c0a88f0c2ce5c",
       "entities/pad/materials.webp": "2379496f8a5d2d6d55828c86177bb2c737e2e59614656dbea744de2d55320229",
-      "entities/pad/oil.js": "d60af0076bfb1abc26abb9e1fbfeddc1dc5c396582b5ce8731193a8610d41ec1",
+      "entities/pad/oil.js": "c7a40812997cc4725772f7e88d4556c7111cbeba6494130bb7ec7c374618cd2a",
       "entities/pad/pad.js": "bc94291f835ee428b9a06fffe4992b62c21040922212ca50a7c24652eaf62be1"
     }
   },
@@ -269,9 +269,9 @@
   },
   "index.html": {
     "status": "preserve",
-    "version": "2.0.17",
+    "version": "2.0.18",
     "files": {
-      "index.html": "0d7a684b34dece1e743522203dce738d71f27f40eb268ef826dab5eba626f65b"
+      "index.html": "cae05cc580b99df5f2b5cfacb355a446c5781aed2a0d7a7ed616903da7585470"
     }
   },
   "inventory/groups": {
@@ -298,9 +298,9 @@
   },
   "previews": {
     "status": "editable",
-    "version": "2.0.17",
+    "version": "2.0.18",
     "files": {
-      "previews/objects.html": "1944bfc3f1b12e6f1711305230a72823f7b4d89acb58fd72ce6be7f53b2d7d7a"
+      "previews/objects.html": "edab563d5b467f1def5a1813f81dd1f36851bbad7e153f62820b44eeb9cda3fd"
     }
   },
   "properties/erasable": {
@@ -369,7 +369,7 @@
   },
   "tests": {
     "status": "preserve",
-    "version": "2.0.17",
+    "version": "2.0.18",
     "files": {
       "tests/boundaries.cjs": "f115f3e132d413e40f243f9a31bda28398f1f95f942d8320a16443dc1ad16202",
       "tests/browser.cjs": "87288069d849d29595d3d61b38f567c69f8ed4a36f6a817df6e2df69dbbd75c6",
@@ -377,7 +377,7 @@
       "tests/clip.cjs": "42dc792114e99a59c2387cb285d12096fdd203ffb65fe1eba9ffd04a72d5091f",
       "tests/gestures.cjs": "bd60c1a5fdc56a7fa061978fe38e89aa78edb919ecd5a1fb1f246138aa5595d9",
       "tests/inventory.cjs": "86058de975453d165a1bb03609dbaace310927cf4199a00dd068712b24463ed1",
-      "tests/pad.cjs": "93f795f04dd44ad9446e0a174ee225190f3ea0aa4a252e8ede1b4f57d56a7afa",
+      "tests/pad.cjs": "317a8034bf01b5a549f65fa95045647d750b1e606970feec089d69d94299da8f",
       "tests/press.cjs": "de0232663635a7ee21f21b1a8ea27ddda21795e22e030f5e7ab3c675e2ba4e67",
       "tests/stamp.cjs": "a0de8e159e168dba8fd2a80a773883ebd4bdcbc17c186ef2f41267f9aa82b65a"
     }
