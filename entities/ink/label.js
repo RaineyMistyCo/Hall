@@ -17,7 +17,8 @@
   function paint(c,frame){
     if(!signed.naturalWidth)return; // The glass illustration has its original label.
     c.save();
-    c.transform(frame.a,frame.b,frame.c,frame.d,frame.e,frame.f);
+    // A cached bottle script can still supply a context already in artwork coordinates.
+    if(frame)c.transform(frame.a,frame.b,frame.c,frame.d,frame.e,frame.f);
     c.imageSmoothingQuality='high';
     c.clip(outline);
     c.translate(bounds.x,bounds.y);c.scale(scale,scale);c.translate(-paper.x,-paper.y);

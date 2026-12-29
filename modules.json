@@ -186,12 +186,12 @@
   },
   "entities/ink": {
     "status": "locked",
-    "version": "2.0.45",
+    "version": "2.0.46",
     "files": {
       "entities/ink/bottle.webp": "bdfbab3e43af2023b244a705f70fc44e7bf2187e8b9c5225790bcb88afa25289",
       "entities/ink/cap.js": "cf54f574e4f54954ed86bb7ae94bb75bf82b89f1585d118a4284fe0cdef53335",
       "entities/ink/ink.js": "a15fdf88d5e61fb300b4b4f4530502ac72bf4498351f9190e93f4150663d32e7",
-      "entities/ink/label.js": "f44ee0c53fc2e08a6358b483afe9e99702bee632ffc6b9fb61028c9351624f38",
+      "entities/ink/label.js": "b13fbd05a3f406f67c96fc1517a8fd6eb419c50d2958b7779a25fea373466de4",
       "entities/ink/label.webp": "c026885ed01e01960b46c7c681b4aecef81953e0eed48d45f47f590f85e9f270"
     }
   },
@@ -299,9 +299,9 @@
   },
   "index.html": {
     "status": "preserve",
-    "version": "2.0.45",
+    "version": "2.0.46",
     "files": {
-      "index.html": "7edaa2f8860c7726607bc496c228b665340193dfd6de0fd4e5056279456322a8"
+      "index.html": "376204e4e9eb4603518bcc2fb1f2ce915d52fea4048b2a6787c78d7697c3f9fc"
     }
   },
   "inventory/groups": {
@@ -328,9 +328,9 @@
   },
   "previews": {
     "status": "editable",
-    "version": "2.0.45",
+    "version": "2.0.46",
     "files": {
-      "previews/objects.html": "f092b7d77a383fff2463792be52dee9cfdb27ed227b3a9c41034a597d190451c"
+      "previews/objects.html": "de6481c589db1af41a632b9204af74049eced4342f9b017ebe2f722c27d6617a"
     }
   },
   "properties/erasable": {
