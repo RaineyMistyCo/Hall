@@ -13,7 +13,9 @@
         if(busy())return;
         const local=item.activationPoint?.(desk.tool,e.shiftKey);
         const point=local?Hall.globalPoint(item,local):item;
-        if(desk.tool){
+        if(item.under){
+          if(!desk.tool)desk.interact(item,point).tap?.();
+        }else if(desk.tool){
           const stroke=desk.applyTool(item,point);
           if(stroke)desk.save();
         }else if(e.shiftKey && item.secondary){
@@ -26,6 +28,7 @@
       button.onkeydown=e=>{
         if(busy() || e.ctrlKey || e.metaKey || e.altKey)return;
         const key=e.key;
+        if(item.under)return;
         if(key.toLowerCase()==='s' && item.thumbnail){
           e.preventDefault();
           store(item);
@@ -41,6 +44,7 @@
           else{
             if(item.support)item.releaseSupport();
             desk.move(item,item.x+d*((key==='ArrowRight')-(key==='ArrowLeft')),item.y+d*((key==='ArrowDown')-(key==='ArrowUp')));
+            if(item.onLand)desk.land([item]);
           }
         });
       };
@@ -74,7 +78,7 @@
         const back=!!item.state.reverse;
         const side=back?item.backDescription:item.name;
         button.setAttribute('aria-pressed',String(back));
-        button.setAttribute('aria-label',side+' · '+(desk.bundle.includes(item.id)?'已夹住':back?'翻回正面':'翻面'));
+        button.setAttribute('aria-label',side+' · '+(item.under?'打开夹放处':desk.bundle.includes(item.id)?'已夹住':back?'翻回正面':'翻面'));
         for(const link of item.backLinks)link.anchor.hidden=button.hidden || !back;
       }
     };

@@ -31,6 +31,7 @@
     const contents=base=>[base,...inventory.items.filter(i=>i.support===base)];
     function setPicture(members){
       const base=members[0],canvas=document.createElement('canvas');
+      if(members.some(i=>i.under))return base.thumbnail();
       canvas.width=2*base.w;canvas.height=2*base.h;
       const c=canvas.getContext('2d');
       c.translate(base.w,base.h);
@@ -89,7 +90,7 @@
       const pocket=pockets.find(entry=>entry.key===group);
       if(!pocket)group=null;
       if(!inventory.items.includes(detail))detail=null;
-      const items=available().filter(i=>i.thumbnail);
+      const items=available().filter(i=>i.thumbnail && !i.under);
       el('stored-count').textContent=total;
       el('desk-count').textContent=items.length;
       el('shelf-tab').setAttribute('aria-pressed',!browse);
@@ -219,7 +220,7 @@
     }
     function add(members){
       for(const item of members){
-        item.onStored?.();
+        item.onStored?.(members);
         thumbnails.delete(item);
         inventory.items.push(item);
       }

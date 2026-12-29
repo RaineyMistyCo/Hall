@@ -73,11 +73,14 @@
         if(item.thumbnail && (stored ?? !base[item.id]))inventory.items.push(item);
         else desk.items.push(item);
       }
+      for(const items of [desk.items,inventory.items]){
+        for(const item of items)item.restoreSupport?.(items);
+      }
       inventory.repack();
       // An older save may predate a support, placing it after its occupant.
       for(const item of [...desk.items]){
         const support=item.support;
-        if(!support)continue;
+        if(!support || item.restoreSupport)continue;
         if(!desk.items.includes(support)){item.releaseSupport();continue;}
         item.x=support.x;item.y=support.y;
         if(desk.items.indexOf(support)>desk.items.indexOf(item)){

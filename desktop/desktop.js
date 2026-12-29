@@ -52,6 +52,8 @@
           return view.show(item,type,html,{...opts,redraw});
         },
         raise:()=>desk.raise(item),
+        members:()=>desk.group(item),
+        forItem:context,
         moveBy:(dx,dy)=>desk.move(item,item.x+dx,item.y+dy),
         rotate:radians=>desk.edit(()=>{desk.raise(item);desk.turn(item,radians);}),
         probe:shape=>desk.probe(item,shape),

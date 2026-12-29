@@ -4,22 +4,30 @@
   H.placement=desk=>{
     const group=item=>desk.bundle.includes(item.id)
       ?desk.items.filter(i=>desk.bundle.includes(i.id)):[item,...desk.items.filter(i=>i.support===item)];
+    // Keep the carrier first for placement and storage, but draw inserts below it.
+    const stack=set=>set.some(i=>i.under)?[...set.filter(i=>i.under),...set.filter(i=>!i.under)]:set;
     function raise(item,set=group(item)){
-      if(!set.every((i,n)=>i===desk.items[desk.items.length-set.length+n]))
-        desk.items=[...desk.items.filter(i=>!set.includes(i)),...set];
+      const ordered=stack(set);
+      if(!ordered.every((i,n)=>i===desk.items[desk.items.length-ordered.length+n]))
+        desk.items=[...desk.items.filter(i=>!set.includes(i)),...ordered];
       return set;
     }
     function join(item,others){
       // Preserve the stack order even when the two ends meet it in different orders.
       const selected=new Set([...group(item),...others]);
       const members=desk.items.filter(i=>i!==item && selected.has(i));
+      for(const member of members)if(member.support)member.releaseSupport();
       members.push(item); // The joint anchor is always last.
       desk.bundle=members.map(i=>i.id);
       raise(item,members);
       return members.length-1;
     }
     function move(item,x,y,members=group(item)){item.move?.(x,y,members,desk.layout);}
-    function turn(item,radians,members=group(item)){item.turn?.(radians,members);}
+    function turn(item,radians,members=group(item)){
+      if(item.under)return;
+      item.turn?.(radians,members);
+      item.onTurn?.();
+    }
     function take(members){
       if(members.some(i=>desk.bundle.includes(i.id))){
         desk.bundle=[];
@@ -29,7 +37,7 @@
       desk.items=desk.items.filter(i=>!members.includes(i));
     }
     function place(members,point){
-      desk.items=[...desk.items,...members];
+      desk.items=[...desk.items,...stack(members)];
       if(point)move(members[0],point.x,point.y,members);
       // Occupants already seated on a support make no new contact with it.
       for(const i of members)if(!members.includes(i.support))i.onPlaced?.(desk.items);
@@ -38,6 +46,10 @@
     // Only a newly lowered object can receive a contact. The first physical
     // layer above each point blocks all higher layers, including in a stack.
     function land(members){
+      if(members.length===1 && !desk.bundle.includes(members[0].id)){
+        const item=members[0];
+        item.onLand?.(point=>desk.items.findLast(i=>i!==item && !i.lifted && H.covers(i,point)));
+      }
       if(!members.some(m=>m.absorb))return;
       const items=desk.items;
       for(let i=0;i<items.length;i++){

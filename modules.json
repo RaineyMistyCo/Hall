@@ -78,9 +78,9 @@
   },
   "core/history": {
     "status": "preserve",
-    "version": "2.0.39",
+    "version": "2.0.42",
     "files": {
-      "core/history.js": "dbf6620c3fad70991d78bde694b8455f5652a41d8bd18bb3b4c11ad1ee3508e0"
+      "core/history.js": "87b42caf6f8a79d137d1b4d2e3ff3366fb38e70d2c8e32673dd4530249eb18d7"
     }
   },
   "core/properties": {
@@ -100,37 +100,37 @@
   },
   "desktop/desktop": {
     "status": "preserve",
-    "version": "2.0.32",
+    "version": "2.0.42",
     "files": {
-      "desktop/desktop.js": "628ba547bca7d2c32e26575a56bf4a49ebf0e44ee4e9c5d923e3e9b1a048d9b3"
+      "desktop/desktop.js": "a0dcaa8deef1365fbf7067ce98d15e6d348ed0ba9cc2841581c7c2a543b26167"
     }
   },
   "desktop/interaction": {
     "status": "preserve",
-    "version": "2.0.40",
+    "version": "2.0.42",
     "files": {
-      "desktop/interaction.js": "86ec2aac3476b136177eead2c7af3ce00f135069f7ba80cd0aae18317d82d40c"
+      "desktop/interaction.js": "e813ae81062b75da7fadd7f2174989f8e0c9b29de39e8bfa3dc58d5092c2218c"
     }
   },
   "desktop/keyboard": {
     "status": "preserve",
-    "version": "2.0.40",
+    "version": "2.0.42",
     "files": {
-      "desktop/keyboard.js": "49a17eb2b7020d2f980620a9312cdad35169f1481762710341eb4e5e48d4ef25"
+      "desktop/keyboard.js": "b192079fffa31e18db3cf1862035475b4180b696d993b8ee3be2c851f3e955ce"
     }
   },
   "desktop/placement": {
     "status": "preserve",
-    "version": "2.0.30",
+    "version": "2.0.42",
     "files": {
-      "desktop/placement.js": "52e7309417927b3980923f52b8e97de46e5ba1b8d30b163c41056bde51ce0adf"
+      "desktop/placement.js": "444b36dfd89a80a0085b7816ff93b3bbce52b0b00fa667ad3b55e32956c464f3"
     }
   },
   "desktop/renderer": {
     "status": "locked",
-    "version": "2.0.40",
+    "version": "2.0.42",
     "files": {
-      "desktop/renderer.js": "5bfb9b438c9564b5e545e321e35ab509412c9e8d403423c80e28d7a978de0712"
+      "desktop/renderer.js": "c86500ea588b4a10a31a0e73acd70e8aad59538ec5c370650c6e227f71b1d337"
     }
   },
   "desktop/spatial": {
@@ -142,11 +142,12 @@
   },
   "entities/book": {
     "status": "locked",
-    "version": "2.0.33",
+    "version": "2.0.42",
     "files": {
       "entities/book/binding.webp": "eb3081a88379c8d4055fa353c1831e293b0cb26d45b0dca092dc33361b4953c1",
-      "entities/book/book.css": "d86c67d0e117ff4d8cd1eac14d74add312d2d578e2b781d7dda0a5050196a625",
-      "entities/book/book.js": "17c46cf8014b04748d0dc1f378bebfecea2e239d597a3a7f94a2fc51c61ae007",
+      "entities/book/book.css": "e384c39f4245f49dae8036ec5ce6fc3a99c30c4b23f1b8fc93e93af2dc338624",
+      "entities/book/book.js": "594732545a96dae2246e5c2959ea6d8630ab449d2ddfc39f3b75c021dbce020e",
+      "entities/book/bookmarks.js": "9537cbde062d49470b60a3bdda2d2ce5126d190ae8b5ead7843ac6110df8649e",
       "entities/book/cover.js": "add81af60a726472c4b6aae2849b2ea819c6fdba18ddf258ca2e542e30a74857",
       "entities/book/paper.js": "eee80ed3ff2a83061666532807fb0b21621fe7b2c9493e46abd7f8430cf8e69e"
     }
@@ -196,11 +197,11 @@
   },
   "entities/leaf": {
     "status": "locked",
-    "version": "2.0.41",
+    "version": "2.0.42",
     "files": {
       "entities/leaf/ginkgo.js": "4b05f7f85221d5e2452481b83ea948e66155049fda3a1b423ac449db0a2848b1",
       "entities/leaf/ginkgo.webp": "07e674461cb5fdf6c7b7f030fb4b57a026e0af90fc8a54483c874a8beed59b9b",
-      "entities/leaf/leaf.js": "7cf4895b311434721d699f49c710995570b4e044e843ac6d2f94e3013ce5e020",
+      "entities/leaf/leaf.js": "fd4c0e2989ef186bfa9d2f6d289df1860be69657cb7e99427a152ad4a7a52ddb",
       "entities/leaf/maple.js": "7360a859b6b2bab57ece60a3c62516f8152e396079d150a209871662240efae9",
       "entities/leaf/maple.webp": "a3cc5eeb5d48aded40d090f51a1799fefcd72ec3dc00618c9e33b2a031cdf5cf",
       "entities/leaf/outlines.js": "9b8cca4ea501ac9217c776d11f285fba09cba7fe651859ae0b34fff206522cf9"
@@ -295,9 +296,9 @@
   },
   "index.html": {
     "status": "preserve",
-    "version": "2.0.41",
+    "version": "2.0.42",
     "files": {
-      "index.html": "73fb7067f312b03efd36ceffab941232c74f33a419198c98f73ba46dd228b3af"
+      "index.html": "4e772617c5ecc45ad4a191acde94d7274d3684ffc1b837fb063e2b73f02db0b3"
     }
   },
   "inventory/groups": {
@@ -309,10 +310,10 @@
   },
   "inventory/inventory": {
     "status": "preserve",
-    "version": "2.0.30",
+    "version": "2.0.42",
     "files": {
       "inventory/inventory.css": "ed18781a14e1a2288b7f55d63156e7578cc38dc14b941507dd8acd024eb4d0a3",
-      "inventory/inventory.js": "820d1682daddd84e0082f52865eb779cd2796b04a61425ae9f9c2e05e8649a3f"
+      "inventory/inventory.js": "4e8c33b6c49dc1aec19318fadd818a65994dee7dcbedca8d12ebbab18ba2c2e0"
     }
   },
   "layout": {
@@ -324,9 +325,9 @@
   },
   "previews": {
     "status": "editable",
-    "version": "2.0.41",
+    "version": "2.0.42",
     "files": {
-      "previews/objects.html": "7a8dd9fae9bc4785866cc5881c561a87ecb25af9eabbd3c6467e152d4b0663b4"
+      "previews/objects.html": "20d5e2740c2d8c33053188216a193ad4533152e189a77e8ed340e4fc37c1e04b"
     }
   },
   "properties/erasable": {
@@ -423,10 +424,11 @@
   },
   "tests": {
     "status": "preserve",
-    "version": "2.0.41",
+    "version": "2.0.42",
     "files": {
       "tests/blot.cjs": "e33c69ccb12e0ed5385ce3a9e812f8c0a6f10c3089da5a4fcbf7f1fb161d2aee",
       "tests/book.cjs": "eb98a77f52cade51c4911fd40d70cbe678ec4d804e27533e95f049cf7832b321",
+      "tests/bookmarks.cjs": "14a6392e8975d37ea9ffec997417cbdf8dbb95633b2b2901a11758bb1bc2f5a9",
       "tests/boundaries.cjs": "5805d6fe9c1f2ac213d751fca705ff1edf9dd5ae988468dc5a7e5ed0badbf727",
       "tests/browser.cjs": "1a3e26609f252be1d9b6759b37205b8da8e87cbb550d7aef2f297db65b7834a7",
       "tests/cache.cjs": "a02bde8a9fb88c9e4027c04e516edd8bd48a9d18ce202cf9e43b3a6673d1058a",

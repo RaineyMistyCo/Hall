@@ -164,7 +164,8 @@
       for(const item of (restacked || full ? order : pending)){
         const layer=layers.get(item),z=layer.index;
         const {node}=layer;
-        const held=desk.grab?.item===item || (liftingGroup && desk.bundle.includes(item.id));
+        const held=desk.grab?.item===item || (item.support && desk.grab?.item===item.support) ||
+          (liftingGroup && desk.bundle.includes(item.id));
         const grip=held?desk.grab:null;
         const outline=desk.focus===item || desk.target===item || desk.tool?.owner===item;
         const hidden=item.lifted || desk.grab?.tool?.owner===item;

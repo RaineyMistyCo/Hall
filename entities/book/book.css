@@ -7,6 +7,10 @@
 #viewer.sketch .sketch-leaf {
   position:absolute;max-width:none;pointer-events:none;
 }
+.sketch-inserts { position:absolute;pointer-events:none; }
+#viewer.sketch figure .sketch-inserts canvas {
+  position:static;width:100%;height:100%;
+}
 #viewer.sketch.case-entry { animation:none; }
 #viewer.sketch figure[data-cover]>canvas { width:50%;margin-inline:auto; }
 #viewer.sketch figure[data-hard] { aspect-ratio:916/610; }

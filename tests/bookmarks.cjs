@@ -1,0 +1,143 @@
+// Exercise real drops, partial turns, both stem axes and the two page stacks.
+const {chromium}=require('playwright');
+const path=require('node:path');
+const assert=require('node:assert/strict');
+const near=(a,b)=>assert(Math.abs(a-b)<.02,a+' != '+b);
+(async()=>{
+  const browser=await chromium.launch({channel:'msedge'});
+  try{
+    const page=await browser.newPage({viewport:{width:1672,height:941},hasTouch:true});
+    const errors=[];
+    page.on('pageerror',e=>errors.push(e.message));
+    page.setDefaultTimeout(5000);
+    const ready=()=>page.waitForSelector('body.ready');
+    const obj=id=>page.locator('#objects [data-id='+id+']');
+    const frame=()=>page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
+    const figure=page.locator('dialog.sketch figure');
+    const settle=()=>page.locator('.sketch-hard,.sketch-leaf').waitFor({state:'detached'});
+    const open=async()=>{
+      await obj('book').press('Enter');await figure.waitFor();
+      await page.locator('dialog').evaluate(el=>Promise.all(el.getAnimations({subtree:true}).map(a=>a.finished)));
+    };
+    const turn=async direction=>{await page.keyboard.press('Arrow'+direction);await settle();};
+    const close=async()=>{
+      await page.keyboard.press('Escape');
+      await page.waitForFunction(()=>!Hall.entities.get('book').lifted);await frame();
+    };
+    const xy=(id,x,y)=>page.evaluate(([id,x,y])=>{
+      const i=Hall.entities.get(id),p=x===undefined?i:Hall.globalPoint(i,{x,y});
+      const s=Hall.composition(innerWidth,innerHeight).scale;
+      return [s*p.x,s*p.y];
+    },[id,x,y]);
+    const drag=async(a,b)=>{
+      await page.mouse.move(...a);await page.mouse.down();
+      await page.mouse.move(...b,{steps:5});await page.mouse.up();
+    };
+    const state=id=>page.evaluate(id=>{
+      const i=Hall.entities.get(id),b=Hall.entities.get('book'),p=i.state.bookmark;
+      const local=q=>Hall.localPoint(b,Hall.globalPoint(i,q));
+      const result={...i.state,under:!!i.under};
+      if(!p)return result;
+      const axis=i.properties.reversible.mirrorAxis;
+      const tip=local(axis),end=local({x:axis.x+axis.dx,y:axis.y+axis.dy});
+      const xs=i.insert.edge(i.state.reverse).map(q=>local(q).x);
+      return {...result,tip,end,left:Math.min(...xs),right:Math.max(...xs)};
+    },id);
+    const mirror=(a,b,dir)=>{
+      assert.equal(b.reverse,!a.reverse);
+      near(b.tip.y,a.tip.y);near(b.end.y,a.end.y);
+      near(b.end.x-b.tip.x,a.tip.x-a.end.x);
+      near(dir<0?b.left:b.right,458-dir*3);
+      near(b.right-b.left,a.right-a.left);
+    };
+    const tip=()=>page.evaluate(()=>{
+      const i=Hall.entities.get('maple'),book=Hall.entities.get('book');
+      for(let y=12;y<90;y+=3)for(let x=35;x<160;x+=3){
+        const p=Hall.globalPoint(i,{x,y});
+        if(!Hall.covers(i,p) || Hall.localPoint(book,p).y>-12)continue;
+        if([[4,0],[-4,0],[0,4],[0,-4]].every(([dx,dy])=>Hall.covers(i,{x:p.x+dx,y:p.y+dy})))return [p.x,p.y];
+      }
+      throw Error('No exposed tip');
+    });
+    await page.goto(path.resolve('index.html'));await ready();
+    await drag([1568,300],[876,386]);
+    await open();await turn('Right');await close();
+    await obj('stamp').press('Enter');
+    await page.mouse.click(...await xy('maple',96,97));await page.locator('#put-down').click();
+    await drag(await xy('maple'),await xy('book',162,53));
+    await drag(await xy('leaf',112,55),await xy('book',699,315));
+    const left=await state('maple'),right=await state('leaf');
+    assert.equal(left.bookmark.page,1);assert.equal(right.bookmark.page,1);
+    assert.deepEqual(left.marks.map(m=>m.back),[false]);
+    await open();
+    const b=await figure.boundingBox(),y=b.y+b.height*.36;
+    const pull=t=>page.mouse.move(b.x+(48+830*t)*b.width/916,y,{steps:4});
+    await pull(0);await page.mouse.down();await pull(.65);await frame();
+    assert.deepEqual(await state('maple'),left,'Dragging past vertical is provisional');
+    await pull(.2);await page.mouse.up();await settle();
+    assert.deepEqual(await state('maple'),left);
+    await pull(0);await page.mouse.down();await pull(.73);await page.mouse.up();await settle();
+    const tucked=await state('maple');
+    assert(tucked.under);mirror(left,tucked,-1);
+    assert.deepEqual(tucked.marks,left.marks);
+    assert.deepEqual((await state('leaf')).bookmark,right.bookmark,'Stationary page must stay still');
+    await close();await page.keyboard.press('Control+z');await frame();
+    const undone=await state('maple');
+    assert.deepEqual(undone.bookmark,left.bookmark);assert(!undone.reverse && !undone.under);
+    await page.emulateMedia({reducedMotion:'reduce'});
+    await open();await turn('Left');await turn('Left');await close();
+    assert.equal((await state('book')).cover,'front');
+    await drag(await xy('book'),[761,438]);
+    await obj('book').press(']');
+    await page.reload();await ready();await frame();
+    assert.deepEqual((await state('maple')).bookmark,tucked.bookmark);
+    await page.mouse.click(...await tip());await figure.waitFor();
+    assert.equal((await state('book')).page,1);
+    assert(!(await state('maple')).under);
+    await turn('Right');
+    const turned=await state('leaf');
+    mirror(right,turned,1);
+    await turn('Left');
+    assert.equal((await state('leaf')).reverse,true,'Revealing the gap must not flip it again');
+    await turn('Right');await turn('Right');await close();
+    assert.equal((await state('book')).cover,'back');
+    await obj('book').press('s');
+    await page.reload();await ready();
+    await page.locator('#inventory-toggle').click();
+    assert.equal(await page.locator('[data-group=leaves],[data-take=maple],[data-take=leaf]').count(),0);
+    await page.locator('[data-take=book]').click();await page.locator('#shelf-close').click();
+    assert.equal((await state('book')).cover,'front');
+    await drag(await tip(),[246,424]);
+    assert(!(await state('maple')).bookmark);
+    assert((await state('leaf')).under);
+    await page.setViewportSize({width:390,height:844});await frame();
+    await open();await turn('Right');await turn('Right');await close();
+    const returned=await state('leaf');
+    assert(!returned.under && returned.bookmark.page===1);
+    await page.touchscreen.tap(...await xy('leaf',116,61));
+    assert.notEqual((await state('leaf')).reverse,returned.reverse);
+
+    // One insert crosses the gutter, the second marks a different gap.
+    await page.setViewportSize({width:1672,height:941});
+    await page.evaluate(()=>localStorage.clear());await page.reload();await ready();
+    await drag([1568,300],[876,386]);
+    await drag(await xy('maple'),await xy('book',440,53));
+    await open();await turn('Right');await close();
+    const across=await state('maple');
+    assert(!across.reverse && across.under);near(across.right,455);
+    await drag(await xy('leaf',112,55),await xy('book',699,315));
+    await open();await turn('Right');await turn('Right');
+    assert.equal((await state('book')).cover,'back');
+    const [tx,ty]=await tip();
+    const local=await page.evaluate(([x,y])=>Hall.localPoint(Hall.entities.get('book'),{x,y}),[tx,ty]);
+    const box=await figure.boundingBox();
+    await page.mouse.click(box.x+(229+local.x)*box.width/916,box.y+local.y*box.height/610);
+    assert.equal((await state('book')).page,0);
+    assert.equal((await state('book')).cover,null);
+    assert(!(await state('maple')).under && (await state('leaf')).under);
+    await turn('Right');await close();
+    assert((await state('maple')).under && !(await state('leaf')).under);
+    assert.deepEqual(errors,[]);
+    console.log('Bookmarks OK: partial curl, mirror, gutter, stamps, both covers, undo, exposed tips, drawer, reload and touch.');
+  }finally{await browser.close();}
+})();

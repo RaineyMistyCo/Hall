@@ -288,6 +288,7 @@
       if(g.mode==='custom'){g.action.drag.end?.(H.localPoint(g.item,p),e);return;}
       if(g.mode==='pressed'){tap(g,e);return;}
       if(g.mode==='drag')drop(g,e);
+      else if(g.item.onLand)desk.land(g.members);
       desk.save();
     }
     const forgetTap=()=>{lastTap=null;};

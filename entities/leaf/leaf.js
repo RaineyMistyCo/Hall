@@ -2,6 +2,60 @@
 (() => {
   'use strict';
   const H=window.Hall;
+  // The book needs the real painted edge and the conjugate face. A preview
+  // never swaps the live leaf or moves a stamp from one face to the other.
+  function bookmark(leaf,file,placement,mirror,angle,front,back){
+    const {w,h}=leaf,center={x:w/2,y:h/2};
+    const contour=Array.from(H.leafOutlines[file].matchAll(/(\d+),(\d+)/g),
+      ([,x,y])=>placement.transformPoint({x:+x,y:+y}));
+    const opposite=contour.map(p=>mirror.transformPoint(p));
+    const probe=document.createElement('canvas').getContext('2d'),samples=[];
+    for(let x=10;x<w;x+=20)for(let y=10;y<h;y+=20){
+      if(probe.isPointInPath(front,x,y))samples.push({x,y});
+    }
+    leaf.insert={
+      axis:angle,reflected:mirror.transformPoint(center),
+      edge:reverse=>reverse?opposite:contour,
+      paint(c,reverse){
+        c.drawImage(reverse?leaf.backBitmap:leaf.bitmap,0,0,w,h);
+        H.drawMarks(c,{marks:leaf.marks,state:{reverse}},reverse?back:front);
+      }
+    };
+    leaf.releaseSupport=()=>{
+      leaf.support=null;leaf.under=false;
+      delete leaf.state.bookmark;
+    };
+    leaf.restoreSupport=items=>{
+      const host=items.find(i=>i.id===leaf.state.bookmark?.host);
+      if(!host?.binding?.restore(leaf))leaf.releaseSupport();
+    };
+    leaf.onStored=members=>{
+      if(!members.includes(leaf.support))leaf.releaseSupport();
+    };
+    leaf.onTurn=()=>{
+      if(leaf.support)leaf.state.bookmark.angle=leaf.angle-leaf.support.angle;
+    };
+    leaf.onLand=below=>{
+      const hits=new Map();
+      for(const p of samples){
+        const point=H.globalPoint(leaf,leaf.state.reverse?mirror.transformPoint(p):p);
+        const base=below(point);
+        const host=base?.insert?base.support:base;
+        if(host?.binding && (base===host || H.covers(host,point)))hits.set(host,(hits.get(host)||0)+1);
+      }
+      for(const [host,n] of hits)if(n>=samples.length/3 && host.binding.rest(leaf))return;
+    };
+    const interact=leaf.interact;
+    leaf.interact=(p,ctx)=>{
+      if(!leaf.support)return interact(p,ctx);
+      const host=leaf.support;
+      if(!leaf.under)return {...interact(p,ctx),grab:leaf.releaseSupport};
+      return {
+        hint:leaf.name+' · 点按翻到夹页，拖动抽出',grab:leaf.releaseSupport,
+        tap:()=>host.openAt(ctx.forItem(host),leaf.state.bookmark.page)
+      };
+    };
+  }
   function edge(stem,angle,length,colors){
     return factor=>{
       const strip=document.createElement('canvas'),pivot=length+4;
@@ -62,6 +116,7 @@
         return reverse;
       }}
     });
+    bookmark(leaf,file,placement,mirror,angle,front,back);
     return leaf;
   };
 })();
