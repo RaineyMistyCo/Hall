@@ -15,8 +15,10 @@ const near=(a,b)=>assert(Math.abs(a-b)<.02,a+' != '+b);
     const frame=()=>page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
     const figure=page.locator('dialog.sketch figure');
     const settle=()=>page.locator('.sketch-hard,.sketch-leaf').waitFor({state:'detached'});
-    const open=async()=>{
-      await obj('book').press('Enter');await figure.waitFor();
+    const open=async(byClick=false)=>{
+      if(byClick)await page.mouse.click(...await xy('book'));
+      else await obj('book').press('Enter');
+      await figure.waitFor();
       await page.locator('dialog').evaluate(el=>Promise.all(el.getAnimations({subtree:true}).map(a=>a.finished)));
     };
     const turn=async direction=>{await page.keyboard.press('Arrow'+direction);await settle();};
@@ -60,6 +62,43 @@ const near=(a,b)=>assert(Math.abs(a-b)<.02,a+' != '+b);
       throw Error('No exposed tip');
     });
     await page.goto(path.resolve('index.html'));await ready();
+    const reset=async()=>{await page.evaluate(()=>localStorage.clear());await page.reload();await ready();};
+    const lifted=id=>page.evaluate(id=>!!Hall.entities.get(id).lifted,id);
+    // Removing a note leaves the maple on the page without a new leaf drop.
+    const spot=await xy('book',250,210);
+    await drag(await xy('note'),spot);await drag(await xy('maple'),spot);
+    await open();assert(!await lifted('maple'));await close();
+    await obj('note').press('s');
+    await open(true);
+    assert(await lifted('maple'));
+    const original=(await state('maple')).bookmark;
+    const reader=await figure.boundingBox();
+    // Outside the reader, but over the book's original footprint.
+    await drag([reader.x+250*reader.width/916,reader.y+210*reader.height/610],[1530,320]);
+    assert(!(await state('maple')).bookmark);
+    const dropped=await xy('maple');
+    await close();
+    const caught=(await state('maple')).bookmark;
+    assert.equal(caught.page,0);
+    const [mx,my]=await xy('maple');near(mx,dropped[0]);near(my,dropped[1]);
+    assert.deepEqual(await page.evaluate(()=>JSON.parse(localStorage.getItem('rm.hall.desk.1'))
+      .items.find(i=>i.id==='maple').state.bookmark),caught);
+    await open();assert(await lifted('maple'));
+    assert.deepEqual((await state('maple')).bookmark,caught);
+    await close();await page.keyboard.press('Control+z');await frame();
+    assert.deepEqual((await state('maple')).bookmark,original,'Returning the book adds no undo step');
+    await reset();
+    await drag([1568,300],[567,395]);
+    await open();assert(!await lifted('maple'),'The book is above the maple');await close();
+    await reset();
+    await drag([888,786],[1030,789]);await drag([1030,789],[1515,352]);
+    await open();assert(!await lifted('leaf'),'The ginkgo still belongs to the clip');await close();
+    await obj('clip').press('Enter');
+    await drag([1310,290],[1110,390]);
+    assert.equal((await state('leaf')).bookmark.page,0);
+    assert.deepEqual(await xy('leaf'),[1285,452]);
+    assert.deepEqual(await xy('clip'),[1515,352]);
+    await reset();
     await drag([1568,300],[876,386]);
     await open();await turn('Right');await close();
     await obj('stamp').press('Enter');
@@ -190,7 +229,9 @@ const near=(a,b)=>assert(Math.abs(a-b)<.02,a+' != '+b);
     assert(!(await state('leaf')).bookmark);
     const [fx,fy]=await xy('leaf',116,61);
     near(fx,265);near(fy,174);
-    await close();
+    // The very first tap outside after a touch drag should return the book.
+    await page.touchscreen.tap(64,695);
+    await page.waitForFunction(()=>!Hall.entities.get('book').lifted);await frame();
 
     // One insert crosses the gutter, the second marks a different gap.
     await page.setViewportSize({width:1672,height:941});
@@ -282,6 +323,6 @@ const near=(a,b)=>assert(Math.abs(a-b)<.02,a+' != '+b);
       await close();await page.evaluate(()=>localStorage.clear());await page.reload();await ready();
     }
     assert.deepEqual(errors,[]);
-    console.log('Bookmarks OK: repositioning, extraction, touch cancellation, separate contacts, slide, turnover, return, stamps, covers, undo, tips, drawer and reload.');
+    console.log('Bookmarks OK: pickup, occlusion, unclipping, repositioning, extraction, touch return and cancellation, separate contacts, slide, turnover, stamps, covers, undo, tips, drawer and reload.');
   }finally{await browser.close();}
 })();

@@ -340,7 +340,7 @@
       if(!item?.turn)return;
       e.preventDefault();
       desk.coalesce(item,250,first=>{
-        const members=desk.group(item);
+        const members=first?desk.pickup(item):desk.group(item);
         desk.turn(item,delta,members);
         if(!first)redraw(members);
       });

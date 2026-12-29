@@ -8,9 +8,9 @@
   },
   "app.js": {
     "status": "editable",
-    "version": "2.0.33",
+    "version": "2.0.50",
     "files": {
-      "app.js": "2794d8cff80f80f8453e8af871507f2001ea71b037289825a1781e302c1be601"
+      "app.js": "3464d8b7ef27e304afd99c438fc48033bef9de82baff30623634fb66ff306da6"
     }
   },
   "art/book": {
@@ -92,24 +92,24 @@
   },
   "core/view": {
     "status": "preserve",
-    "version": "2.0.0",
+    "version": "2.0.50",
     "files": {
       "core/view.css": "c0cea569be59e7ac691a9ae0ae0c29d2e09cf8486a55c5437dde0f526f13ac06",
-      "core/view.js": "5122b0446f3fc79cd524c848f68f98fe9cc8b4dea4baa2223f8a7fbb2edfada5"
+      "core/view.js": "c268f9c23a2c7cbf846ac81be799d36e02c83dff01f6c55f6b45f30048c7be8f"
     }
   },
   "desktop/desktop": {
     "status": "preserve",
-    "version": "2.0.42",
+    "version": "2.0.50",
     "files": {
-      "desktop/desktop.js": "a0dcaa8deef1365fbf7067ce98d15e6d348ed0ba9cc2841581c7c2a543b26167"
+      "desktop/desktop.js": "1c164e8501c58e56d30b10b05808655475574fca69c0a4fd87860d123c83805b"
     }
   },
   "desktop/interaction": {
     "status": "preserve",
-    "version": "2.0.42",
+    "version": "2.0.50",
     "files": {
-      "desktop/interaction.js": "e813ae81062b75da7fadd7f2174989f8e0c9b29de39e8bfa3dc58d5092c2218c"
+      "desktop/interaction.js": "2606090e31d10bd6c84bb79fed89f17b94e6fd1dcd212e9561e312345326c786"
     }
   },
   "desktop/keyboard": {
@@ -121,9 +121,9 @@
   },
   "desktop/placement": {
     "status": "preserve",
-    "version": "2.0.42",
+    "version": "2.0.50",
     "files": {
-      "desktop/placement.js": "444b36dfd89a80a0085b7816ff93b3bbce52b0b00fa667ad3b55e32956c464f3"
+      "desktop/placement.js": "0f0834bef674d840f9abba34ad554944611a32a6dd6ee13a9aee9e4d9e1b845a"
     }
   },
   "desktop/renderer": {
@@ -142,11 +142,11 @@
   },
   "entities/book": {
     "status": "locked",
-    "version": "2.0.49",
+    "version": "2.0.50",
     "files": {
       "entities/book/binding.webp": "eb3081a88379c8d4055fa353c1831e293b0cb26d45b0dca092dc33361b4953c1",
       "entities/book/book.css": "70280ffccb86b99cec0a3a6c273e6e2bbf80affaa969b4d3c150527d18901224",
-      "entities/book/book.js": "2b139664f77b9443ce3cab9b66ac09c7559985af0bb7ad4a276d15d4cf744427",
+      "entities/book/book.js": "cf0fe264994ab9981508228b8c366327c018476d4888acac8e18e850a441ade5",
       "entities/book/bookmarks.js": "c1d7e99855a3e45c15a7f0d9c30b6e6886c6516ca48859836a492d582f95110e",
       "entities/book/cover.js": "add81af60a726472c4b6aae2849b2ea819c6fdba18ddf258ca2e542e30a74857",
       "entities/book/leaf-motion.js": "673b259e1bf6720fe28dcba91253ceb13222b64ce4da096244c9fa5be6144284",
@@ -300,9 +300,9 @@
   },
   "index.html": {
     "status": "preserve",
-    "version": "2.0.49",
+    "version": "2.0.50",
     "files": {
-      "index.html": "69b190bcbd4ac6874ba76da17aceebf130e266811afaced11cea05b5ff4b2a7f"
+      "index.html": "49d418460f871e99b5e4dab0680c103595b064d8741d370c1775b9803e8b38d7"
     }
   },
   "inventory/groups": {
@@ -329,9 +329,9 @@
   },
   "previews": {
     "status": "editable",
-    "version": "2.0.49",
+    "version": "2.0.50",
     "files": {
-      "previews/objects.html": "9b4821daa0a371d70cde099923bf5c10bbd4bd667226c51f496d669ac0da8866"
+      "previews/objects.html": "b9bd855b09bb49d34b8cbc16aeff32f6df3f04612b3b5a32373eb5fdc6f2ebb0"
     }
   },
   "properties/erasable": {
@@ -428,11 +428,11 @@
   },
   "tests": {
     "status": "preserve",
-    "version": "2.0.49",
+    "version": "2.0.50",
     "files": {
       "tests/blot.cjs": "e33c69ccb12e0ed5385ce3a9e812f8c0a6f10c3089da5a4fcbf7f1fb161d2aee",
       "tests/book.cjs": "eb98a77f52cade51c4911fd40d70cbe678ec4d804e27533e95f049cf7832b321",
-      "tests/bookmarks.cjs": "0c70f9f8d156dcc2e4daea9af8fa0d55e3875a9385fe0487e26acd8125b3eabd",
+      "tests/bookmarks.cjs": "c863d4f961a5bbd982872644e32aeaf4e6ed6d8df6bb285fec0b315a04a8fb5b",
       "tests/boundaries.cjs": "5805d6fe9c1f2ac213d751fca705ff1edf9dd5ae988468dc5a7e5ed0badbf727",
       "tests/browser.cjs": "1a3e26609f252be1d9b6759b37205b8da8e87cbb550d7aef2f297db65b7834a7",
       "tests/cache.cjs": "a02bde8a9fb88c9e4027c04e516edd8bd48a9d18ce202cf9e43b3a6673d1058a",

@@ -4,9 +4,41 @@
   H.placement=desk=>{
     const group=item=>desk.bundle.includes(item.id)
       ?desk.items.filter(i=>desk.bundle.includes(i.id)):[item,...desk.items.filter(i=>i.support===item)];
+    // A loose object can be resting halfway down the stack. Only the first
+    // physical surface BELOW each sample can support it.
+    function settle(item,index,host){
+      item.onLand(point=>{
+        for(let j=index-1;j>=0;j--){
+          const base=desk.items[j];
+          if(base.lifted || !H.covers(base,point))continue;
+          if(!host || base===host || base.support===host)return base;
+          break;
+        }
+      });
+    }
+    // Resolve contacts before changing the order or lifting the carrier.
+    // Work upwards so two overlapping loose objects can both come along.
+    function collect(host){
+      if(!host.collects || host.lifted)return false;
+      const start=desk.items.indexOf(host);
+      if(start<0)return false;
+      let changed=false;
+      for(let i=start+1;i<desk.items.length;i++){
+        const item=desk.items[i];
+        if(!item.onLand || item.lifted || item.support || item.under ||
+           desk.bundle.includes(item.id) || !host.collects(item))continue;
+        settle(item,i,host);
+        if(item.support===host)changed=true;
+      }
+      return changed;
+    }
+    function pickup(item){
+      collect(item);
+      return group(item);
+    }
     // Keep the carrier first for placement and storage, but draw inserts below it.
     const stack=set=>set.some(i=>i.under)?[...set.filter(i=>i.under),...set.filter(i=>!i.under)]:set;
-    function raise(item,set=group(item)){
+    function raise(item,set=pickup(item)){
       const ordered=stack(set);
       if(!ordered.every((i,n)=>i===desk.items[desk.items.length-ordered.length+n]))
         desk.items=[...desk.items.filter(i=>!set.includes(i)),...ordered];
@@ -48,7 +80,7 @@
     function land(members){
       if(members.length===1 && !desk.bundle.includes(members[0].id)){
         const item=members[0];
-        item.onLand?.(point=>desk.items.findLast(i=>i!==item && !i.lifted && H.covers(i,point)));
+        if(item.onLand)settle(item,desk.items.indexOf(item));
       }
       if(!members.some(m=>m.absorb))return;
       const items=desk.items;
@@ -94,6 +126,6 @@
       const items=desk.items.filter(i=>i!==owner && !i.lifted);
       return H.diskContacts(items,point,radius,angle).map(({item,surface,mask,area})=>({...contact(item,point,surface),mask,area}));
     }
-    return {group,raise,join,move,turn,take,place,land,top,contact,probe,disk};
+    return {group,collect,pickup,raise,join,move,turn,take,place,land,top,contact,probe,disk};
   };
 })();

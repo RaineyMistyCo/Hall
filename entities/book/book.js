@@ -19,6 +19,7 @@
         return true;
       },
       setName:'手稿与叶片书签',
+      collects:item=>!book.state.cover && !!item.insert,
       onStored(members){change(members,0,'front');},
       onPlaced(){setCover('front');},
       legacy:(_,record)=>record.stored?{cover:'front'}:{},
@@ -280,7 +281,10 @@
         insert:inserts.grab?.(item,insertPoint(p),ctx),bookmark:item.under?item.state.bookmark.page:null};
       figure.style.cursor='grabbing';
     },{...options,capture:true});
-    figure.addEventListener('pointerdown',e=>{
+    viewer.addEventListener('pointerdown',e=>{
+      // A touch just after dragging an insert may produce no synthetic click.
+      // Use the same release and tap tolerance as the blank margins of the book.
+      if(!figure.contains(e.target) && !(e.target===viewer && e.pointerType==='touch'))return;
       if(drag || leaf || !e.isPrimary || e.button!==0)return;
       const origin=position(e),inside=onBook(origin);
       const side=inside?direction(origin):0;

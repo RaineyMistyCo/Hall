@@ -32,7 +32,7 @@
       }
       viewer.scrollTop=0;
     }
-    function show(item,type,html,{dismissFace=false,redraw=()=>{}}={}){
+    function show(item,type,html,{dismissFace=false,redraw=()=>{},onReturn=redraw}={}){
       const {element,face}=item;
       const parent=element.parentNode;
       const events=new AbortController();
@@ -55,7 +55,7 @@
         item.revision++;
         element.replaceChildren(face);
         if(parent)parent.append(element);
-        redraw();
+        onReturn();
       });
       redraw();
       return {viewer,root:element,signal,onClose(fn){close=fn;}};

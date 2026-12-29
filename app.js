@@ -37,7 +37,7 @@
     Object.assign(desk,history);
     function store(item,duringDrag=false){
       if(!desk.items.includes(item) || busy())return;
-      const members=desk.group(item);
+      const members=desk.pickup(item);
       if(!members.every(i=>i.thumbnail))return;
       if(!duringDrag)desk.remember();
       desk.activate(null);

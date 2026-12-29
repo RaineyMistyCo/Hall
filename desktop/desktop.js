@@ -49,10 +49,15 @@
         }),
         show(type,html,opts){
           activate(null);
-          return view.show(item,type,html,{...opts,redraw});
+          const collected=desk.collect(item);
+          return view.show(item,type,html,{...opts,redraw,onReturn(){
+            // The returning footprint may now be under a loose object.
+            if(desk.collect(item) || collected)desk.save();
+            else redraw();
+          }});
         },
         raise:()=>desk.raise(item),
-        members:()=>desk.group(item),
+        members:()=>desk.pickup(item),
         forItem:context,
         moveBy:(dx,dy)=>desk.move(item,item.x+dx,item.y+dy),
         rotate:radians=>desk.edit(()=>{desk.raise(item);desk.turn(item,radians);}),
