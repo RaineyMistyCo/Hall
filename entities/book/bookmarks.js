@@ -99,14 +99,6 @@
     item.insert.paint(c,p.reverse);
     c.restore();
   }
-  // Render the incoming leaf on the page exposed behind the curl. The
-  // overhanging part is already visible outside the book's silhouette.
-  function reveal(canvas,changes,index){
-    const c=canvas.getContext('2d');
-    c.save();c.scale(2,2);c.translate(w,0);
-    for(const {item,from} of changes)if(from.page===index)paint(c,item,from);
-    c.restore();
-  }
   H.bookInserts=(book,figure,members,openPath)=>{
     const items=inserts(members);
     if(!items.length)return;
@@ -147,13 +139,19 @@
       const {name,opening,rig,index}=turn;
       const changes=plan(book,items,{cover:name && !opening?name:null,page:index??book.state.page});
       if(rig)rig.querySelector('.sketch-cast').before(layer);
-      else reveal(target,changes,index);
+      // Keep the incoming leaves on the stationary spread, separate from
+      // the turning back. The paper renderer supplies the live reveal clip.
+      const incoming=target && changes.filter(({from})=>from.page===index);
+      const reveal=incoming?.length?ctx=>{
+        ctx.clip(openPath);ctx.translate(w,0);
+        for(const {item,from} of incoming)paint(ctx,item,from);
+      }:null;
       const draw=turn.draw;
       const motion=turn.motion=H.bookLeafMotion?.(turn,changes);
       let drawn=false,lastT,lastDy;
       turn.draw=(t,grip,dy,now)=>{
         // Once the hand stops, only the tumbling leaf needs another frame.
-        if(t!==lastT || dy!==lastDy)draw(t,grip,dy);
+        if(t!==lastT || dy!==lastDy)draw(t,grip,dy,now,reveal);
         lastT=t;lastDy=dy;
         if(drawn && !motion?.moved)return;
         drawn=true;

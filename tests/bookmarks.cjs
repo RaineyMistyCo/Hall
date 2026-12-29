@@ -223,10 +223,18 @@ const near=(a,b)=>assert(Math.abs(a-b)<.02,a+' != '+b);
     await open();
     const box2=await figure.boundingBox();
     const fold=t=>page.mouse.move(box2.x+(868-830*t)*box2.width/916,box2.y+280*box2.height/610);
-    await fold(0);await page.mouse.down();await fold(.2);await fold(0);
+    // At 36% the free edge and the start of the curl have already passed
+    // the ginkgo, but the visible crease is still outside its silhouette.
+    await fold(0);await page.mouse.down();await fold(.36);await fold(0);
     await page.mouse.up();await settle();
     const pushed=await state('maple');
     assert(pushed.left<outer.left && pushed.left>458 && !pushed.reverse);
+    const seam=await page.evaluate(()=>{
+      const {distance,edge}=Hall.bookPaper.fold(.36,0,0);
+      return 458+distance+edge;
+    });
+    assert(inner.right<seam && inner.right>seam-50);
+    assert(Math.abs(pushed.right-seam)<3,'Only the crease pushes the maple');
     assert.deepEqual(await state('leaf'),inner);
     // Finish a real turn, then expose the same gap again without another flip.
     await turn('Right');await turn('Left');
@@ -234,6 +242,45 @@ const near=(a,b)=>assert(Math.abs(a-b)<.02,a+' != '+b);
     assert(resting.reverse && !resting.under);near(resting.right,455);
     await close();await page.reload();await ready();
     assert.deepEqual((await state('leaf')).bookmark,resting.bookmark);
+
+    // Use same-origin artwork to inspect the actual curl canvas before release.
+    await page.route('http://hall.test/**',route=>{
+      const file=new URL(route.request().url()).pathname.slice(1);
+      return file==='favicon.ico'?route.fulfill({status:204}):route.fulfill({path:path.resolve(file)});
+    });
+    await page.goto('http://hall.test/index.html');await ready();
+    const redPixels=()=>page.locator('.sketch-leaf').evaluate(canvas=>{
+      const ctx=canvas.getContext('2d'),m=ctx.getTransform();
+      const a=m.transformPoint({x:35,y:-260}),b=m.transformPoint({x:360,y:-20});
+      const {data}=ctx.getImageData(Math.min(a.x,b.x),a.y,Math.abs(b.x-a.x),b.y-a.y);
+      let n=0;
+      for(let i=0;i<data.length;i+=4)
+        if(data[i+3]>200 && data[i]-data[i+1]>100 && data[i]-data[i+2]>100)n++;
+      return n;
+    });
+    for(const side of [1,-1]){
+      await drag([1568,300],[876,386]);
+      await open();await turn('Right');await close();
+      await drag(await xy('maple'),await xy('book',458+195*side,146));
+      await open();await turn(side===1?'Left':'Right');
+      const rect=await figure.boundingBox();
+      const reveal=async t=>{
+        await page.mouse.move(rect.x+(458+side*(410-830*t))*rect.width/916,
+          rect.y+(280+(side<0?45*t:0))*rect.height/610);
+        await frame();
+      };
+      await reveal(0);await page.mouse.down();await reveal(.12);
+      const hidden=await redPixels();
+      await reveal(.4);const partial=await redPixels();
+      await reveal(1);const full=await redPixels();
+      assert(hidden<50 && partial>500 && full>partial*1.5,
+        'Expected the maple to emerge progressively: '+[side,hidden,partial,full]);
+      assert((await state('maple')).under,'The page has not been released');
+      await reveal(.12);assert.equal(await redPixels(),hidden);
+      await reveal(1);await page.mouse.up();await settle();
+      assert(!(await state('maple')).under);
+      await close();await page.evaluate(()=>localStorage.clear());await page.reload();await ready();
+    }
     assert.deepEqual(errors,[]);
     console.log('Bookmarks OK: repositioning, extraction, touch cancellation, separate contacts, slide, turnover, return, stamps, covers, undo, tips, drawer and reload.');
   }finally{await browser.close();}

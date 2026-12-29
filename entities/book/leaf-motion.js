@@ -4,11 +4,11 @@
   const H=window.Hall,paper=H.bookPaper;
   const turnoverSpeed=1.2; // full page widths of the gesture per second
 
-  // The flat sheet first leaves the tabletop a quarter circumference before
-  // the crest. Test the painted contour against that line, including its slant.
+  // Project the painted crease onto each contour point's row. The free
+  // edge can pass over a leaf long before the crease reaches that row.
   function sweep(t,grip,dy){
-    const {angle,distance,radius}=paper.fold(t,grip,dy);
-    const start=(distance-radius*Math.PI/2)/Math.cos(angle);
+    const {angle,distance,edge=0}=paper.fold(t,grip,dy);
+    const start=(distance+edge)/Math.cos(angle);
     const slope=Math.tan(angle);
     return points=>{
       let pushed=0;

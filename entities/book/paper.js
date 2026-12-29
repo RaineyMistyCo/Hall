@@ -53,7 +53,10 @@
     const distance=(width*(1-t)+s*grip-width*t*s*s)*Math.cos(angle);
     const room=distance-top*Math.abs(Math.sin(angle));
     const radius=Math.max(0,Math.min(62*lift,room*2/Math.PI));
-    return {angle,distance,radius,lift};
+    // In the rotated frame this is the visible seam between the curled
+    // back and the newly exposed sheet. The same seam pushes loose inserts.
+    const arc=radius*Math.PI/2,edge=radius-arc;
+    return {angle,distance,radius,lift,arc,edge};
   }
 
   function turn(figure,book,target,side){
@@ -73,11 +76,10 @@
     function band(left,right){
       c.beginPath();c.rect(left,-span,right-left,span*2);c.clip();
     }
-    function draw(t,grip,dy){
+    function draw(t,grip,dy,now,reveal){
       c.clearRect(-span,-span,span*2,span*2);
       if(t<=0)return;
-      const {angle,distance,radius,lift}=fold(t,grip,dy);
-      const arc=radius*Math.PI/2,edge=radius-arc;
+      const {angle,distance,radius,lift,arc,edge}=fold(t,grip,dy);
       c.save();
       c.rotate(angle);c.translate(distance,0);
       // Along the crease normal, material at distance u wraps around a
@@ -118,8 +120,13 @@
       c.save();
       band(edge-.4/scale,span);
       c.translate(-distance,0);c.rotate(-angle);
+      c.save();c.clip(page);spread(c,side);c.drawImage(target,0,0,w,h);c.restore();
+      // Inserts can extend past the paper rim. Keep the crease clip, but
+      // let the spread decide which part of each insert is inside the book.
+      if(reveal){
+        c.save();spread(c,side);reveal(c);c.restore();
+      }
       c.clip(page);
-      c.save();spread(c,side);c.drawImage(target,0,0,w,h);c.restore();
       c.rotate(angle);c.translate(distance,0);
       c.fillStyle=cast;c.fillRect(edge,-span,span,span*2);
       c.restore();
