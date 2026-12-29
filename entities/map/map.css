@@ -1,13 +1,16 @@
+#viewer.atlas { overflow:visible;outline:none;animation:none; }
+#viewer.atlas #close,#viewer.atlas a[hidden] { display:none; }
 #viewer.atlas #inside { background:none; }
-.atlas figure { width:min(93vw,119dvh,70rem); }
-.atlas a {
-  position:absolute; transform:translate(-50%,-50%); text-decoration:none;
-  padding:.2rem .62rem; font:italic clamp(.95rem,2vw,1.32rem) var(--book);
-  border:1px solid #704622; box-shadow:0 3px 6px #44230a66;
-  border-radius:3px; background:#fff1ce;
+#viewer.atlas figure {
+  width:min(93vw,119dvh,70rem);
+  touch-action:none;user-select:none;-webkit-touch-callout:none;
 }
-.atlas a:hover,.atlas a:focus-visible { background:var(--red);color:white; }
-@media(max-width:590px){
-  .atlas a { padding:.4rem .48rem; }
-  #viewer.atlas { padding-top:3.5rem; }
+#viewer.atlas figure[data-turn] a { visibility:hidden; }
+#viewer.atlas a {
+  position:absolute;translate:-50% -50%;display:grid;place-items:center;
+  min-width:42px;min-height:42px;width:11%;height:10%;cursor:pointer;text-decoration:none;
+  font:italic clamp(.77rem,2.2vw,1.32rem) var(--book);
+  color:transparent;
+  -webkit-user-drag:none;
 }
+#viewer.atlas a:focus-visible { outline:2px solid #812911; }
