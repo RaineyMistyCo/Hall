@@ -23,7 +23,6 @@
     const height=bottle.naturalHeight-cap.seam;
     c.drawImage(bottle,0,cap.seam,bottle.naturalWidth,height,0,cap.seam,bottle.naturalWidth,height);
     cap.paint(c,bottle);
-    label.paint(c);
   },{
     ready:Promise.all([bottle.decode(),label.ready]),properties:H.portable,detail:1.9,
     shadow:{
@@ -32,6 +31,8 @@
       draw(c){c.fill(path);}
     },
     drawRelief(c,angle){
+      // Draw into each view at its own scale, before the paper's stamp marks.
+      label.paint(c,frame);
       if(this.state.pages?.label?.length)H.drawMarks(c,paperSurface,paper,angle);
     },
     activationPoint(){return frame.transformPoint({x:tag.x+tag.w/2,y:tag.y+tag.h/2});},

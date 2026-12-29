@@ -25,7 +25,21 @@ const assert=require('node:assert/strict');
       await page.mouse.move(x,y);await page.mouse.down();
       await page.mouse.move(x+90,y-144,{steps:5});await page.mouse.up();
     };
+    // Track the source of the signed paper even on file://, where reading pixels is restricted.
+    await page.addInitScript(()=>{
+      const proto=CanvasRenderingContext2D.prototype,draw=proto.drawImage;
+      window.labelSources=new WeakMap();
+      proto.drawImage=function(image,...args){
+        if(image.src?.includes('/entities/ink/label.webp'))
+          labelSources.set(this.canvas,[image.naturalWidth,image.naturalHeight]);
+        return draw.call(this,image,...args);
+      };
+    });
     await page.goto(home);await ready();
+    assert.deepEqual(await page.evaluate(()=>{
+      const ink=Hall.entities.get('ink');
+      return [labelSources.has(ink.bitmap),labelSources.get(ink.face)];
+    }),[false,[1402,1122]],'Render the original label directly on the desk, outside the bottle sprite');
     assert(await page.evaluate(()=>{
       const b=Hall.entities.get('ink'),tag=Hall.surfaceAt(b,b.activationPoint());
       const cap=Hall.surfaceAt(b,{x:68,y:16});
@@ -59,6 +73,13 @@ const assert=require('node:assert/strict');
     assert.deepEqual(await marks(),both);
     const [x,y]=await point();assert(Math.hypot(x-pose[0],y-pose[1])<.01);
     assert(await page.evaluate(()=>Hall.entities.get('ink').marks.length===0));
+    await press('lens');await page.mouse.move(x,y);
+    const lensSource=await page.waitForFunction(()=>{
+      const glass=Hall.entities.get('lens').element.previousElementSibling;
+      return labelSources.get(glass);
+    });
+    assert.deepEqual(await lensSource.jsonValue(),[1402,1122],'The lens samples the original after stamping and rotating');
+    await page.mouse.click(381,753);
     // The test fixture supplies its own site. No request reaches an external site.
     const url='https://ink.example.test/profile';
     const label=fs.readFileSync('entities/ink/label.js','utf8')
@@ -73,6 +94,6 @@ const assert=require('node:assert/strict');
     await page.touchscreen.tap(...await point(102,141));await page.waitForURL(url);
     await page.goto(home);await ready();await press('ink');await page.waitForURL(url);
     assert.deepEqual(errors,[]);
-    console.log('Ink OK: silhouette, separate closed cap, partial label prints, movement, drawer, persistence and optional link.');
+    console.log('Ink OK: full-resolution label on desk and under lens, silhouette, separate closed cap, partial label prints, movement, drawer, persistence and optional link.');
   }finally{await browser.close();}
 })();

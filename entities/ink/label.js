@@ -7,16 +7,18 @@
     href:''           // 完整网页地址，留空不跳转
   };
   const signed=new Image();
-  signed.src=new URL('label.webp',document.currentScript.src);
+  signed.src=new URL('label.webp?v=c026885ed01e',document.currentScript.src);
   // Fit the paper without the transparent margin to the original label centre.
   const paper={x:33,y:56,w:1336,h:1009};
   const scale=382/paper.h;
   const bounds={x:553-paper.w*scale/2,y:586,w:paper.w*scale,h:382};
   const outline=new Path2D();
   outline.roundRect(bounds.x,bounds.y,bounds.w,bounds.h,18);
-  function paint(c){
+  function paint(c,frame){
     if(!signed.naturalWidth)return; // The glass illustration has its original label.
     c.save();
+    c.transform(frame.a,frame.b,frame.c,frame.d,frame.e,frame.f);
+    c.imageSmoothingQuality='high';
     c.clip(outline);
     c.translate(bounds.x,bounds.y);c.scale(scale,scale);c.translate(-paper.x,-paper.y);
     // Work in the original 1402 × 1122 artwork coordinates throughout.

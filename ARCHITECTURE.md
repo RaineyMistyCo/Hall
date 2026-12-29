@@ -79,7 +79,9 @@ Hall.shapes.piece('memo','信纸',250,160,Hall.shapes.deckle(250,160),c=>{
 
 [墨水瓶](entities/ink/ink.js) 使用[原图](entities/ink/bottle.webp)的坐标绘制瓶身、[瓶盖](entities/ink/cap.js)和[纸签](entities/ink/label.js)。瓶盖有独立绘制和命中轮廓，目前保持拧紧。只有纸签能接受印章，印迹保存在 `state.pages.label`，与印章的余墨分开。
 
-[For Lin. 纸签](entities/ink/label.webp) 独立于瓶身，绘制、点击和盖章共用同一条圆角轮廓。修改 [label.js](entities/ink/label.js) 顶部的 `site` 即可配置朋友的入口。`title` 和 `subtitle` 分别控制两行字，`null` 沿用原画，空字符串留白，均保留右下角的签名。`href` 留空时不跳转，填写完整的 HTTP 或 HTTPS 地址后可点纸签或用键盘选中墨水瓶按回车访问。拖动纸签仍可移动瓶子。
+[For Lin. 纸签](entities/ink/label.webp) 保留原稿的 1402 × 1122 分辨率。瓶身缓存只绘制玻璃和瓶盖。桌面、放大镜和抽屉通过 `drawRelief` 按各自的比例直接绘制纸签，再叠加印迹。绘制、点击和盖章共用同一条圆角轮廓。
+
+修改 [label.js](entities/ink/label.js) 顶部的 `site` 即可配置朋友的入口。`title` 和 `subtitle` 分别控制两行字，`null` 沿用原画，空字符串留白，均保留右下角的签名。`href` 留空时不跳转，填写完整的 HTTP 或 HTTPS 地址后可点纸签或用键盘选中墨水瓶按回车访问。拖动纸签仍可移动瓶子。
 
 ## 印章
 
