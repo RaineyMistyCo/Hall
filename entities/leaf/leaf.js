@@ -6,6 +6,9 @@
   // never swaps the live leaf or moves a stamp from one face to the other.
   function bookmark(leaf,file,placement,mirror,angle,front,back){
     const {w,h}=leaf,center={x:w/2,y:h/2};
+    const free=leaf.shadow.rest;
+    const onPaper={height:.16,blur:2.6,color:'#32160578'};
+    leaf.shadow={...leaf.shadow,get rest(){return leaf.support?onPaper:free;}};
     const contour=Array.from(H.leafOutlines[file].matchAll(/(\d+),(\d+)/g),
       ([,x,y])=>placement.transformPoint({x:+x,y:+y}));
     const opposite=contour.map(p=>mirror.transformPoint(p));
@@ -18,6 +21,7 @@
       edge:reverse=>reverse?opposite:contour,
       paint(c,reverse){
         c.drawImage(reverse?leaf.backBitmap:leaf.bitmap,0,0,w,h);
+        c.shadowColor='transparent';
         H.drawMarks(c,{marks:leaf.marks,state:{reverse}},reverse?back:front);
       }
     };

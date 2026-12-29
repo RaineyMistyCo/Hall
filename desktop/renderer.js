@@ -71,6 +71,7 @@
       shadow.draw(ctx,item);
       ctx.restore();
       layer.depth=height*scale;
+      layer.support=item.support;
     }
     function projectShadow(layer,angle){
       // Only the silhouette turns. Express the desk's fixed (5,8) offset
@@ -216,7 +217,8 @@
             node.style.height=h+'px';
           }
         }
-        const shadeChanged=resized || regrouped || layer.path!==item.path || !!layer.grip!==!!grip;
+        const shadeChanged=resized || regrouped || layer.path!==item.path ||
+          layer.support!==item.support || !!layer.grip!==!!grip;
         if(shadeChanged)shade(layer,item,scale,!!grip);
         if(shadeChanged || layer.angle!==item.angle)projectShadow(layer,item.angle);
         if(moved || repaint){

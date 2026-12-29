@@ -32,8 +32,8 @@
   const boards={front:H.page(book,'front',H.paper),back:H.page(book,'back',H.paper)};
   const openPath=book.path;
   book.binding=H.bookBinding(book,pages);
-  function change(members,page,name=null){
-    const apply=book.binding.prepare(members,{page,cover:name});
+  function change(members,page,name=null,changes){
+    const apply=book.binding.prepare(members,{page,cover:name},changes);
     book.state.page=page;
     setCover(name);
     apply();
@@ -145,7 +145,7 @@
       const index=book.state.page+side;
       if(!pages[index])return board(side,false);
       const target=picture(index);
-      leaf={...paper.turn(figure,book,target,side),index,grip,t:0,dy:0};
+      leaf={...paper.turn(figure,book,target,side),index,side,grip,t:0,dy:0};
       inserts?.animate(leaf,target);
       figure.dataset.turn=side>0?'next':'previous';
     }
@@ -175,14 +175,17 @@
       if(!book.state.cover || drag || leaf)return viewer.close();
       travel(false);
     }
-    function finish(commit){
+    function finish(commit,cancelled=false){
       cancelAnimationFrame(frame);frame=0;
       flight?.cancel();flight=null;
       drag=null;
       const closing=commit && leaf.name && !leaf.opening;
-      if(commit){
+      const motion=leaf?.motion;
+      if(commit || (!cancelled && !signal.aborted && motion?.moved)){
         ctx.edit(()=>{
-          change(ctx.members(),leaf.index??book.state.page,closing?leaf.name:null);
+          // Returning the paper doesn't rewind a loose insert's journey.
+          const page=commit?(leaf.index??book.state.page):book.state.page;
+          change(ctx.members(),page,closing?leaf.name:null,motion?.changes);
           if(inserts)ctx.raise();
         });
         H.picture(book,book.face);announce();
@@ -192,19 +195,23 @@
       delete figure.dataset.turn;delete figure.dataset.hard;
       figure.style.cursor='';
     }
-    function settle(commit){
+    function settle(commit,cancelled=false){
       cancelAnimationFrame(frame);
       drag=null;
-      if(!leaf || leaf.t===Number(commit) || reduced.matches)return finish(commit);
-      const {t,dy,grip}=leaf,end=Number(commit);
-      const duration=leaf.name?160+Math.abs(end-t)*400:110+Math.abs(end-t)*315;
+      if(!leaf)return finish(false);
+      const {t,dy,grip,motion}=leaf,end=Number(commit);
+      if(reduced.matches && commit)motion?.push(1,0,performance.now());
+      if(reduced.matches)return finish(commit,cancelled);
+      const duration=t===end?0:leaf.name?160+Math.abs(end-t)*400:110+Math.abs(end-t)*315;
       const begin=performance.now();
       const tick=now=>{
-        if(!viewer.open)return finish(false);
-        const p=H.clamp((now-begin)/duration,0,1);
-        if(p===1)return finish(commit);
+        if(!viewer.open)return finish(false,true);
+        const p=duration?H.clamp((now-begin)/duration,0,1):1;
         const f=leaf.name?(1-Math.cos(Math.PI*p))/2:t===0?p*p*(3-2*p):1-(1-p)**3;
-        leaf.draw(t+(end-t)*f,grip,dy*(1-f));
+        const progress=t+(end-t)*f,offset=dy*(1-f);
+        if(commit)motion?.push(progress,offset,now);
+        if(p===1 && !motion?.flying(now))return finish(commit,cancelled);
+        leaf.draw(progress,grip,offset,now);
         frame=requestAnimationFrame(tick);
       };
       frame=requestAnimationFrame(tick);
@@ -225,6 +232,11 @@
       const side=Math.sign(p.x);
       return Math.abs(p.x)>12 && Math.abs(p.x)<=paper.width+26 && Math.abs(p.y)<paper.top?side:0;
     }
+    function drawDrag(now){
+      frame=0;
+      leaf.draw(leaf.t,leaf.grip,leaf.dy,now);
+      if(leaf.motion?.flying(now))frame=requestAnimationFrame(drawDrag);
+    }
     function move(e){
       const p=position(e);
       if(!drag){
@@ -243,9 +255,8 @@
       const reach=leaf.name?(leaf.opening?cover.w:cover.w/2):paper.width;
       leaf.t=H.clamp(distance/(reach+side*origin.x),0,1);
       leaf.dy=H.clamp(p.y-origin.y,-185,185);
-      if(!frame)frame=requestAnimationFrame(()=>{
-        frame=0;leaf.draw(leaf.t,leaf.grip,leaf.dy);
-      });
+      leaf.motion?.push(leaf.t,leaf.dy,e.timeStamp,drag.started);
+      if(!frame)frame=requestAnimationFrame(drawDrag);
     }
     if(inserts)viewer.addEventListener('pointerdown',e=>{
       if(drag || leaf || flight || !e.isPrimary || e.button!==0)return;
@@ -264,10 +275,14 @@
       if(inside && (!side || flight))return;
       e.preventDefault();
       figure.setPointerCapture(e.pointerId);
-      drag={id:e.pointerId,origin,side,pressX:e.clientX,pressY:e.clientY};
+      drag={id:e.pointerId,origin,side,pressX:e.clientX,pressY:e.clientY,started:e.timeStamp};
       if(side)figure.style.cursor='grabbing';
     },options);
-    figure.addEventListener('pointermove',move,options);
+    figure.addEventListener('pointermove',e=>{
+      const samples=drag?.side && inserts && e.getCoalescedEvents?.();
+      if(samples?.length)for(const sample of samples)move(sample);
+      else move(e);
+    },options);
     figure.addEventListener('pointerup',e=>{
       if(drag?.id!==e.pointerId)return;
       move(e);
@@ -289,7 +304,7 @@
       settle(tap || !!leaf && leaf.t>=.45);
     },options);
     for(const type of ['pointercancel','lostpointercapture']){
-      figure.addEventListener(type,e=>{if(drag?.id===e.pointerId)settle(false);},options);
+      figure.addEventListener(type,e=>{if(drag?.id===e.pointerId)settle(false,true);},options);
     }
     viewer.addEventListener('keydown',e=>{
       const side=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0;

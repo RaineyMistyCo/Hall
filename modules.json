@@ -128,9 +128,9 @@
   },
   "desktop/renderer": {
     "status": "locked",
-    "version": "2.0.42",
+    "version": "2.0.47",
     "files": {
-      "desktop/renderer.js": "c86500ea588b4a10a31a0e73acd70e8aad59538ec5c370650c6e227f71b1d337"
+      "desktop/renderer.js": "687ffaa4eb4309d08eb959a5c20dbfba3f702a283d59f2a1ef70ac12efa7c816"
     }
   },
   "desktop/spatial": {
@@ -142,14 +142,15 @@
   },
   "entities/book": {
     "status": "locked",
-    "version": "2.0.42",
+    "version": "2.0.47",
     "files": {
       "entities/book/binding.webp": "eb3081a88379c8d4055fa353c1831e293b0cb26d45b0dca092dc33361b4953c1",
       "entities/book/book.css": "e384c39f4245f49dae8036ec5ce6fc3a99c30c4b23f1b8fc93e93af2dc338624",
-      "entities/book/book.js": "594732545a96dae2246e5c2959ea6d8630ab449d2ddfc39f3b75c021dbce020e",
-      "entities/book/bookmarks.js": "9537cbde062d49470b60a3bdda2d2ce5126d190ae8b5ead7843ac6110df8649e",
+      "entities/book/book.js": "b3791314507959889f710e23ab2925117bd8c61da6e5984b8366e398b00a4375",
+      "entities/book/bookmarks.js": "12d561591a53eb5e103c1b33613d41e63d065dd0f442006d0c19f7ba855a6b71",
       "entities/book/cover.js": "add81af60a726472c4b6aae2849b2ea819c6fdba18ddf258ca2e542e30a74857",
-      "entities/book/paper.js": "eee80ed3ff2a83061666532807fb0b21621fe7b2c9493e46abd7f8430cf8e69e"
+      "entities/book/leaf-motion.js": "ae2de2c839d12fe987740cd07f6b893bae2b2fcb6cb4aedd4197183398276512",
+      "entities/book/paper.js": "8170e24b044cc5f39aec5b2ca4dbce57c2b5f7ce72cc0743cb2886c32fb88fa7"
     }
   },
   "entities/card": {
@@ -197,11 +198,11 @@
   },
   "entities/leaf": {
     "status": "locked",
-    "version": "2.0.42",
+    "version": "2.0.47",
     "files": {
       "entities/leaf/ginkgo.js": "4b05f7f85221d5e2452481b83ea948e66155049fda3a1b423ac449db0a2848b1",
       "entities/leaf/ginkgo.webp": "07e674461cb5fdf6c7b7f030fb4b57a026e0af90fc8a54483c874a8beed59b9b",
-      "entities/leaf/leaf.js": "fd4c0e2989ef186bfa9d2f6d289df1860be69657cb7e99427a152ad4a7a52ddb",
+      "entities/leaf/leaf.js": "f57982cbbc37f59fd5abc4f08b40e1b1e0f263fb0d2bbd9627e618161518ec88",
       "entities/leaf/maple.js": "7360a859b6b2bab57ece60a3c62516f8152e396079d150a209871662240efae9",
       "entities/leaf/maple.webp": "a3cc5eeb5d48aded40d090f51a1799fefcd72ec3dc00618c9e33b2a031cdf5cf",
       "entities/leaf/outlines.js": "9b8cca4ea501ac9217c776d11f285fba09cba7fe651859ae0b34fff206522cf9"
@@ -299,9 +300,9 @@
   },
   "index.html": {
     "status": "preserve",
-    "version": "2.0.46",
+    "version": "2.0.47",
     "files": {
-      "index.html": "376204e4e9eb4603518bcc2fb1f2ce915d52fea4048b2a6787c78d7697c3f9fc"
+      "index.html": "e88d9ef39f17d5dd7398d2825c9084b72465366d66f014035afe6715216cd307"
     }
   },
   "inventory/groups": {
@@ -328,9 +329,9 @@
   },
   "previews": {
     "status": "editable",
-    "version": "2.0.46",
+    "version": "2.0.47",
     "files": {
-      "previews/objects.html": "de6481c589db1af41a632b9204af74049eced4342f9b017ebe2f722c27d6617a"
+      "previews/objects.html": "5bce257d006f74001e380c5345ea1461f3b83f6a7cf77a904eab1e113a83c353"
     }
   },
   "properties/erasable": {
@@ -427,11 +428,11 @@
   },
   "tests": {
     "status": "preserve",
-    "version": "2.0.45",
+    "version": "2.0.47",
     "files": {
       "tests/blot.cjs": "e33c69ccb12e0ed5385ce3a9e812f8c0a6f10c3089da5a4fcbf7f1fb161d2aee",
       "tests/book.cjs": "eb98a77f52cade51c4911fd40d70cbe678ec4d804e27533e95f049cf7832b321",
-      "tests/bookmarks.cjs": "14a6392e8975d37ea9ffec997417cbdf8dbb95633b2b2901a11758bb1bc2f5a9",
+      "tests/bookmarks.cjs": "9fa4a23d16ac01b94451bd69d25dd3b522dcdbdc63d47c4666162ab3d223668f",
       "tests/boundaries.cjs": "5805d6fe9c1f2ac213d751fca705ff1edf9dd5ae988468dc5a7e5ed0badbf727",
       "tests/browser.cjs": "1a3e26609f252be1d9b6759b37205b8da8e87cbb550d7aef2f297db65b7834a7",
       "tests/cache.cjs": "a02bde8a9fb88c9e4027c04e516edd8bd48a9d18ce202cf9e43b3a6673d1058a",

@@ -72,10 +72,35 @@ const near=(a,b)=>assert(Math.abs(a-b)<.02,a+' != '+b);
     await open();
     const b=await figure.boundingBox(),y=b.y+b.height*.36;
     const pull=t=>page.mouse.move(b.x+(48+830*t)*b.width/916,y,{steps:4});
+    const rewind=async()=>{
+      await close();await page.keyboard.press('Control+z');await frame();
+      assert.deepEqual((await state('maple')).bookmark,left.bookmark);
+      await open();
+    };
+    await pull(0);await page.mouse.down();await pull(.02);await pull(0);
+    await page.mouse.up();await settle();
+    assert.deepEqual(await state('maple'),left,'The curl has not reached the maple yet');
     await pull(0);await page.mouse.down();await pull(.65);await frame();
-    assert.deepEqual(await state('maple'),left,'Dragging past vertical is provisional');
+    assert.deepEqual(await state('maple'),left,'No writes while holding the paper');
     await pull(.2);await page.mouse.up();await settle();
-    assert.deepEqual(await state('maple'),left);
+    const landed=await state('maple');
+    assert.equal((await state('book')).page,1);
+    assert(!landed.under);mirror(left,landed,-1);
+    assert.deepEqual(landed.marks,left.marks);
+    assert.deepEqual(await state('leaf'),right,'Reversing the curl must not lift the opposite page');
+    await rewind();
+    // A slow sweep moves the same stamped leaf across the binding face up.
+    await pull(0);await page.mouse.down();
+    for(let i=1;i<=8;i++){
+      await page.waitForTimeout(145);
+      await page.mouse.move(b.x+(48+830*i/8)*b.width/916,y);
+    }
+    await pull(0);await page.mouse.up();await settle();
+    const slid=await state('maple');
+    assert(!slid.reverse && !slid.under);
+    near(slid.left,461);near(slid.bookmark.angle,left.bookmark.angle);
+    assert.deepEqual(slid.marks,left.marks);
+    await rewind();
     await pull(0);await page.mouse.down();await pull(.73);await page.mouse.up();await settle();
     const tucked=await state('maple');
     assert(tucked.under);mirror(left,tucked,-1);
@@ -137,7 +162,29 @@ const near=(a,b)=>assert(Math.abs(a-b)<.02,a+' != '+b);
     assert(!(await state('maple')).under && (await state('leaf')).under);
     await turn('Right');await close();
     assert((await state('maple')).under && !(await state('leaf')).under);
+
+    // Both leaves on the right page. A short curl reaches only the outer one.
+    await page.evaluate(()=>localStorage.clear());await page.reload();await ready();
+    await drag([1568,300],[876,386]);
+    await drag(await xy('maple'),await xy('book',770,146));
+    await drag(await xy('leaf',112,55),await xy('book',565,380));
+    const outer=await state('maple'),inner=await state('leaf');
+    assert.equal(outer.bookmark.page,0);assert.equal(inner.bookmark.page,0);
+    await open();
+    const box2=await figure.boundingBox();
+    const fold=t=>page.mouse.move(box2.x+(868-830*t)*box2.width/916,box2.y+280*box2.height/610);
+    await fold(0);await page.mouse.down();await fold(.2);await fold(0);
+    await page.mouse.up();await settle();
+    const pushed=await state('maple');
+    assert(pushed.left<outer.left && pushed.left>458 && !pushed.reverse);
+    assert.deepEqual(await state('leaf'),inner);
+    // Finish a real turn, then expose the same gap again without another flip.
+    await turn('Right');await turn('Left');
+    const resting=await state('leaf');
+    assert(resting.reverse && !resting.under);near(resting.right,455);
+    await close();await page.reload();await ready();
+    assert.deepEqual((await state('leaf')).bookmark,resting.bookmark);
     assert.deepEqual(errors,[]);
-    console.log('Bookmarks OK: partial curl, mirror, gutter, stamps, both covers, undo, exposed tips, drawer, reload and touch.');
+    console.log('Bookmarks OK: separate contacts, slow slide, fast turnover, return, stamps, both covers, undo, exposed tips, drawer, reload and touch.');
   }finally{await browser.close();}
 })();

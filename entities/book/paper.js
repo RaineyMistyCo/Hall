@@ -127,5 +127,5 @@
     }
     return {draw,remove:()=>node.remove()};
   }
-  H.bookPaper={width,top,local,page,binding,turn};
+  H.bookPaper={width,top,local,page,binding,fold,turn};
 })();

@@ -8,10 +8,6 @@
   const sideAt=(state,page)=>state.cover?(state.cover==='front'?1:-1):Math.sign(page-state.page);
   const offset=cover=>cover==='front'?-w/2:cover==='back'?w/2:0;
   const inserts=members=>members.filter(i=>i.insert && i.state.bookmark);
-  const smooth=(t,a,b)=>{
-    const p=H.clamp((t-a)/(b-a),0,1);
-    return p*p*(3-2*p);
-  };
   function pose(item,book){
     return {...item.state.bookmark,reverse:item.state.reverse,scale:item.size/book.size};
   }
@@ -21,12 +17,13 @@
   }
   function contact(item,from,transform){
     let left=Infinity,right=-Infinity;
-    for(const p of item.insert.edge(from.reverse)){
-      const x=transform.a*p.x+transform.c*p.y+transform.e;
+    const edge=item.insert.edge(from.reverse).map(point=>{
+      const {x,y}=transform.transformPoint(point);
       left=Math.min(left,x);right=Math.max(right,x);
-    }
+      return {x,y:H.bookPaper.local(0,y).y};
+    });
     const side=Math.sign(left+right)||1;
-    return {side,gap:side>0?left:-right};
+    return {side,gap:side>0?left:-right,left,right,edge};
   }
   function plan(book,items,target){
     return items.map(item=>{
@@ -36,7 +33,9 @@
       const entry={item,from,to:from,loose};
       if(!dest)return entry;
       const transform=matrix(item,from);
-      const {side,gap}=contact(item,from,transform);
+      const shape=contact(item,from,transform);
+      const {side,gap}=shape;
+      entry.shape=shape;
       // A leaf spanning the fold must clear the binding even if the page
       // underneath stays flat. Leave all other stationary leaves alone.
       if(side===dest){
@@ -49,7 +48,7 @@
       const dx=loose || gap<0 ? side*(3-gap) : 0;
       const to={...from,x:-center.x-dx,y:center.y,
         angle:-from.angle-2*item.insert.axis,reverse:!from.reverse};
-      return {...entry,to,moving:true,dx:gap>0?dx:0};
+      return {...entry,to,moving:true};
     });
   }
   H.bookBinding=(book,pages)=>{
@@ -73,9 +72,8 @@
       align(item);
       return true;
     }
-    // A drag, even one past vertical, is a preview until the page settles.
-    function prepare(members,target){
-      const changes=plan(book,inserts(members),target);
+    // A physical turn has its own contact history. Jumps and storage have no gesture.
+    function prepare(members,target,changes=plan(book,inserts(members),target)){
       return ()=>{
         for(const {item,to} of changes){
           const {x,y,angle,reverse}=to;
@@ -88,12 +86,13 @@
     return {rest,restore,prepare};
   };
 
-  function paint(c,item,p,span=1){
+  function paint(c,item,p,span=1,lift=0){
     const m=matrix(item,p);
     c.save();
     c.scale(span,1);
     c.transform(m.a,m.b,m.c,m.d,m.e,m.f);
-    c.shadowColor='#32160566';c.shadowOffsetY=2;c.shadowBlur=4;
+    c.shadowColor='rgba(50,22,5,'+(.39-.18*lift)+')';
+    c.shadowOffsetX=.4+4*lift;c.shadowOffsetY=.8+9*lift;c.shadowBlur=1.6+12*lift;
     item.insert.paint(c,p.reverse);
     c.restore();
   }
@@ -144,29 +143,22 @@
       if(rig)rig.querySelector('.sketch-cast').before(layer);
       else reveal(target,changes,index);
       const draw=turn.draw;
-      const dynamic=changes.some(({from,to})=>from!==to);
-      let drawn=false;
-      turn.draw=(t,grip,dy)=>{
-        draw(t,grip,dy);
-        if(!dynamic && drawn)return;
+      const motion=turn.motion=H.bookLeafMotion?.(turn,changes);
+      let drawn=false,lastT,lastDy;
+      turn.draw=(t,grip,dy,now)=>{
+        // Once the hand stops, only the tumbling leaf needs another frame.
+        if(t!==lastT || dy!==lastDy)draw(t,grip,dy);
+        lastT=t;lastDy=dy;
+        if(drawn && !motion?.moved)return;
         drawn=true;
         clear();
-        for(const {item,from,to,loose,moving,dx} of changes){
+        for(const change of changes){
+          const {item,from,loose}=change;
           if(!loose && !(opening && from.page===book.state.page)){
             if(rig)outside(item,from,H.bookCover.paths[name],-spine(name));
             else outside(item,from,openPath,-w);
-          }else if(!moving || opening){
-            const x=from.x+(to.x-from.x)*smooth(t,.12,.55);
-            paint(c,item,{...from,x});
-          }else{
-            // First slide along the rising page, then tip over its inner
-            // edge. The sheet, drawn above this layer, covers it naturally.
-            const slip=smooth(t,.015,rig ? .36 : .27);
-            const tilt=rig ? smooth(t,.23,.64) : smooth(t,.21,.63);
-            const span=Math.cos(Math.PI*tilt);
-            if(span>0)paint(c,item,{...from,x:from.x+dx*slip},span);
-            else if(span<0)paint(c,item,to,-span);
-          }
+          }else if(change.flight)motion.paintFlight(c,change,now,paint);
+          else paint(c,item,change.to);
         }
       };
     }
