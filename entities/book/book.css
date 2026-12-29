@@ -1,13 +1,20 @@
-#viewer.sketch { overflow:visible; }
+#viewer.sketch { overflow:visible;touch-action:none; }
+#viewer.sketch::backdrop { touch-action:none; }
 #viewer.sketch #inside { background:none; }
 #viewer.sketch figure {
   width:min(93vw,124dvh,74rem);
+  isolation:isolate;
   touch-action:none;user-select:none;-webkit-touch-callout:none;
 }
 #viewer.sketch .sketch-leaf {
   position:absolute;max-width:none;pointer-events:none;
 }
 .sketch-inserts { position:absolute;pointer-events:none; }
+.sketch-carried {
+  position:absolute;pointer-events:none;transform-origin:0 0;
+  filter:drop-shadow(3px 6px 4px #34150457);
+  transition:width .12s ease-out;
+}
 #viewer.sketch figure .sketch-inserts canvas {
   position:static;width:100%;height:100%;
 }

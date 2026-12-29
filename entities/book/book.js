@@ -225,6 +225,7 @@
     function onBook(p){
       return outline.isPointInPath(book.path,p.x+book.w/2,p.y-topEdge);
     }
+    const insertPoint=p=>({x:p.x,y:p.y-topEdge});
     function direction(p){
       if(book.state.cover){
         return Math.abs(p.x)<cover.w/2 && Math.abs(p.y)<paper.top?openingSide():0;
@@ -240,10 +241,20 @@
     function move(e){
       const p=position(e);
       if(!drag){
-        if(!leaf && e.pointerType!=='touch')figure.style.cursor=direction(p) && onBook(p)?'grab':'';
+        if(!leaf && e.pointerType!=='touch'){
+          const inside=onBook(p);
+          figure.style.cursor=(direction(p) && inside) || inserts?.hit(insertPoint(p),inside)?'grab':'';
+        }
         return;
       }
-      if(drag.id!==e.pointerId || !drag.side)return;
+      if(drag.id!==e.pointerId)return;
+      if(drag.insert){
+        if(!drag.moved && Math.hypot(e.clientX-drag.pressX,e.clientY-drag.pressY)<drag.threshold)return;
+        drag.moved=true;
+        drag.insert.move(insertPoint(p),onBook(p));
+        return;
+      }
+      if(!drag.side)return;
       const {side,origin}=drag;
       const distance=side*(origin.x-p.x);
       if(!leaf){
@@ -260,13 +271,14 @@
     }
     if(inserts)viewer.addEventListener('pointerdown',e=>{
       if(drag || leaf || flight || !e.isPrimary || e.button!==0)return;
-      const p=position(e);
-      if(onBook(p))return;
-      const item=inserts.hit({x:p.x,y:p.y-topEdge});
+      const p=position(e),inside=onBook(p);
+      const item=inserts.hit(insertPoint(p),inside,e.pointerType==='touch');
       if(!item)return;
       e.preventDefault();e.stopPropagation();
       figure.setPointerCapture(e.pointerId);
-      drag={id:e.pointerId,origin:p,bookmark:item.state.bookmark.page};
+      drag={id:e.pointerId,pressX:e.clientX,pressY:e.clientY,threshold:e.pointerType==='touch'?7:4,
+        insert:inserts.grab?.(item,insertPoint(p),ctx),bookmark:item.under?item.state.bookmark.page:null};
+      figure.style.cursor='grabbing';
     },{...options,capture:true});
     figure.addEventListener('pointerdown',e=>{
       if(drag || leaf || !e.isPrimary || e.button!==0)return;
@@ -289,8 +301,13 @@
       const {origin,side,pressX,pressY}=drag;
       const p=position(e);
       if(drag.bookmark!==undefined){
-        jump(ctx,drag.bookmark);drag=null;
-        H.picture(book,book.face);announce();inserts.still();
+        const {insert,bookmark,moved}=drag;
+        drag=null;figure.style.cursor='';
+        if(moved)insert.drop(insertPoint(p),onBook(p),e);
+        else if(bookmark!==null){
+          jump(ctx,bookmark);
+          H.picture(book,book.face);announce();inserts.still();
+        }
         return;
       }
       if(!side){
@@ -304,7 +321,11 @@
       settle(tap || !!leaf && leaf.t>=.45);
     },options);
     for(const type of ['pointercancel','lostpointercapture']){
-      figure.addEventListener(type,e=>{if(drag?.id===e.pointerId)settle(false,true);},options);
+      figure.addEventListener(type,e=>{
+        if(drag?.id!==e.pointerId)return;
+        drag.insert?.cancel();
+        settle(false,true);
+      },options);
     }
     viewer.addEventListener('keydown',e=>{
       const side=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0;
@@ -313,7 +334,7 @@
       start(side,205);settle(true);
     },options);
     onClose(putBack);
-    signal.addEventListener('abort',()=>{finish(false);inserts?.release();});
+    signal.addEventListener('abort',()=>{drag?.insert?.cancel();finish(false);inserts?.release();});
     announce();
     if(book.state.cover){
       viewer.classList.add('case-entry');

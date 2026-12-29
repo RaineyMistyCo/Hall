@@ -58,11 +58,14 @@
       item.under=!exposed(book.state,page);
       Object.assign(item,H.globalPoint(book,{x:spine(book.state.cover)+x,y}),{angle:book.angle+angle});
     }
+    function place(item,x,y,angle){
+      item.state.bookmark={host:book.id,page:book.state.page,x,y,angle};
+      align(item);
+    }
     function rest(item){
       if(book.state.cover || book.lifted)return false;
       const p=H.localPoint(book,item);
-      item.state.bookmark={host:book.id,page:book.state.page,x:p.x-w,y:p.y,angle:item.angle-book.angle};
-      align(item);
+      place(item,p.x-w,p.y,item.angle-book.angle);
       return true;
     }
     function restore(item){
@@ -83,7 +86,7 @@
         }
       };
     }
-    return {rest,restore,prepare};
+    return {rest,place,restore,prepare};
   };
 
   function paint(c,item,p,span=1,lift=0){
@@ -127,10 +130,12 @@
       mask.addPath(path,new DOMMatrix().translate(x,0));
       c.save();c.clip(mask,'evenodd');paint(c,item,p);c.restore();
     }
-    function still(){
+    function still(held){
+      if(!items.length){layer.remove();return;}
       figure.append(layer);
       clear();c.save();c.translate(offset(book.state.cover),0);
       for(const item of items){
+        if(item===held)continue;
         const p=pose(item,book);
         if(item.under)outside(item,p,book.path,-spine(book.state.cover));
         else paint(c,item,p);
@@ -138,6 +143,7 @@
       c.restore();
     }
     function animate(turn,target){
+      if(!items.length)return;
       const {name,opening,rig,index}=turn;
       const changes=plan(book,items,{cover:name && !opening?name:null,page:index??book.state.page});
       if(rig)rig.querySelector('.sketch-cast').before(layer);
@@ -163,19 +169,77 @@
       };
     }
     const test=document.createElement('canvas').getContext('2d');
-    function hit(p){
+    function hit(p,inside,touch=false){
       const point={x:p.x-offset(book.state.cover),y:p.y};
-      return items.findLast(item=>{
-        if(!item.under)return false;
-        const local=matrix(item,pose(item,book)).inverse().transformPoint(point);
-        return test.isPointInPath(item.path,local.x,local.y);
-      });
+      const margin=touch?5*(2*w)/figure.getBoundingClientRect().width:0;
+      let nearby;
+      for(let i=items.length-1;i>=0;i--){
+        const item=items[i];
+        if(item.under && inside)continue;
+        const current=pose(item,book);
+        const local=matrix(item,current).inverse().transformPoint(point);
+        if(test.isPointInPath(item.path,local.x,local.y))return item;
+        // A direct hit on another blade wins over the finger allowance.
+        if(margin && !nearby && !item.under){
+          test.lineWidth=2*margin/current.scale;
+          test.lineJoin='round';
+          if(test.isPointInStroke(item.path,local.x,local.y))nearby=item;
+        }
+      }
+      return nearby;
+    }
+    function grab(item,p,ctx){
+      const from=pose(item,book),placement=ctx.forItem(item);
+      const grip={x:p.x-offset(book.state.cover),y:p.y};
+      const local=matrix(item,from).inverse().transformPoint(grip);
+      const dx=grip.x-from.x,dy=grip.y-from.y;
+      let carried;
+      function move(p,inside){
+        if(!carried){
+          still(item);
+          // Keep the movable painting outside the clipped spread. Its origin
+          // stays on the exact point of the stem or blade that was picked up.
+          carried=document.createElement('div');
+          carried.className='sketch-carried';
+          // Pull a tucked tip from beneath the paper until it reaches the open spread.
+          if(item.under)carried.style.zIndex='-1';
+          carried.append(H.picture(item));
+          carried.style.transform='rotate('+from.angle+'rad) translate('+
+            (-100*local.x/item.w)+'%,'+(-100*local.y/item.h)+'%)';
+          figure.append(carried);
+        }
+        if(inside && !book.state.cover)carried.style.zIndex='';
+        carried.style.left=(50+50*p.x/w)+'%';
+        carried.style.top=100*p.y/h+'%';
+        carried.style.width=inside?50*from.scale*item.w/w+'%':placement.origin().scale*item.w+'px';
+      }
+      function drop(p,inside,e){
+        carried.remove();
+        if(!inside || !book.state.cover)ctx.edit(()=>{
+          items.splice(items.indexOf(item),1);
+          if(inside){
+            book.binding.place(item,p.x-dx,p.y-dy,from.angle);
+            items.push(item);
+          }else{
+            item.releaseSupport();
+            item.lifted=false;
+            item.angle=from.angle;
+            // Convert both the pointer and the original grip to desktop units.
+            const {x,y,scale}=placement.origin();
+            placement.moveBy(item.size*((e.clientX-x)/scale-dx/from.scale),
+              item.size*((e.clientY-y)/scale-dy/from.scale));
+          }
+          placement.raise();
+        });
+        still();
+      }
+      return {move,drop,cancel:()=>carried?.remove()};
     }
     function release(){
       layer.remove();
       for(const item of items)item.lifted=false;
     }
     still();
-    return {still,animate,hit,release};
+    return {still,animate,hit,grab,release};
   };
 })();
