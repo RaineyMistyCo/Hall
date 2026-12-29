@@ -7,6 +7,11 @@
   const exposed=(state,page)=>!state.cover && state.page===page;
   const sideAt=(state,page)=>state.cover?(state.cover==='front'?1:-1):Math.sign(page-state.page);
   const offset=cover=>cover==='front'?-w/2:cover==='back'?w/2:0;
+  // The cut-out follows the two sheet outlines, not the rectangular boards.
+  // Keep it in spread coordinates for reading and in leaf coordinates on the desk.
+  const rim=new Path2D();
+  rim.rect(-w,-h,4*w,3*h);
+  rim.addPath(H.bookPaper.sheets);
   const inserts=members=>members.filter(i=>i.insert && i.state.bookmark);
   function pose(item,book){
     return {...item.state.bookmark,reverse:item.state.reverse,scale:item.size/book.size};
@@ -56,6 +61,12 @@
       const {x,y,angle,page}=item.state.bookmark;
       item.support=book;
       item.under=!exposed(book.state,page);
+      item.visibleMask=null;
+      if(item.under && !book.state.cover){
+        const toLocal=matrix(item,pose(item,book)).inverse().translate(-w,0);
+        item.visibleMask=new Path2D();
+        item.visibleMask.addPath(rim,toLocal);
+      }
       Object.assign(item,H.globalPoint(book,{x:spine(book.state.cover)+x,y}),{angle:book.angle+angle});
     }
     function place(item,x,y,angle){
@@ -99,17 +110,15 @@
     item.insert.paint(c,p.reverse);
     c.restore();
   }
-  H.bookInserts=(book,figure,members,openPath)=>{
+  H.bookInserts=(book,figure,members)=>{
     const items=inserts(members);
-    if(!items.length)return;
     for(const item of items)item.lifted=true;
     const pad=220,layer=document.createElement('div');
     const grid=H.bookPaper.overlay(figure,pad);
     const {width,height}=grid;
     layer.className='sketch-inserts';
     layer.setAttribute('aria-hidden','true');
-    const c=grid.create(layer);
-    c.translate(w,0);
+    let c;
     function openingPage(){
       if(!items.length)return book.state.page;
       const nearest=book.state.cover==='front'?Math.min:Math.max;
@@ -118,20 +127,31 @@
     function clear(){
       c.clearRect(-w-pad,-pad,width,height);
     }
-    function outside(item,p,path,x){
-      const mask=new Path2D();
-      mask.rect(-width,-height,2*width,2*height);
-      mask.addPath(path,new DOMMatrix().translate(x,0));
-      c.save();c.clip(mask,'evenodd');paint(c,item,p);c.restore();
+    function outside(item,p,cover){
+      c.save();
+      const x=spine(cover);
+      c.translate(-x,0);
+      if(cover){
+        const mask=new Path2D();
+        mask.rect(-width,-height,2*width,2*height);
+        mask.addPath(H.bookCover.paths[cover]);
+        c.clip(mask,'evenodd');
+      }else c.clip(rim,'evenodd');
+      c.translate(x,0);
+      paint(c,item,p);c.restore();
     }
     function still(held){
       if(!items.length){layer.remove();return;}
+      if(!c){
+        c=grid.create(layer);
+        c.translate(w,0);
+      }
       figure.append(layer);
       clear();c.save();c.translate(offset(book.state.cover),0);
       for(const item of items){
         if(item===held)continue;
         const p=pose(item,book);
-        if(item.under)outside(item,p,book.path,-spine(book.state.cover));
+        if(item.under)outside(item,p,book.state.cover);
         else paint(c,item,p);
       }
       c.restore();
@@ -145,7 +165,7 @@
       // the turning back. The paper renderer supplies the live reveal clip.
       const incoming=target && changes.filter(({from})=>from.page===index);
       const reveal=incoming?.length?ctx=>{
-        ctx.clip(openPath);ctx.translate(w,0);
+        ctx.translate(w,0);
         for(const {item,from} of incoming)paint(ctx,item,from);
       }:null;
       const draw=turn.draw;
@@ -161,8 +181,7 @@
         for(const change of changes){
           const {item,from,loose}=change;
           if(!loose && !(opening && from.page===index)){
-            if(rig)outside(item,from,H.bookCover.paths[name],-spine(name));
-            else outside(item,from,openPath,-w);
+            outside(item,from);
           }else if(change.flight)motion.paintFlight(c,change,now,paint);
           else paint(c,item,change.to);
         }
@@ -175,7 +194,7 @@
       let nearby;
       for(let i=items.length-1;i>=0;i--){
         const item=items[i];
-        if(item.under && inside)continue;
+        if(item.under && inside && (book.state.cover || test.isPointInPath(H.bookPaper.sheets,p.x+w,p.y)))continue;
         const current=pose(item,book);
         const local=matrix(item,current).inverse().transformPoint(point);
         if(test.isPointInPath(item.path,local.x,local.y))return item;
@@ -188,15 +207,24 @@
       }
       return nearby;
     }
-    function grab(item,p,ctx){
+    function grab(item,p,ctx,e){
       const from=pose(item,book),placement=ctx.forItem(item);
       const grip={x:p.x-offset(book.state.cover),y:p.y};
+      const incoming=!items.includes(item);
+      if(incoming){
+        // Express the desk grip in page units before scaling the preview.
+        const {x,y,angle,scale}=placement.origin();
+        from.angle=angle;
+        from.x=grip.x-(e.clientX-x)*from.scale/scale;
+        from.y=grip.y-(e.clientY-y)*from.scale/scale;
+      }
       const local=matrix(item,from).inverse().transformPoint(grip);
       const dx=grip.x-from.x,dy=grip.y-from.y;
       let carried;
       function move(p,inside){
         if(!carried){
-          still(item);
+          if(incoming){item.lifted=true;placement.redraw();}
+          else still(item);
           // Keep the movable painting outside the clipped spread. Its origin
           // stays on the exact point of the stem or blade that was picked up.
           carried=document.createElement('div');
@@ -216,7 +244,7 @@
       function drop(p,inside,e){
         carried.remove();
         if(!inside || !book.state.cover)ctx.edit(()=>{
-          items.splice(items.indexOf(item),1);
+          if(!incoming)items.splice(items.indexOf(item),1);
           if(inside){
             book.binding.place(item,p.x-dx,p.y-dy,from.angle);
             items.push(item);
@@ -236,13 +264,17 @@
         });
         still();
       }
-      return {move,drop,cancel:()=>carried?.remove()};
+      function cancel(){
+        carried?.remove();
+        if(incoming && carried){item.lifted=false;placement.redraw();}
+      }
+      return {move,drop,cancel};
     }
     function release(){
       layer.remove();
       for(const item of items)item.lifted=false;
     }
     still();
-    return {grid,openingPage,still,animate,hit,grab,release};
+    return {get active(){return !!items.length;},grid,openingPage,still,animate,hit,grab,release};
   };
 })();

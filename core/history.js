@@ -80,6 +80,12 @@
       // An older save may predate a support, placing it after its occupant.
       for(const item of [...desk.items]){
         const support=item.support;
+        // Earlier saves put the entire insert behind its carrier. Its mask
+        // now exposes the part that lies over the lower layers of the carrier.
+        if(item.visibleMask && support && desk.items.indexOf(item)<desk.items.indexOf(support)){
+          desk.items.splice(desk.items.indexOf(item),1);
+          desk.items.splice(desk.items.indexOf(support)+1,0,item);
+        }
         if(!support || item.restoreSupport)continue;
         if(!desk.items.includes(support)){item.releaseSupport();continue;}
         item.x=support.x;item.y=support.y;

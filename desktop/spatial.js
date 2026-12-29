@@ -24,16 +24,18 @@
   };
 
   const ctx=document.createElement('canvas').getContext('2d');
+  const visible=(item,x,y)=>!item.visibleMask || ctx.isPointInPath(item.visibleMask,x,y,'evenodd');
   // Regions are ordered front to back. The remaining body still occludes
   // objects below even if it has no interaction of its own.
   Hall.surfaceAt=(item,{x,y})=>item.regions?.find(r=>ctx.isPointInPath(r.path,x,y))?.surface || item.surface;
   Hall.covers=(item,point)=>{
     const {x,y}=Hall.localPoint(item,point);
-    return x>=0 && y>=0 && x<=item.w && y<=item.h && ctx.isPointInPath(item.path,x,y,'evenodd');
+    return x>=0 && y>=0 && x<=item.w && y<=item.h && visible(item,x,y) && ctx.isPointInPath(item.path,x,y,'evenodd');
   };
   Hall.contains=(item,point,extra=0)=>{
     const {x,y}=Hall.localPoint(item,point);
     if(x < -extra || y < -extra || x > item.w+extra || y > item.h+extra)return false;
+    if(!visible(item,x,y))return false;
     const hit=item.hit || item.path;
     ctx.lineWidth=extra*2;
     return ctx.isPointInPath(hit,x,y) || (item.hit && ctx.isPointInPath(item.path,x,y)) ||
@@ -66,7 +68,9 @@
       brush.save();
       brush.clip(circle);
       brush.translate(pos.x,pos.y);brush.rotate(item.angle-angle);brush.scale(scale,scale);
-      brush.translate(-item.w/2,-item.h/2);brush.fill(path,'evenodd');
+      brush.translate(-item.w/2,-item.h/2);
+      if(item.visibleMask)brush.clip(item.visibleMask,'evenodd');
+      brush.fill(path,'evenodd');
       brush.restore();
       const data=brush.getImageData(0,0,n,n).data;
       let visible=0,obscured=false;

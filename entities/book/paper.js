@@ -4,6 +4,10 @@
   const H=window.Hall;
   const x=458,y=280,width=420,top=282;
   const page=new Path2D('M0 -265 Q12 -273 57 -273 L394 -273 Q420 -273 420 -247 L420 247 Q420 274 394 274 L52 274 Q14 274 0 281 Z');
+  // Only the two sheets hide a tucked insert. The boards and the lower
+  // edges of the page block remain behind the visible tips.
+  const sheets=new Path2D();
+  for(const side of [-1,1])sheets.addPath(page,new DOMMatrix().translate(x,y).scale(side,1));
   function binding(c,side){
     c.translate(x,y);c.scale(side,1);
   }
@@ -136,12 +140,11 @@
       band(edge-.4/scale,span);
       c.translate(-distance,0);c.rotate(-angle);
       c.save();c.clip(page);spread(c,side);c.drawImage(target,0,0,w,h);c.restore();
-      // Inserts can extend past the paper rim. Keep the crease clip, but
-      // let the spread decide which part of each insert is inside the book.
+      // The protruding part is already visible beyond the paper rim.
+      c.clip(page);
       if(reveal){
         c.save();spread(c,side);reveal(c);c.restore();
       }
-      c.clip(page);
       c.rotate(angle);c.translate(distance,0);
       c.fillStyle=cast;c.fillRect(edge,-span,span,span*2);
       c.restore();
@@ -149,5 +152,5 @@
     }
     return {draw,remove:()=>node.remove()};
   }
-  H.bookPaper={width,top,local,page,binding,fold,overlay,turn};
+  H.bookPaper={width,top,local,page,sheets,binding,fold,overlay,turn};
 })();

@@ -112,7 +112,7 @@
       '<figure aria-label="点按或拖动书封打开，左右拖动或按方向键翻页。点书外空白处或按 Esc 放回桌面。"></figure>'+
       '<span class="sr" aria-live="polite"></span>');
     const figure=root.querySelector('figure');
-    const inserts=H.bookInserts(book,figure,ctx.members(),openPath);
+    const inserts=H.bookInserts(book,figure,ctx.members());
     const status=root.querySelector('span');
     const reduced=matchMedia('(prefers-reduced-motion: reduce)');
     const options={signal};
@@ -135,11 +135,11 @@
     function board(side,opening){
       const name=side<0?'front':'back';
       figure.dataset.hard=name;
-      const index=opening?(inserts?.openingPage()??book.state.page):book.state.page;
+      const index=opening?inserts.openingPage():book.state.page;
       const inner=opening?picture(index):book.face;
       const hinge=cover.hinge(figure,inner,jacket(name),side);
       leaf={...hinge,name,opening,index,side,t:0,dy:0,draw:t=>hinge.draw(opening?1-t:t)};
-      inserts?.animate(leaf);
+      inserts.animate(leaf);
       leaf.draw(0);
     }
     function start(side,grip){
@@ -147,8 +147,8 @@
       const index=book.state.page+side;
       if(!pages[index])return board(side,false);
       const target=picture(index);
-      leaf={...paper.turn(figure,book,target,side,inserts?.grid),index,side,grip,t:0,dy:0};
-      inserts?.animate(leaf,target);
+      leaf={...paper.turn(figure,book,target,side,inserts.active?inserts.grid:undefined),index,side,grip,t:0,dy:0};
+      inserts.animate(leaf,target);
       figure.dataset.turn=side>0?'next':'previous';
     }
     // Move just the folded volume between the reader and its real desk pose.
@@ -161,7 +161,7 @@
       const origin=ctx.origin(),b=figure.getBoundingClientRect();
       const dx=origin.x-b.left-b.width/2,dy=origin.y-b.top-b.height/2;
       const pose='translate('+dx+'px,'+dy+'px) rotate('+origin.angle+'rad) scale('+origin.scale*spreadWidth/b.width+')';
-      flight=(inserts?figure:book.face).animate([{transform:pose},{transform:'none'}],{
+      flight=(inserts.active?figure:book.face).animate([{transform:pose},{transform:'none'}],{
         duration:225,easing:'ease-in-out',fill:'both'
       });
       if(!enter){flight.currentTime=225;flight.playbackRate=-1;}
@@ -188,12 +188,12 @@
           // Returning the paper doesn't rewind a loose insert's journey.
           const page=commit?(leaf.index??book.state.page):book.state.page;
           change(ctx.members(),page,closing?leaf.name:null,motion?.changes);
-          if(inserts)ctx.raise();
+          if(inserts.active)ctx.raise();
         });
         H.picture(book,book.face);announce();
       }
       leaf?.remove();leaf=null;
-      if(!signal.aborted)inserts?.still();
+      if(!signal.aborted)inserts.still();
       delete figure.dataset.turn;delete figure.dataset.hard;
       figure.style.cursor='';
     }
@@ -228,6 +228,9 @@
       return outline.isPointInPath(book.path,p.x+book.w/2,p.y-topEdge);
     }
     const insertPoint=p=>({x:p.x,y:p.y-topEdge});
+    function insertAt(e,p,inside){
+      return inserts.hit(insertPoint(p),inside,e.pointerType==='touch') || (!inside && ctx.looseAt?.(e));
+    }
     function direction(p){
       if(book.state.cover){
         return Math.abs(p.x)<cover.w/2 && Math.abs(p.y)<paper.top?openingSide():0;
@@ -245,7 +248,7 @@
       if(!drag){
         if(!leaf && e.pointerType!=='touch'){
           const inside=onBook(p);
-          figure.style.cursor=(direction(p) && inside) || inserts?.hit(insertPoint(p),inside)?'grab':'';
+          viewer.classList.toggle('can-grab',!!((direction(p) && inside) || insertAt(e,p,inside)));
         }
         return;
       }
@@ -271,15 +274,15 @@
       leaf.motion?.push(leaf.t,leaf.dy,e.timeStamp,drag.started);
       if(!frame)frame=requestAnimationFrame(drawDrag);
     }
-    if(inserts)viewer.addEventListener('pointerdown',e=>{
+    viewer.addEventListener('pointerdown',e=>{
       if(drag || leaf || flight || !e.isPrimary || e.button!==0)return;
       const p=position(e),inside=onBook(p);
-      const item=inserts.hit(insertPoint(p),inside,e.pointerType==='touch');
+      const item=insertAt(e,p,inside);
       if(!item)return;
       e.preventDefault();e.stopPropagation();
       figure.setPointerCapture(e.pointerId);
       drag={id:e.pointerId,pressX:e.clientX,pressY:e.clientY,threshold:e.pointerType==='touch'?7:4,
-        insert:inserts.grab?.(item,insertPoint(p),ctx),bookmark:item.under?item.state.bookmark.page:null};
+        insert:inserts.grab(item,insertPoint(p),ctx,e),bookmark:item.under?item.state.bookmark.page:null};
       figure.style.cursor='grabbing';
     },{...options,capture:true});
     viewer.addEventListener('pointerdown',e=>{
@@ -295,13 +298,15 @@
       drag={id:e.pointerId,origin,side,pressX:e.clientX,pressY:e.clientY,started:e.timeStamp};
       if(side)figure.style.cursor='grabbing';
     },options);
-    figure.addEventListener('pointermove',e=>{
-      const samples=drag?.side && inserts && e.getCoalescedEvents?.();
+    viewer.addEventListener('pointermove',e=>{
+      const samples=drag?.side && inserts.active && e.getCoalescedEvents?.();
       if(samples?.length)for(const sample of samples)move(sample);
       else move(e);
     },options);
     figure.addEventListener('pointerup',e=>{
-      if(drag?.id!==e.pointerId)return;
+      // Esc can close the dialog before its asynchronous close event releases
+      // the capture. Never commit a drop against the now empty figure bounds.
+      if(!viewer.open || drag?.id!==e.pointerId)return;
       move(e);
       const {origin,side,pressX,pressY}=drag;
       const p=position(e);
@@ -339,7 +344,7 @@
       start(side,205);settle(true);
     },options);
     onClose(putBack);
-    signal.addEventListener('abort',()=>{drag?.insert?.cancel();finish(false);inserts?.release();});
+    signal.addEventListener('abort',()=>{drag?.insert?.cancel();finish(false);inserts.release();});
     announce();
     if(book.state.cover){
       viewer.classList.add('case-entry');

@@ -54,6 +54,18 @@
         },
         raise:()=>desk.raise(item),
         members:()=>desk.pickup(item),
+        // A lifted carrier can borrow a loose object from the visible desk.
+        // Resolve the top surface before checking eligibility, never through it.
+        looseAt(e){
+          const p=point(e);
+          let hit=desk.top(p);
+          // A fingertip can miss a serrated edge by a few pixels. Check the
+          // whole stack again so only a nearer loose object wins the margin.
+          if(e.pointerType==='touch' && !(hit && item.collects?.(hit)))
+            hit=desk.top(p,null,5/desk.layout.scale);
+          if(hit && !hit.support && !hit.under && !desk.bundle.includes(hit.id) && item.collects?.(hit))
+            return hit;
+        },
         forItem:context,
         moveBy:(dx,dy)=>desk.move(item,item.x+dx,item.y+dy),
         rotate:radians=>desk.edit(()=>{desk.raise(item);desk.turn(item,radians);}),

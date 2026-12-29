@@ -1,5 +1,6 @@
 #viewer.sketch { overflow:visible;touch-action:none; }
 #viewer.sketch::backdrop { touch-action:none; }
+#viewer.sketch.can-grab::backdrop,#viewer.sketch.can-grab figure { cursor:grab; }
 #viewer.sketch #inside { background:none; }
 #viewer.sketch figure {
   width:min(93vw,124dvh,74rem);

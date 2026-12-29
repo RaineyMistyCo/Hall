@@ -88,11 +88,63 @@ const near=(a,b)=>assert(Math.abs(a-b)<.02,a+' != '+b);
     await close();await page.keyboard.press('Control+z');await frame();
     assert.deepEqual((await state('maple')).bookmark,original,'Returning the book adds no undo step');
     await reset();
+    // Start with an empty spread. The grip, face and ink survive both directions.
+    await drag(await xy('maple'),[130,442]);
+    await drag(await xy('leaf',112,55),[1574,635]);
+    await drag([1568,300],[876,386]);
+    await obj('maple').press('Enter');await frame();
+    await obj('stamp').press('Enter');await page.mouse.click(...await xy('maple',96,97));
+    await page.locator('#put-down').click();
+    const loose=await state('maple'),grip=await xy('maple',110,93);
+    assert(loose.reverse && loose.marks.length===1);
+    await open();await turn('Right');
+    const boxIn=await figure.boundingBox();
+    const onto=(x,y)=>[boxIn.x+boxIn.width*x/916,boxIn.y+boxIn.height*y/610];
+    const dropAt=onto(265,230);
+    await page.mouse.move(...grip);await page.mouse.down();await page.mouse.move(...dropAt,{steps:5});await frame();
+    assert(await page.locator('.sketch-carried').isVisible());
+    assert(await lifted('maple'));assert(!(await state('maple')).bookmark);
+    await page.mouse.up();await frame();
+    const added=await state('maple');
+    assert.equal(added.bookmark.page,1);assert.equal(added.reverse,loose.reverse);
+    assert.deepEqual(added.marks,loose.marks);near(added.bookmark.angle,25*Math.PI/180);
+    const heldPoint=await page.evaluate(()=>Hall.localPoint(Hall.entities.get('book'),
+      Hall.globalPoint(Hall.entities.get('maple'),{x:110,y:93})));
+    near(heldPoint.x,265);near(heldPoint.y,230);
+    await drag([1574,635],onto(675,246));await frame();
+    const companion=await state('leaf');
+    assert.equal(companion.bookmark.page,1);
+    await drag(dropAt,[136,493]);await frame();
+    assert(!(await state('maple')).bookmark);
+    const [gx,gy]=await xy('maple',110,93);near(gx,136);near(gy,493);
+    await drag([gx,gy],dropAt);await frame();
+    assert.deepEqual(await state('leaf'),companion);
+    assert.equal((await state('maple')).bookmark.page,1);
+    assert(await figure.isVisible());
+    await turn('Right');assert((await state('maple')).under && (await state('leaf')).under);
+    await turn('Left');await close();
+    await page.reload();await ready();
+    assert.equal((await state('maple')).bookmark.page,1);
+    assert.equal((await state('leaf')).bookmark.page,1);
+    await reset();
     await drag([1568,300],[567,395]);
     await open();assert(!await lifted('maple'),'The book is above the maple');await close();
     await reset();
     await drag([888,786],[1030,789]);await drag([1030,789],[1515,352]);
-    await open();assert(!await lifted('leaf'),'The ginkgo still belongs to the clip');await close();
+    await drag(await xy('maple'),[130,442]);await drag(await xy('note'),[130,442]);
+    await open();assert(!await lifted('leaf'),'The ginkgo still belongs to the clip');
+    const canGrab=async (x,y)=>{
+      await page.mouse.move(x,y);await frame();
+      return figure.evaluate(el=>getComputedStyle(el).cursor==='grab');
+    };
+    assert(!await canGrab(130,442),'Cannot grab through a note');
+    assert(!await canGrab(1485,290),'Cannot borrow a clipped leaf');
+    await close();await obj('note').press('s');await open();assert(await canGrab(130,442));
+    await page.mouse.down();await page.mouse.move(633,476,{steps:6});await frame();
+    assert(await lifted('maple'));await page.keyboard.press('Escape');await page.mouse.up();
+    await page.waitForFunction(()=>!Hall.entities.get('book').lifted);await frame();
+    assert(!await lifted('maple'));assert(!(await state('maple')).bookmark);
+    assert.deepEqual(await xy('maple'),[130,442]);
     await obj('clip').press('Enter');
     await drag([1310,290],[1110,390]);
     assert.equal((await state('leaf')).bookmark.page,0);
@@ -233,6 +285,15 @@ const near=(a,b)=>assert(Math.abs(a-b)<.02,a+' != '+b);
     assert(!(await state('leaf')).bookmark);
     const [fx,fy]=await xy('leaf',116,61);
     near(fx,265);near(fy,174);
+    const looseFinger={x:fx,y:fy};
+    await touch('touchStart',looseFinger);await touch('touchMove',finger);await frame();
+    assert(await page.locator('.sketch-carried').isVisible());
+    await touch('touchCancel');await frame();
+    assert(!await lifted('leaf'));assert(!(await state('leaf')).bookmark);
+    assert.deepEqual(await xy('leaf',116,61),[fx,fy]);
+    await touch('touchStart',looseFinger);await touch('touchMove',finger);await touch('touchEnd');await frame();
+    assert.equal((await state('leaf')).bookmark.page,1);
+    assert(await figure.isVisible());
     // The very first tap outside after a touch drag should return the book.
     await page.touchscreen.tap(64,695);
     await page.waitForFunction(()=>!Hall.entities.get('book').lifted);await frame();
@@ -298,6 +359,43 @@ const near=(a,b)=>assert(Math.abs(a-b)<.02,a+' != '+b);
       return file==='favicon.ico'?route.fulfill({status:204}):route.fulfill({path:path.resolve(file)});
     });
     await page.goto('http://hall.test/index.html');await ready();
+    // An insert beneath the top sheet crosses the fore-edge and boards.
+    await drag([1568,300],[876,386]);await open();await turn('Right');await close();
+    await drag(await xy('maple'),await xy('book',600,58));
+    await drag(await xy('leaf',112,55),await xy('book',853,308));
+    await open();await turn('Left');
+    const rimAlpha=()=>page.locator('.sketch-inserts canvas').evaluate(canvas=>{
+      const ctx=canvas.getContext('2d');
+      return [[600,5],[600,42],[894,300],[856,300]].map(([x,y])=>{
+        const p=ctx.getTransform().transformPoint({x:x-458,y});
+        return ctx.getImageData(p.x,p.y,1,1).data[3]>128;
+      });
+    });
+    assert.deepEqual(await rimAlpha(),[true,false,true,false]);
+    await close();
+    // An older save stacked hidden leaves below the entire cover.
+    await page.evaluate(()=>{
+      const key='rm.hall.desk.1',data=JSON.parse(localStorage.getItem(key));
+      const i=data.items.findIndex(i=>i.id==='book');
+      data.items.splice(i+2,0,data.items.splice(i,1)[0]);
+      localStorage.setItem(key,JSON.stringify(data));
+    });
+    await page.reload();await ready();await frame();
+    assert(await page.evaluate(()=>{
+      const book=Hall.entities.get('book');
+      return [['leaf',894,300,856,300],['maple',600,5,600,42]].every(([id,x,y,u,v])=>{
+        const item=Hall.entities.get(id);
+        return +item.element.parentElement.style.zIndex>+book.element.parentElement.style.zIndex &&
+          Hall.contains(item,Hall.globalPoint(book,{x,y})) && !Hall.contains(item,Hall.globalPoint(book,{x:u,y:v}));
+      });
+    }));
+    await page.mouse.click(...await xy('book',894,300));await figure.waitFor();
+    assert.equal((await state('book')).page,1);
+    await turn('Left');
+    const rimBox=await figure.boundingBox();
+    await page.mouse.click(rimBox.x+600*rimBox.width/916,rimBox.y+5*rimBox.height/610);
+    assert.equal((await state('book')).page,1);
+    await close();await reset();
     const redPixels=()=>page.locator('.sketch-leaf').evaluate(canvas=>{
       const ctx=canvas.getContext('2d'),m=ctx.getTransform();
       const a=m.transformPoint({x:35,y:-260}),b=m.transformPoint({x:360,y:-20});
@@ -362,6 +460,6 @@ const near=(a,b)=>assert(Math.abs(a-b)<.02,a+' != '+b);
       await close();await page.evaluate(()=>localStorage.clear());await page.reload();await ready();
     }
     assert.deepEqual(errors,[]);
-    console.log('Bookmarks OK: pickup, occlusion, unclipping, repositioning, extraction, touch return and cancellation, separate contacts, slide, turnover, stamps, covers, undo, tips, drawer and reload.');
+    console.log('Bookmarks OK: two-way dragging, paper rim, legacy stacking, pickup, occlusion, unclipping, touch return and cancellation, separate contacts, slide, turnover, stamps, covers, undo, tips, drawer and reload.');
   }finally{await browser.close();}
 })();

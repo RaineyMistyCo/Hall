@@ -64,6 +64,7 @@
       const ctx=layer.shadow.getContext('2d');
       raster(ctx,-pad,-pad,w,h,scale*item.size,item.size/2);
       ctx.save();
+      if(item.visibleMask)ctx.clip(item.visibleMask,'evenodd');
       ctx.shadowColor=color;
       ctx.shadowBlur=blur/2;
       ctx.shadowOffsetX=ctx.canvas.width;
@@ -84,6 +85,7 @@
       const top=pad+(item.bleedTop||0);
       const ctx=layer.face.getContext('2d');
       raster(ctx,-pad,-top,item.w+pad*2,item.h+top+pad,factor,resolution);
+      if(item.visibleMask){ctx.save();ctx.clip(item.visibleMask,'evenodd');}
       H.drawBitmap(ctx,item);
       H.drawOverlay(ctx,item);
       if(outline){
@@ -99,6 +101,7 @@
         }
         ctx.restore();
       }
+      if(item.visibleMask)ctx.restore();
     }
 
     function cursor({tool,pointer,layout,grab}){
@@ -187,13 +190,14 @@
           item.composite=peers.length?item.compose(peers):null;
           layer.bundle=desk.bundle;
         }
-        const rebuild=layer.hidden || layer.outline!==outline || resized || regrouped;
+        const maskChanged=layer.visibleMask!==item.visibleMask;
+        const rebuild=layer.hidden || layer.outline!==outline || resized || regrouped || maskChanged;
         const repaint=rebuild || layer.revision!==item.revision ||
           (layer.angle!==item.angle && (item.drawRelief || item.needsRelight?.()));
         const poseChanged=layer.x!==item.x || layer.y!==item.y || layer.angle!==item.angle ||
           !!layer.hidden || node.hidden || resized;
         const moved=poseChanged || layer.z!==z || layer.grip!==grip;
-        if(poseChanged || regrouped || layer.revision!==item.revision)changed.add(item);
+        if(poseChanged || regrouped || maskChanged || layer.revision!==item.revision)changed.add(item);
         const reverse=!!item.state.reverse;
         // An explicit transition can land on the very same side.
         const flip=item.nextFlip || (reverse!==layer.reverse && item.flip);
@@ -217,13 +221,13 @@
             node.style.height=h+'px';
           }
         }
-        const shadeChanged=resized || regrouped || layer.path!==item.path ||
+        const shadeChanged=resized || regrouped || maskChanged || layer.path!==item.path ||
           layer.support!==item.support || !!layer.grip!==!!grip;
         if(shadeChanged)shade(layer,item,scale,!!grip);
         if(shadeChanged || layer.angle!==item.angle)projectShadow(layer,item.angle);
         if(moved || repaint){
           Object.assign(layer,{x:item.x,y:item.y,w:item.w,h:item.h,path:item.path,angle:item.angle,z,hidden,grip,factor,resolution,
-            revision:item.revision,outline,reverse});
+            revision:item.revision,visibleMask:item.visibleMask,outline,reverse});
         }
       }
       for(const item of underlays)updateUnderlay(item,desk,restacked);

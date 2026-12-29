@@ -36,8 +36,13 @@
       collect(item);
       return group(item);
     }
-    // Keep the carrier first for placement and storage, but draw inserts below it.
-    const stack=set=>set.some(i=>i.under)?[...set.filter(i=>i.under),...set.filter(i=>!i.under)]:set;
+    // A masked insert shows through part of its carrier, below loose contents.
+    function stack(set){
+      if(!set.some(i=>i.under))return set;
+      const [base,...contents]=set;
+      return [...contents.filter(i=>i.under && !i.visibleMask),base,
+        ...contents.filter(i=>i.visibleMask),...contents.filter(i=>!i.under)];
+    }
     function raise(item,set=pickup(item)){
       const ordered=stack(set);
       if(!ordered.every((i,n)=>i===desk.items[desk.items.length-ordered.length+n]))

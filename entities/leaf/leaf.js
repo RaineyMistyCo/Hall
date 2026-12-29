@@ -26,7 +26,7 @@
       }
     };
     leaf.releaseSupport=()=>{
-      leaf.support=null;leaf.under=false;
+      leaf.support=null;leaf.under=false;leaf.visibleMask=null;
       delete leaf.state.bookmark;
     };
     leaf.restoreSupport=items=>{

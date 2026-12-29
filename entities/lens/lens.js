@@ -30,6 +30,7 @@
       c.translate(below.x,below.y);
       c.rotate(below.angle); c.scale(below.size,below.size);
       c.translate(-below.w/2,-below.h/2);
+      if(below.visibleMask)c.clip(below.visibleMask,'evenodd');
       H.drawFace(c,below);
       c.restore();
     }
