@@ -11,19 +11,13 @@
       button.onblur=()=>{desk.focus=null;desk.redraw();};
       button.onclick=e=>{
         if(busy())return;
-        const local=item.activationPoint?.(desk.tool,e.shiftKey);
-        const point=local?Hall.globalPoint(item,local):item;
-        if(item.under){
-          if(!desk.tool)desk.interact(item,point).tap?.();
-        }else if(desk.tool){
+        if(desk.tool){
+          if(item.under)return;
+          const local=item.activationPoint?.(desk.tool,e.shiftKey);
+          const point=local?Hall.globalPoint(item,local):item;
           const stroke=desk.applyTool(item,point);
-          if(stroke)desk.save();
-        }else if(e.shiftKey && item.secondary){
-          item.secondary(desk.context(item));
-        }else if(item.setSide){
-          if(desk.bundle.includes(item.id))return;
-          desk.edit(()=>{desk.raise(item);item.setSide(!item.state.reverse);});
-        }else desk.interact(item,point).tap?.();
+          stroke?.end();
+        }else item.perform(e.shiftKey?'secondary':'primary',desk.context(item));
       };
       button.onkeydown=e=>{
         if(busy() || e.ctrlKey || e.metaKey || e.altKey)return;
@@ -49,7 +43,7 @@
         });
       };
       container.append(button);
-      for(const link of item.backLinks || item.pageLinks || []){
+      for(const link of item.controls?.links || []){
         const a=document.createElement('a');
         a.href=link.to?desk.context(item).link(link.to):link.href;
         if(link.download)a.download='';
@@ -70,16 +64,12 @@
     return ()=>{
       for(const [item,button] of buttons){
         button.hidden=!desk.items.includes(item);
-        if(item.pageLinks){
-          button.setAttribute('aria-expanded',String(item.state.open));
-          for(const link of item.pageLinks)link.anchor.hidden=button.hidden || !item.state.open;
-        }
-        if(!item.backLinks)continue;
-        const back=!!item.state.reverse;
-        const side=back?item.backDescription:item.name;
-        button.setAttribute('aria-pressed',String(back));
-        button.setAttribute('aria-label',side+' · '+(item.under?'打开夹放处':desk.bundle.includes(item.id)?'已夹住':back?'翻回正面':'翻面'));
-        for(const link of item.backLinks)link.anchor.hidden=button.hidden || !back;
+        const controls=item.controls;
+        if(!controls)continue;
+        if(controls.expanded!==undefined)button.setAttribute('aria-expanded',String(controls.expanded));
+        if(controls.pressed!==undefined)button.setAttribute('aria-pressed',String(controls.pressed));
+        if(controls.label)button.setAttribute('aria-label',controls.label(desk.context(item)));
+        for(const link of controls.links || [])link.anchor.hidden=button.hidden || !controls.linksVisible;
       }
     };
   };

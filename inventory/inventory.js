@@ -28,7 +28,7 @@
       thumbnails.set(item,{version:item.revision,node});
       return node;
     }
-    const contents=base=>[base,...inventory.items.filter(i=>i.support===base)];
+    const contents=base=>H.contents(base,inventory.items);
     function setPicture(members){
       const base=members[0],canvas=document.createElement('canvas');
       if(members.some(i=>i.under))return base.thumbnail();

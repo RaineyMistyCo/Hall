@@ -1,5 +1,9 @@
 (() => {
   'use strict';
+  // A mark keeps its original wire format, including pre-material saves.
+  const validators=[];
+  Hall.registerMark=validate=>validators.push(validate);
+  Hall.validMarks=marks=>Array.isArray(marks) && marks.every(m=>m && validators.some(test=>test(m)));
   const imprints=new Map();
   const masks=new WeakMap();
   function coverage(mask){

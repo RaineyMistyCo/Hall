@@ -11,6 +11,7 @@
       stock=a.stationery;
       c.drawImage(a.book,30,31,1476,983,0,0,916,610);
     },{
+      assets:{book:new URL('book.webp',document.currentScript.src),stationery:'art/stationery.webp'},
       ready:cover.ready,properties:{...H.portable,...H.paper},state:{page:0,cover:null},
       page(){return boards[this.state.cover] || pages[this.state.page] || this;},
       drawSide(c){
@@ -53,13 +54,13 @@
     book.composite=name?{bitmap:cover.bitmap(name,book.bitmap)}:null;
     book.invalidate();
   }
-  const reset=book.reset.bind(book);
-  book.reset=state=>{
-    reset(state);
-    const {page,cover}=book.state;
-    if(!Number.isInteger(page) || !pages[page])book.state.page=0;
-    setCover(cover==='front' || cover==='back'?cover:null);
-  };
+  book.addBehavior({
+    afterReset(){
+      const {page,cover}=book.state;
+      if(!Number.isInteger(page) || !pages[page])book.state.page=0;
+      setCover(cover==='front' || cover==='back'?cover:null);
+    }
+  });
 
   // All spreads use the same binding and leave the painted page block exposed.
   function paint(c,index){

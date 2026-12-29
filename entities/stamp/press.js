@@ -46,13 +46,13 @@
       }
       item.invalidate();
     }
-    const reset=item.reset.bind(item);
-    item.reset=state=>{
-      reset(state);
-      if(!Number.isFinite(item.state.ink))item.state.ink=pickup;
-      item.state.ink=H.clamp(item.state.ink,0,1);
-      pose(item.state.lying,item.state.heading??item.angle??0);
-    };
+    item.addBehavior({
+      afterReset(){
+        if(!Number.isFinite(item.state.ink))item.state.ink=pickup;
+        item.state.ink=H.clamp(item.state.ink,0,1);
+        pose(item.state.lying,item.state.heading??item.angle??0);
+      }
+    });
     item.releaseSupport=()=>pose(true,angle());
     // Pair by presence, even if the two pieces were put away separately.
     // There is no pressure on the die when packing or unpacking a set.
@@ -122,12 +122,15 @@
       });
     }
     const press={
-      owner:item,name,usage:'滚轮转印纹 · 点空处放下 · 点托碗归位',
-      angle,rotate,place,diameter:d,held:side,
+      owner:item,name,
+      angle,rotate,diameter:d,held:side,
+      begin({point,hit,self},ctx){
+        if(self)ctx.putDown();
+        else place(point,hit,ctx);
+      },
       get opacity(){return dry()?0:Math.min(.65,item.state.ink);},
       cursor:c=>H.seal(c,{design:design.id,x:0,y:0,angle:0,size:ratio,ink:1}),
       accepts:hit=>!!(hit?.surface.stamp || hit?.surface.inkwell || (tray && hit?.surface===tray)),
-      blocked:hit=>!hit.surface.inkwell && dry()?empty:'',
       putDown(ctx){
         if(!item.support?.restStamp || dry())return;
         ctx.remember();

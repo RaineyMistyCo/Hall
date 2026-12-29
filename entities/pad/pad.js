@@ -72,11 +72,11 @@
     }
     tick(start);
   }
-  const reset=box.reset.bind(box);
-  box.reset=state=>{
-    reset(state);
-    shape(box.state.open);
-    settle(box.state.open);
-  };
+  box.addBehavior({
+    afterReset(){
+      shape(box.state.open);
+      settle(box.state.open);
+    }
+  });
   shape(true);
 })();

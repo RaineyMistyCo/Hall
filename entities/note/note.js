@@ -6,6 +6,7 @@
     c.drawImage(a.stationery,500,220,380,370,-3,-3,180,180);
     window.Hall.seal(c,{x:76,y:83,angle:.19,size:1.08,ink:.84});
   },{
+    assets:{stationery:'art/stationery.webp'},
     properties:H.sheet,state:{reverse:false},
     drawSide(c){
       if(!this.state.reverse)return false;

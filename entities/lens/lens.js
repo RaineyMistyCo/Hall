@@ -56,8 +56,14 @@
       </filter>
     </svg>`);
   const observe={
-    owner:item,usage:'移动观察 · 点按放下',
-    follow(point,ctx){
+    owner:item,
+    pickup(ctx){ctx.remember();ctx.raise();},
+    beforeUndo(ctx){ctx.activate(null);},
+    begin({point},ctx){
+      this.hover(point,ctx);
+      ctx.putDown();
+    },
+    hover(point,ctx){
       const center=H.globalPoint(item,lens);
       ctx.moveBy(point.x-center.x,point.y-center.y);
     }

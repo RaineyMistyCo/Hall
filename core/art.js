@@ -27,13 +27,21 @@
   }
 
   H.shapes={piece,cut,deckle,circle};
-  H.loadArt = async () => {
-    const art = {};
-    await Promise.all(['original','wood','map','cards','book','stationery'].map(async id => {
-      const image = new Image();
-      image.src = 'art/'+id+'.webp';
-      await image.decode();
-      art[id]=image;
+  // Names are local to each drawing. Only the decoded source is shared.
+  const images=new Map();
+  H.loadArt=async (sources={})=>{
+    const art={};
+    await Promise.all(Object.entries(sources).map(async ([name,url])=>{
+      const key=String(url);
+      if(!images.has(key)){
+        const image=new Image();
+        image.src=url;
+        images.set(key,image.decode().then(()=>image).catch(error=>{
+          images.delete(key);
+          throw error;
+        }));
+      }
+      art[name]=await images.get(key);
     }));
     return art;
   };
@@ -49,14 +57,18 @@
     return bitmap;
   }
 
-  H.prepare=async(items=H.entities.values())=>{
+  H.prepare=async(items=H.entities.values(),environment={})=>{
     const list=[...items];
-    const [art]=await Promise.all([H.loadArt(),...list.map(item=>item.ready)]);
-    for(const item of list){
+    const [background,...sources]=await Promise.all([
+      H.loadArt(environment),
+      ...list.map(item=>Promise.all([H.loadArt(item.assets),item.ready]))
+    ]);
+    list.forEach((item,i)=>{
+      const [art]=sources[i];
       item.bitmap=sprite(item,art,item.paint);
       if(item.paintBack)item.backBitmap=sprite(item,art,item.paintBack);
-    }
-    return art;
+    });
+    return background;
   };
   // The desk and the magnifier must see the same occlusion in a joined object.
   H.drawBitmap=(ctx,item)=>{

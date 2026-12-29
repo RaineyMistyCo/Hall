@@ -145,7 +145,7 @@ const home=path.resolve('index.html');
     const stampCover=async name=>{
       await page.locator('#objects [data-id=stamp]').press('Enter');
       await bookButton.press('Enter');
-      await page.locator('#put-down').click();
+      await page.keyboard.press('Escape');
       const state=await original();
       assert.equal(state.pages[name].length,1);
       assert.equal(state.marks.length,0);

@@ -1,5 +1,11 @@
 (() => {
   'use strict';
+  Hall.registerMark(m=>Array.isArray(m.points) && m.points.length>0 && !(m.points.length%2) &&
+      m.points.every(Number.isFinite) && Number.isFinite(m.width) &&
+      (m.cuts===undefined || (Array.isArray(m.cuts) && m.cuts.every(cut=>
+        Array.isArray(cut) && cut.length===4 && cut.every(Number.isFinite)))) &&
+      (m.pressure===undefined || (Array.isArray(m.pressure) && m.pressure.length===m.points.length/2 &&
+        m.pressure.every(p=>Number.isFinite(p) && p>=0 && p<=1))));
   Hall.properties.writable=(surface,options)=>{
     // A stroke can leave the surface and re-enter without joining across a gap.
     surface.write=(width)=>{

@@ -11,6 +11,7 @@
   let chart,back;
   const item=H.shapes.piece('map','群岛地图',W,height,whole,
     (c,a)=>{chart=a.map;c.drawImage(chart,5,5,1438,1076,0,0,W,height);},{
+      assets:{map:new URL('map.webp',document.currentScript.src)},
       properties:H.sheet,priority:2,state:{folds:[],reverse:false},
       composite:{bitmap:transparent},
       drawSide(c){
@@ -35,11 +36,9 @@
     item.path=folds.length?H.shapes.deckle(g.width,g.height):whole;
     item.invalidate();
   }
-  const reset=item.reset.bind(item);
-  item.reset=state=>{
-    reset(state);
-    configure(F.valid(item.state.folds)?item.state.folds:[],item.state.reverse===true);
-  };
+  item.addBehavior({
+    afterReset(){configure(F.valid(item.state.folds)?item.state.folds:[],item.state.reverse===true);}
+  });
   configure([],false);
 
   function read(ctx){

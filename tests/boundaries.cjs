@@ -3,7 +3,6 @@
 const fs=require('node:fs');
 const path=require('node:path');
 const assert=require('node:assert/strict');
-const {chromium}=require('playwright');
 const read=f=>fs.readFileSync(f,'utf8');
 const ids=['passport','book','card','map','gear','copper','penny','stamp','pad','pencil',
   'leaf','maple','lens','note','clip','ticket','train','lake','mill','tray','ink'];
@@ -13,8 +12,21 @@ for(const f of fs.globSync(['desktop/*.js','app.js','inventory/inventory.js'])){
   assert.doesNotMatch(read(f),itemName,f+' knows an entity by name');
 }
 for(const f of fs.globSync(['entities/**/*.js','properties/*.js'])){
+  assert.doesNotMatch(read(f),/\.(interact|reset)\s*=(?!=)/,f+' replaces a shared dispatcher');
   assert.doesNotMatch(read(f),/\b(?:desk|inventory|localStorage)\.\w|\b(?:Hall|H)\.entities\.get\(/,f+' depends on a container');
 }
+for(const f of ['app.js','desktop/keyboard.js','previews/objects.html']){
+  assert.doesNotMatch(read(f),/\.setSide\(|\.state\.(reverse|open)\b/,f+' bypasses an entity action');
+}
+assert.doesNotMatch(read('core/history.js'),/\b(marks|pages|pressure|drops|reverse|support|visibleMask)\b/);
+assert.doesNotMatch(read('desktop/desktop.js'),/tool\.(apply|place|accepts|blocked|follow)\b/);
+assert.doesNotMatch(read('core/art.js'),/['"](?:book|cards|map)['"]/);
+assert.doesNotMatch(read('index.html'),/id="(?:tools|switch-tool|put-down|undo-mark|usage)"/);
+if(process.argv.includes('--static')){
+  console.log('Hall OK: static entity, input, persistence, tool and asset boundaries.');
+  process.exit(0);
+}
+const {chromium}=require('playwright');
 const fixture=`
   Hall.shapes.piece('test-paper','测试纸',230,180,Hall.shapes.deckle(230,180),
     c=>c.fillRect(0,0,230,180),{properties:{flat:{rest:{height:.7}},movable:true,stampable:true,storable:true}});
@@ -53,7 +65,7 @@ const fixture=`
     assert.equal((await state()).turn,0);
     await page.mouse.click(1281,677);await page.mouse.click(825,473);
     assert.equal((await state()).marks.length,1);
-    await page.locator('#put-down').click();
+    await page.keyboard.press('Escape');
     await page.reload();await page.waitForSelector('body.ready');
     assert(await paper.isVisible());
     assert(await page.evaluate(()=>Hall.entities.get('test-paper').marks.length===1));

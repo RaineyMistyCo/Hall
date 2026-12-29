@@ -12,7 +12,7 @@ const assert=require('node:assert/strict');
     page.setDefaultTimeout(5000);
     const ready=()=>page.waitForSelector('body.ready');
     const frame=()=>page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
-    const end=()=>page.locator('#put-down').click();
+    const end=()=>page.keyboard.press('Escape');
     const press=key=>page.locator('#objects [data-id=pad]').press(key);
     const click=(...p)=>page.mouse.click(...p);
     const state=()=>page.evaluate(()=>{

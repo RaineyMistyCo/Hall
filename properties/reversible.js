@@ -36,25 +36,39 @@
     });
     enter.onfinish=()=>{rim?.remove();turning.delete(face);};
   }
-  H.properties.reversible=(item,{paint,links,description})=>{
+  H.properties.reversible=(item,{paint,links=[],description,flip:transition=flip})=>{
     item.paintBack=paint;
-    item.backLinks=links;
-    item.backDescription=description;
-    item.flip=flip;
+    item.controls={
+      links,
+      get pressed(){return !!item.state.reverse;},
+      get linksVisible(){return this.pressed;},
+      label(ctx){
+        const side=this.pressed?description:item.name;
+        return side+' · '+(item.under?'打开夹放处':ctx.joined()?'已夹住':this.pressed?'翻回正面':'翻面');
+      }
+    };
+    item.flip=transition;
     item.setSide=back=>{
       item.state.reverse=back;
       item.invalidate();
     };
-    item.interact=(p,ctx)=>{
-      const back=item.state.reverse;
-      const link=back && links.find(({rect:[x,y,w,h]})=>
-        p.x>=x && p.x<=x+w && p.y>=y && p.y<=y+h);
-      if(link)return {cursor:'pointer',hint:link.label,tap:()=>link.anchor.click()};
-      if(ctx.joined())return {hint:'已夹住 · 拖动整叠'};
-      return {
-        hint:item.name.split(' · ')[0]+(back?' · 翻回正面':' · 翻面'),
-        tap:()=>ctx.edit(()=>{ctx.raise();item.setSide(!back);})
-      };
-    };
+    item.addBehavior({
+      interact(p,ctx,intent){
+        const back=item.state.reverse;
+        const link=intent==='pointer' && back && links.find(({rect:[x,y,w,h]})=>
+          p.x>=x && p.x<=x+w && p.y>=y && p.y<=y+h);
+        if(link)return {cursor:'pointer',hint:link.label,tap:()=>link.anchor.click()};
+        const joined=ctx.joined();
+        const turn=side=>ctx.edit(()=>{ctx.raise();item.setSide(side);});
+        if(intent==='reveal')return {
+          reveal:()=>joined && !back?ctx.say('先点回形针松开，再翻面查看'):turn(true)
+        };
+        if(joined)return {hint:'已夹住 · 拖动整叠'};
+        return {
+          hint:item.name.split(' · ')[0]+(back?' · 翻回正面':' · 翻面'),
+          tap:()=>turn(!back)
+        };
+      }
+    });
   };
 })();

@@ -163,13 +163,13 @@
       const {scale}=desk.layout;
       const restacked=desk.items!==order;
       if(restacked)syncOrder(desk.items);
-      const liftingGroup=desk.grab && desk.bundle.includes(desk.grab.item.id);
+      const liftingGroup=desk.grab && desk.relations.bundle(desk.grab.item);
       changed.clear();
       for(const item of (restacked || full ? order : pending)){
         const layer=layers.get(item),z=layer.index;
         const {node}=layer;
         const held=desk.grab?.item===item || (item.support && desk.grab?.item===item.support) ||
-          (liftingGroup && desk.bundle.includes(item.id));
+          (liftingGroup && liftingGroup.includes(item));
         const grip=held?desk.grab:null;
         const outline=desk.focus===item || desk.target===item || desk.tool?.owner===item;
         const hidden=item.lifted || desk.grab?.tool?.owner===item;
@@ -184,11 +184,12 @@
           layer.w!==item.w || layer.h!==item.h;
         // Members keep their relative pose through a rigid move or turn. Rebuild
         // their shared artwork only on joining, separation or layout restore.
-        const regrouped=item.compose && (layer.bundle!==desk.bundle || resized);
+        const bundle=item.compose && desk.relations.bundle(item);
+        const regrouped=item.compose && (layer.bundle!==bundle || resized);
         if(regrouped){
           const peers=desk.group(item).filter(i=>i!==item);
           item.composite=peers.length?item.compose(peers):null;
-          layer.bundle=desk.bundle;
+          layer.bundle=bundle;
         }
         const maskChanged=layer.visibleMask!==item.visibleMask;
         const rebuild=layer.hidden || layer.outline!==outline || resized || regrouped || maskChanged;

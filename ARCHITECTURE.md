@@ -9,6 +9,7 @@
 | 要改的内容 | 从这里开始 | 保持独立的部分 |
 | --- | --- | --- |
 | 物品注册、属性绑定、局部纸面 | [core/entity.js](core/entity.js) | 不管理输入或容器 |
+| 组合、承载、收纳与恢复关系 | [core/relations.js](core/relations.js) | 物品自行决定接触条件 |
 | 初始摆放 | [layout/composition.js](layout/composition.js) | 不决定物品能力 |
 | 拖放、双指、键盘、遮挡、组合移动 | [desktop/](desktop/) | 不按具体物品 ID 分支 |
 | 平面投影、印记、笔迹、擦除、旋转、收纳 | [properties/](properties/) | 不引用具体物品或容器 |
@@ -17,9 +18,18 @@
 | 抽屉分组、浏览和取放 | [inventory/](inventory/) | 只用图标、名称和分组，不去重实体 |
 | 撤销、旧存档、横竖屏换算 | [core/history.js](core/history.js) | 恢复状态时保留物品实例 |
 | 容器之间的转移、导览、启动 | [app.js](app.js) | 通过公开操作连接各部分 |
-| 子站地址和名片 | [index.html](index.html)、[名片](entities/card/card.js)、[联系人](Tingxu-Chen.vcf) | 各物品从导览获取子站地址 |
+| 子站地址和名片 | [index.html](index.html)、[名片](entities/card/content.js)、[联系人](Tingxu-Chen.vcf) | 各物品从导览获取子站地址 |
 
 [独立预览](previews/objects.html) 不加载桌面、抽屉、布局或访客存档。可检查 21 件物品的轮廓，并直接翻阅护照和手稿。
+
+## 行为与数据
+
+- 属性通过 `item.addBehavior({interact, refine, beforeReset, afterReset})` 贡献需要的部分。实体声明中的同名钩子也会注册。先合并各自的动作，同名冲突会报错。需要修改已有动作时，在 `refine(actions, point, ctx, intent)` 返回完整动作集。硬币腾空期间只允许抓取，夹在书里的叶片把点按交给夹页。恢复前清理临时动画，恢复后重建形状，不覆盖 `item.reset`。
+- 指针按下时按局部坐标取动作，保留命中链接、双击和拖动。`item.perform(intent, ctx)` 经过同一套行为，主要操作和次要操作分别用 `primary` 和 `secondary`，导览用 `reveal`。实体通过 `controls` 提供朗读状态和链接，链接可以单独聚焦。导览只有在物品请求置顶时才从抽屉取出它，取出与展示共用一次撤销。
+- `item.snapshot()` 和 `item.restore(record, data)` 兼容原存档。行为可用 `serialize(state)`、`deserialize(state, record)` 处理自己的字段。书写与盖章属性各自通过 `Hall.registerMark` 提供印迹校验。重排布局时跳过内容恢复。
+- [关系模块](core/relations.js)按实例维护独立的夹持组。每个成员最多属于一个组，`ctx.canJoin(other)` 排除其他组的成员。收纳时仅解开本组。旧存档保留 `bundle` 和局部夹点 `joint`，同时存在多组才写入 `bundles`。恢复时按组跳过缺失、重复或冲突成员所在的组。
+- 工具在 `begin({point, hit, secondary, sample, self}, ctx)` 中决定如何使用。`point` 是桌面坐标，`hit.point` 是局部坐标。一次性动作直接结束，连续动作返回带 `update(point, sample)`、`end()` 和 `cancel()` 的对象。越过纸边时传入空点，系统取消触控会保留已画部分，主动取消则回滚。`pickup`、`hover`、`putDown` 可分别处理拿起、跟随和放下。持有工具时不显示底部操作框。
+- 在物品的 `assets` 中声明绘制需要的图片。独有图片用 `new URL('文件名', document.currentScript.src)` 定位，共享原画和纸纹保留在 `art/`。同一来源只解码一次，绘制函数只收到自己的资源。名片、护照、明信片分别在各自目录的 `content.js` 中维护文字。
 
 ## 添加一件物品
 
@@ -67,7 +77,7 @@ Hall.shapes.piece('memo','信纸',250,160,Hall.shapes.deckle(250,160),c=>{
 
 ## 铅笔
 
-[铅笔](entities/pencil/pencil.js)与印章共用[工具跟随层](core/tool-cursor.js)。拾取时保留系统箭头，笔尖和笔迹使用同一个指针坐标。笔杆从接触点向右下方伸出，与水平线成 35°。点桌面或不可写的物品可就地放下，右键可以直接放在纸上。放下沿用当前工作端与握笔角度，靠近桌边时沿用普通拖放的边界。按 Esc 或点「放回原位」恢复拾取前的位置和角度。
+[铅笔](entities/pencil/pencil.js)与印章共用[工具跟随层](core/tool-cursor.js)。拾取时保留系统箭头，笔尖和笔迹使用同一个指针坐标。笔杆从接触点向右下方伸出，与水平线成 35°。点桌面或不可写的物品可就地放下，右键可以直接放在纸上。放下沿用当前工作端与握笔角度，靠近桌边时沿用普通拖放的边界。按 Esc恢复拾取前的位置和角度。
 
 - `held.center` 表示笔杆中点相对指针的偏移。滚轮绕中点连续旋转，正反方向均可转任意圈。每 560 像素滚动量转半圈。按滚动间隔等候 105 至 145 毫秒后就近回到笔尖或橡皮，恰好转过 90° 时仍用原来的一端。回弹中落笔会先对齐选中的一端，同一笔画期间不切换工具。翻转不写入桌面存档和撤销历史。
 - 桌面每帧绘制前调用可选的 `held.advance(now)`，返回真时继续请求下一帧。铅笔自己累计滚动量，按帧间隔更新角度和角速度，连续滚动或反向时保留惯性。换端、放下或取消时清空这段临时状态。
@@ -124,7 +134,7 @@ Hall.createStamp({id:'star-seal',name:'星形印章',body:Hall.roundWood,design:
 - [护照封面](entities/passport/cover.webp)为无透视的正视图。[内页排版](entities/passport/print.js)中左页为签注，右页为[云朵旅人肖像](entities/passport/traveler.webp)与个人档案。[翻页动画](entities/passport/paper.js)的纸面和投影共用折线变换，仍按每面 305 × 405 的坐标读写旧存档。键盘按 Enter 翻开，再按 Tab 选中资料链接。
 - 打开手稿后，拖动左右书页、轻点纸张外缘或按左右方向键翻页。[手稿](entities/book/book.js) 负责跨页内容和手势，[翻页绘制](entities/book/paper.js) 以书脊为轴，从目标跨页的另一半取得纸背和对应笔迹。松手落定时，页码和叶子的变化合为一步历史。中途关闭或系统取消手势会放弃本次操作。手稿放回桌面仍停在当前跨页，可在桌面书写、擦除和盖章。
 - 第一跨页向前翻、最后一跨页向后翻会转动[硬封](entities/book/cover.js)并合书。合书后书仍在手里，居中显示朝上的一面，点按书封、反向拖动或按相应方向键可从这一端翻开。按 Esc 或点书外空白处按当前开合状态放回桌面。命中区域随书页、书封和书签轮廓变化。拿起合上的书时保留朝上的一面，等到主动翻动再打开。封面、封底和内页各自保留印迹。收纳后统一合书，封面朝上，保留全部印迹。
-- [书封画稿](entities/book/binding.webp) 左半为封底，右半为封面。硬封翻动时，内外画面分别沿书脊做二维横向缩放，在宽度为零时切换。红书签取自[内页原画](art/book.webp)，独立于两层书封，翻动时保持原宽，合书后与桌面使用相同的落点。
+- [书封画稿](entities/book/binding.webp) 左半为封底，右半为封面。硬封翻动时，内外画面分别沿书脊做二维横向缩放，在宽度为零时切换。红书签取自[内页原画](entities/book/book.webp)，独立于两层书封，翻动时保持原宽，合书后与桌面使用相同的落点。
 - [群岛地图](entities/map/map.js)在桌面照常移动和旋转。大图里从外沿拖动，角落按起拖方向选择横折或竖折，长拉可以连续收拢左右两翼。向外拉开最后一折，轻点纸面翻面，点可见岛名访问子站，点图外放回桌面。键盘用方向键折入、退格键展开、空格翻面。回形针夹住时保留导航，暂停折叠和翻面。
 - [折痕与纸层](entities/map/folds.js)记录六格的原始位置、顺序与朝向。展开时抓住最上层纸片的自由边，它距折痕一格，可能位于地图内部。交角处按起拖方向区分展开和垂直方向的新折。翻面后隐藏的纸边不参与命中。[纸面](entities/map/paper.js)处理正反面及印迹，[拖动绘制](entities/map/turn.js)沿折痕投影纸张。折到一半不更新实体，落定才提交尺寸、轮廓和存档。
 - 把银杏或枫叶拖到桌上摊开的手稿上，翻页或合书即可夹住。[叶片](entities/leaf/leaf.js)提供轮廓、叶柄轴和两面的印迹。[书签](entities/book/bookmarks.js)记录每片叶子夹在哪一跨页、朝向和相对书脊的位置。点露出的叶尖可直达夹页，在桌面拖动叶尖能抽出叶片。收纳手稿时，夹页和叶片一起保留。
@@ -134,7 +144,7 @@ Hall.createStamp({id:'star-seal',name:'星形印章',body:Hall.roundWood,design:
 - 摊开时，夹在内页的叶子沿左右纸张的轮廓露出，盖在下层纸边与硬封上。露出的部分可点按或拖动。合书后由朝上的硬封遮挡。打开或收起手稿的判定始终使用整本书的外轮廓。
 - [叶片运动](entities/book/leaf-motion.js)和[翻页绘制](entities/book/paper.js)共用可见折痕。纸张外沿可以先盖过叶子，折痕碰到叶缘后才推动它。慢翻时叶子沿纸面平移，快翻带起的叶子按自己的时间翻面落下。捏着同一页折返时，纸会退开，已经滑动或落下的叶子保留新位置。下一跨页的叶子随纸面逐步露出，折返时重新被遮住。
 - 点印章再点纸面，或拖印章到纸面。印迹逐次变浅，点红色印泥补色。空手点盒盖开合，持章点盖面试印。选中印泥盒时回车开合，持章时回车蘸印泥，Shift 加回车在内盖试印。合盖后持章回车在外盖试印。
-- 点铅笔拾起，按住写画。触屏点笔的另一端、滚动滚轮或轻点「橡皮」切换到擦除。橡皮只擦去接触范围内的石墨，印章和背面保留。便笺两面分别留迹。拖动放大镜查看下层内容。
+- 点铅笔拾起，按住写画。触屏点笔的另一端或滚动滚轮切换到擦除。橡皮只擦去接触范围内的石墨，印章和背面保留。便笺两面分别留迹。拖动放大镜查看下层内容。
 - 把回形针内圈搭在纸边或树叶上，看到件数后松手。两端可以各夹一叠。拖动回形针或任一件，让内圈搭上新物品，松手时加入提示的件数。途中经过的物品不会加入。点回形针松开，再点一次按当前位置重新夹取。
 - Esc 放下工具或取消拖动。Ctrl / Command + Z 撤销。导览里的「整理桌面」会恢复初始摆放和内容，可以撤销。
 
@@ -148,6 +158,11 @@ Hall.createStamp({id:'star-seal',name:'星形印章',body:Hall.roundWood,design:
 
 ```sh
 node check-modules.cjs
+node tests/behaviors.cjs
+node tests/relations.cjs
+node tests/tools.cjs
+node tests/assets.cjs
+node tests/boundaries.cjs --static
 node tests/boundaries.cjs
 node tests/browser.cjs
 node tests/clip.cjs

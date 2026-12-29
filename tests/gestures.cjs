@@ -205,7 +205,7 @@ const key='rm.hall.desk.1';
     });
     await page.mouse.click(1281,677);await page.mouse.click(500,225);await frames();
     assert.equal(await page.evaluate(()=>draws),0,'A distant seal cannot affect the lens');
-    await page.locator('#put-down').click();
+    await page.keyboard.press('Escape');
     await page.locator('#objects [data-id=map]').press('ArrowRight');await frames();
     assert.equal(await page.evaluate(()=>draws),1,'The map leaving the lens must clear it');
     await undo();await frames();

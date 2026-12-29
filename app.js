@@ -3,7 +3,7 @@
   const H=window.Hall;
   const el=id=>document.getElementById(id);
   try{
-    const art=await H.prepare();
+    const art=await H.prepare(H.entities.values(),{wood:'art/wood.webp'});
     const canvas=el('desk');
     const renderer=H.createRenderer(canvas,art);
     const view=H.createView(el('viewer'));
@@ -29,7 +29,7 @@
     const busy=()=>input.busy() || inventory.busy();
     const updateKeys=H.keyboard(el('objects'),desk,H.entities,store,busy);
     const history=H.history(desk,inventory,H.entities,canUndo=>{
-      el('undo').disabled=el('undo-mark').disabled=el('shelf-undo').disabled=!canUndo;
+      el('undo').disabled=el('shelf-undo').disabled=!canUndo;
       updateKeys();
       inventory.render();
       desk.redraw();
@@ -52,7 +52,7 @@
     }
     function undo(){
       if(busy())return;
-      if(desk.tool?.follow)desk.activate(null);
+      desk.tool?.beforeUndo?.(desk.context(desk.tool.owner));
       desk.undo();
       if(desk.tool && !desk.items.includes(desk.tool.owner))desk.activate(null);
     }
@@ -81,12 +81,13 @@
       if(item.shortcut)el(item.shortcut).onclick=e=>{
         e.preventDefault();
         el('viewer').close();inventory.close();desk.activate(null);
-        if(desk.bundle.includes(item.id) && !item.state.reverse)return desk.say('先点回形针松开，再翻面查看');
-        desk.edit(()=>{
+        const ctx=desk.context(item);
+        // A refused action stays in storage. An accepted one can retrieve
+        // and raise the item inside its own undo step.
+        item.perform('reveal',{...ctx,raise(){
           if(inventory.items.includes(item))desk.place(inventory.remove(item));
-          desk.raise(item);
-          item.setSide(true);
-        });
+          ctx.raise();
+        }});
       };
     }
     el('reset').onclick=()=>{
@@ -94,8 +95,6 @@
       desk.edit(()=>desk.restore());desk.say('桌面已整理 · 可撤销');
     };
     el('undo').onclick=()=>{el('viewer').close();undo();};
-    el('undo-mark').onclick=undo;
-    el('put-down').onclick=desk.putDown;
     document.addEventListener('keydown',e=>{
       if(view.open)return;
       if(e.key==='Escape'){
@@ -103,8 +102,10 @@
         else if(inventory.opened())inventory.escape();
         else if(desk.tool)desk.putDown();
         else{
-          const item=desk.items.findLast(i=>i.state.open && i.dismiss);
-          if(item)item.dismiss(desk.context(item));
+          for(let n=desk.items.length-1;n>=0;n--){
+            const item=desk.items[n];
+            if(item.dismiss?.(desk.context(item)))break;
+          }
         }
         return;
       }

@@ -12,7 +12,7 @@
     .translate(width/2,height/2).rotate(-tilt).translate(-w/2,-h/2);
   const closed=pageMatrix(compact),opened=pageMatrix(spread);
   const toCover=closed.inverse(),toRecord=opened.inverse();
-  const profile={to:'profile',label:'翻阅个人档案 · Profile',rect:paper.go};
+  const profile={to:'profile',label:H.passportContent.profile.label,rect:paper.go};
   const blank={bitmap:document.createElement('canvas')},binding={marks:[]};
   let art,turn,frame;
   const front=new Path2D(),cover=new Path2D();
@@ -30,9 +30,15 @@
       art={left:paper.print(a,true),right:paper.print(a,false)};
     },
     {
+      assets:{original:'art/original.webp',stationery:'art/stationery.webp'},
       ready:Promise.all([paper.ready,leather.decode().catch(()=>{})]),
       properties:{...H.portable,...H.paper},priority:3,detail:1.65,
-      state:{open:false},straighten:tilt,crop:[w,h],pageLinks:[profile],
+      state:{open:false},straighten:tilt,crop:[w,h],
+      controls:{
+        links:[profile],
+        get expanded(){return item.state.open;},
+        get linksVisible(){return this.expanded;}
+      },
       shadow:{
         rest:{height:.66,blur:6,color:'#2409009c'},raised:{height:2,blur:16,color:'#24090080'},
         draw(c){c.fill(item.path);}
@@ -56,7 +62,11 @@
         return opened.transformPoint({x:tool && !shift?-w/2:w/2,y:h/2});
       },
       onStored(){finish();setOpen(false);},
-      dismiss(ctx){if(item.state.open)toggle(ctx,false);},
+      dismiss(ctx){
+        if(!item.state.open)return false;
+        toggle(ctx,false);
+        return true;
+      },
       interact
     });
   const lining=H.page(item,'lining',H.paper);
@@ -132,11 +142,10 @@
     else item.invalidate();
   }
   function setOpen(open){item.state.open=open;shape();}
-  const reset=item.reset.bind(item);
-  item.reset=state=>{
-    cancelAnimationFrame(frame);turn=null;
-    reset(state);setOpen(item.state.open===true);
-  };
+  item.addBehavior({
+    beforeReset(){cancelAnimationFrame(frame);turn=null;},
+    afterReset(){setOpen(item.state.open===true);}
+  });
   shape();
   function finish(){
     cancelAnimationFrame(frame);turn=null;shape();

@@ -101,11 +101,27 @@
       m.position=next;
     }
   }
-  const hint=(action,end)=>matchMedia('(any-hover: hover)').matches?
-    action+' · 滚轮翻转 · 右键放下':'点'+end+'翻转 · 点桌面放下';
+  // A gesture holds one end and one receiver until release, even across gaps.
+  function begin({point,hit,self,secondary,sample},ctx){
+    if(self){ctx.putDown();return;}
+    if(secondary || !this.accepts(hit)){
+      ctx.edit(()=>{
+        held.drop(point,this,ctx);
+        ctx.activate(null);
+      });
+      return;
+    }
+    ctx.remember();
+    const update=this.apply(hit,ctx,sample);
+    return {
+      update,
+      end(){update(null);ctx.save();},
+      cancel(){ctx.rollback();}
+    };
+  }
   const pencil={
-    owner:item,name:'铅笔',usage:hint('在纸上写画','橡皮'),
-    held,pointerStyle:'default',angle:()=>slope-Math.PI/2+swing(),
+    owner:item,name:'铅笔',
+    held,begin,pointerStyle:'default',angle:()=>slope-Math.PI/2+swing(),
     accepts:hit=>!!hit?.surface.write,
     apply({surface,point,scale},ctx,sample){
       const write=surface.write(scale*2.5);
@@ -114,8 +130,8 @@
     }
   };
   const eraser={
-    owner:item,name:'橡皮',usage:hint('擦去局部笔迹','笔尖'),
-    held,pointerStyle:'default',angle:()=>slope+Math.PI/2+swing(),
+    owner:item,name:'橡皮',
+    held,begin,pointerStyle:'default',angle:()=>slope+Math.PI/2+swing(),
     accepts:hit=>!!hit?.surface.erase,
     apply({surface,point}){
       surface.erase(point);

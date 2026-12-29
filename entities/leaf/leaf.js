@@ -49,16 +49,17 @@
       }
       for(const [host,n] of hits)if(n>=samples.length/3 && host.binding.rest(leaf))return;
     };
-    const interact=leaf.interact;
-    leaf.interact=(p,ctx)=>{
-      if(!leaf.support)return interact(p,ctx);
-      const host=leaf.support;
-      if(!leaf.under)return {...interact(p,ctx),grab:leaf.releaseSupport};
-      return {
-        hint:leaf.name+' · 点按翻到夹页，拖动抽出',grab:leaf.releaseSupport,
-        tap:()=>host.openAt(ctx.forItem(host),leaf.state.bookmark.page)
-      };
-    };
+    leaf.addBehavior({
+      refine(action,p,ctx){
+        const host=leaf.support;
+        if(!host)return action;
+        if(!leaf.under)return {...action,grab:leaf.releaseSupport};
+        return {
+          hint:leaf.name+' · 点按翻到夹页，拖动抽出',grab:leaf.releaseSupport,
+          tap:()=>host.openAt(ctx.forItem(host),leaf.state.bookmark.page)
+        };
+      }
+    });
   }
   function edge(stem,angle,length,colors){
     return factor=>{

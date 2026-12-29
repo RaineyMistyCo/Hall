@@ -48,7 +48,10 @@ const key='rm.hall.desk.1';
     // Force each outcome. A same-side landing must still rise and spin.
     const outcome=value=>page.evaluate(value=>{Math.random=()=>value;},value);
     await outcome(.75);
-    await page.mouse.dblclick(748,736);await aloft('copper');await settled();
+    await page.mouse.dblclick(748,736);await aloft('copper');
+    await obj('copper').press('Enter');
+    assert.deepEqual(await sides(),[false,false],'Enter cannot turn a coin in flight');
+    await settled();
     assert.deepEqual(await sides(),[false,false]);
     await outcome(.25);
     await page.mouse.click(748,736);

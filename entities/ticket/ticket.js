@@ -33,6 +33,7 @@
     c.fillText('PLAY EXPRESS',103,68);
     c.fillStyle='#993114';c.font='12px monospace';c.fillText('ONE WAY   ·   001',103,88);
   },{
+    assets:{original:'art/original.webp',stationery:'art/stationery.webp'},
     properties:{...H.sheet,reversible},state:{reverse:false}
   });
 })();

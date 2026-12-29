@@ -3,8 +3,9 @@
   const H=window.Hall;
   const el=id=>document.getElementById(id);
   H.createDesktop=(canvas,renderer,view,link)=>{
-    const desk={items:[],bundle:[],reduced:matchMedia('(prefers-reduced-motion: reduce)'),tool:null};
+    const desk={items:[],reduced:matchMedia('(prefers-reduced-motion: reduce)'),tool:null};
     const redraw=items=>renderer.request(desk,items);
+    const relations=desk.relations=H.relations(desk);
     Object.assign(desk,H.placement(desk));
     const point=e=>({x:e.clientX/desk.layout.scale,y:e.clientY/desk.layout.scale});
     let timer;
@@ -23,24 +24,14 @@
       desk.tool=tool;
       desk.pointer=tool?.held?(point || desk.pointer || (switching?null:tool.owner)):null;
       desk.target=null;
-      el('tools').hidden=!tool;
-      el('usage').textContent=tool?.usage || '';
-      el('put-down').textContent=tool?.held?.drop?'放回原位':'放下';
-      const alternate=tool?.owner.tools?.find(t=>t!==tool);
-      const change=el('switch-tool');
-      change.hidden=!alternate;
-      change.textContent=alternate?.name || '';
-      change.onclick=()=>activate(alternate);
-      if(tool?.follow){
-        desk.remember();
-        desk.raise(tool.owner);
-      }
+      canvas.classList.toggle('using-tool',!!tool);
+      tool?.pickup?.(context(tool.owner));
       canvas.style.cursor=tool?(tool.pointerStyle || 'crosshair'):'';
       desk.hideTip?.();redraw();
     }
     function context(item){
       return {
-        say,link,activate,edit:desk.edit,save:desk.save,remember:desk.remember,coalesce:desk.coalesce,
+        say,link,activate,putDown,rollback:desk.rollback,edit:desk.edit,save:desk.save,remember:desk.remember,coalesce:desk.coalesce,
         tools:()=>desk.items.flatMap(i=>i.tools || []),
         redraw:()=>redraw([item]),reduced:desk.reduced.matches,
         origin:()=>({
@@ -63,7 +54,7 @@
           // whole stack again so only a nearer loose object wins the margin.
           if(e.pointerType==='touch' && !(hit && item.collects?.(hit)))
             hit=desk.top(p,null,5/desk.layout.scale);
-          if(hit && !hit.support && !hit.under && !desk.bundle.includes(hit.id) && item.collects?.(hit))
+          if(hit && relations.loose(hit) && item.collects?.(hit))
             return hit;
         },
         forItem:context,
@@ -72,8 +63,9 @@
         probe:shape=>desk.probe(item,shape),
         preview:p=>{desk.pointer={x:p.x,y:p.y,printed:true};},
         disk:(point,radius,angle)=>desk.disk(item,point,radius,angle),
-        joined:()=>desk.bundle.includes(item.id),
-        detach:()=>{if(desk.bundle.includes(item.id))desk.bundle=[];},
+        joined:()=>relations.joined(item),
+        canJoin:other=>relations.canJoin(item,other),
+        detach:()=>relations.detach(item),
         join:others=>desk.join(item,others)
       };
     }
@@ -87,33 +79,13 @@
       // A stroke starts with the end that has just settled under the pointer.
       desk.tool.held?.settle?.(desk.tool,context(desk.tool.owner));
       const tool=desk.tool;
-      if(tool.follow){
-        tool.follow(p,context(tool.owner));
-        activate(null);desk.save();return;
+      const hit=desk.contact(target,p);
+      const stroke=tool.begin({point:p,hit,secondary,sample,self:target===tool.owner},context(tool.owner));
+      if(stroke){
+        if(tool.held)desk.pointer=p;
+        redraw(target?[target]:[]);
       }
-      if(target===tool.owner){putDown();return;}
-      const contact=desk.contact(target,p);
-      if(tool.place){
-        tool.place(p,contact,context(tool.owner));
-        return;
-      }
-      const accepted=tool.accepts(contact);
-      if(tool.held?.drop && (secondary || !accepted)){
-        desk.edit(()=>{
-          tool.held.drop(p,tool,context(tool.owner));
-          activate(null);
-        });
-        return;
-      }
-      if(!accepted){say('请在可用的纸面上操作');return;}
-      const blocked=tool.blocked?.(contact);
-      if(blocked){say(blocked);return;}
-      desk.remember();
-      desk.pointer=tool.held?p:null;
-      const move=tool.apply(contact,context(tool.owner),sample);
-      if(!move)desk.save();
-      redraw();
-      return move;
+      return stroke;
     }
     return Object.assign(desk,{point,redraw,say,activate,putDown,context,interact,applyTool});
   };

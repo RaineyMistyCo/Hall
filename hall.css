@@ -34,25 +34,16 @@ body:not(.ready) { background:center / 100% 100% no-repeat url('art/wood.webp');
 .ready #desk { visibility:visible; }
 .loading main>#directory { display:none; }
 main>#directory:not([hidden]) { position:relative; width:min(94vw,30rem); margin:5vh auto; background:#fbeacc; padding:1.8rem; }
-#hover,#notice,#tools {
+#hover,#notice {
   position:fixed; pointer-events:none; border-radius:3px;
   background:#302014f5; color:#ffefd1;
   padding:.36rem .8rem; box-shadow:0 3px 12px #29170c4d;
   font-size:.95rem; white-space:nowrap; letter-spacing:.03em;
 }
-#notice,#tools { left:50%; transform:translateX(-50%); z-index:2; }
-#notice { top:max(3vh,env(safe-area-inset-top)); }
+#notice { left:50%; transform:translateX(-50%); z-index:2; top:max(3vh,env(safe-area-inset-top)); }
 #notice:empty { display:none; }
-#tools {
-  bottom:max(12px,env(safe-area-inset-bottom)); pointer-events:auto;
-  padding:.25rem .7rem;max-width:99vw; display:flex; align-items:center; gap:.9rem;
-}
-#tools button { padding:.38rem 0; color:#ffce88; }
-#tools button:enabled:hover { color:white; }
-#tools:not([hidden])~#dock { visibility:hidden; }
+#desk.using-tool ~ #dock { visibility:hidden; }
 @media (max-width:520px) {
-  #tools,#notice { font-size:.84rem; white-space:normal; width:max-content; max-width:95vw; }
-  #tools { gap:.65rem; }
-  #tools button { flex-shrink:0; }
+  #notice { font-size:.84rem; white-space:normal; width:max-content; max-width:95vw; }
 }
 @media(prefers-reduced-motion:reduce){ * { animation:none!important; transition:none!important; } }

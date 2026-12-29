@@ -2,8 +2,7 @@
   'use strict';
   const H=window.Hall;
   H.placement=desk=>{
-    const group=item=>desk.bundle.includes(item.id)
-      ?desk.items.filter(i=>desk.bundle.includes(i.id)):[item,...desk.items.filter(i=>i.support===item)];
+    const {group,stack,loose,joined,detach}=desk.relations;
     // A loose object can be resting halfway down the stack. Only the first
     // physical surface BELOW each sample can support it.
     function settle(item,index,host){
@@ -25,8 +24,7 @@
       let changed=false;
       for(let i=start+1;i<desk.items.length;i++){
         const item=desk.items[i];
-        if(!item.onLand || item.lifted || item.support || item.under ||
-           desk.bundle.includes(item.id) || !host.collects(item))continue;
+        if(!item.onLand || item.lifted || !loose(item) || !host.collects(item))continue;
         settle(item,i,host);
         if(item.support===host)changed=true;
       }
@@ -36,13 +34,6 @@
       collect(item);
       return group(item);
     }
-    // A masked insert shows through part of its carrier, below loose contents.
-    function stack(set){
-      if(!set.some(i=>i.under))return set;
-      const [base,...contents]=set;
-      return [...contents.filter(i=>i.under && !i.visibleMask),base,
-        ...contents.filter(i=>i.visibleMask),...contents.filter(i=>!i.under)];
-    }
     function raise(item,set=pickup(item)){
       const ordered=stack(set);
       if(!ordered.every((i,n)=>i===desk.items[desk.items.length-ordered.length+n]))
@@ -50,12 +41,7 @@
       return set;
     }
     function join(item,others){
-      // Preserve the stack order even when the two ends meet it in different orders.
-      const selected=new Set([...group(item),...others]);
-      const members=desk.items.filter(i=>i!==item && selected.has(i));
-      for(const member of members)if(member.support)member.releaseSupport();
-      members.push(item); // The joint anchor is always last.
-      desk.bundle=members.map(i=>i.id);
+      const members=desk.relations.join(item,others);
       raise(item,members);
       return members.length-1;
     }
@@ -66,11 +52,7 @@
       item.onTurn?.();
     }
     function take(members){
-      if(members.some(i=>desk.bundle.includes(i.id))){
-        desk.bundle=[];
-        // The desk's composite hides the wire behind the sheets.
-        for(const i of members)if(i.compose)i.composite=null;
-      }
+      for(const item of members)detach(item);
       desk.items=desk.items.filter(i=>!members.includes(i));
     }
     function place(members,point){
@@ -83,7 +65,7 @@
     // Only a newly lowered object can receive a contact. The first physical
     // layer above each point blocks all higher layers, including in a stack.
     function land(members){
-      if(members.length===1 && !desk.bundle.includes(members[0].id)){
+      if(members.length===1 && !joined(members[0])){
         const item=members[0];
         if(item.onLand)settle(item,desk.items.indexOf(item));
       }

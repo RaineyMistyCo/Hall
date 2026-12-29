@@ -46,6 +46,7 @@
     }
     function cancel(){
       if(active?.mode==='custom')active.action.drag.cancel?.();
+      else if(active?.mode==='stroke')active.stroke.cancel();
       else if(active && active.mode!=='pressed' && active.mode!=='toolTap')desk.rollback();
       clear();
     }
@@ -57,9 +58,9 @@
       return true;
     }
     function finishStroke(){
-      active.move(null);
+      const {stroke}=active;
       clear();
-      desk.save();
+      stroke.end();
     }
     function begin(g,mode){
       clearTimeout(holdTimer);
@@ -68,7 +69,7 @@
       g.action.grab?.();
       g.members=desk.raise(g.item);
       // Keep the grip on the pressed member, but use the anchor's drop behavior.
-      g.source=g.members.find(i=>i.id===desk.bundle.at(-1)) || g.item;
+      g.source=desk.relations.anchor(g.item) || g.item;
       if(g.source!==g.item)g.action=interact(g.source,g.source);
       g.mode=mode;
       if(mode!=='turn' && g.members.every(i=>i.thumbnail)){
@@ -88,8 +89,8 @@
     }
     function useTool(e,p){
       if(desk.tool.held){desk.pointer=p;redraw([]);}
-      const item=top(p),move=desk.applyTool(item,p,e.button===2,sample(e));
-      if(move)active={mode:'stroke',id:e.pointerId,item,move,p};
+      const item=top(p),stroke=desk.applyTool(item,p,e.button===2,sample(e));
+      if(stroke)active={mode:'stroke',id:e.pointerId,item,stroke,p};
     }
     function down(e){
       if(e.button!==0 && e.button!==2)return;
@@ -191,7 +192,7 @@
         if(desk.tool?.held)desk.pointer=p;
         const trace=(q,event)=>{
           if(g.p.x===q.x && g.p.y===q.y && event.pointerType!=='pen')return;
-          g.move(top(q)===item?H.localPoint(item,q):null,sample(event));
+          g.stroke.update(top(q)===item?H.localPoint(item,q):null,sample(event));
           g.p=q;
         };
         // Retain the samples merged by the browser between display frames.
@@ -229,8 +230,8 @@
         return;
       }
       if(desk.tool){
-        if(desk.tool.follow){
-          desk.tool.follow(p,context(desk.tool.owner));
+        if(desk.tool.hover){
+          desk.tool.hover(p,context(desk.tool.owner));
           redraw([desk.tool.owner]);
         }else{desk.pointer=p;redraw([]);}
       }

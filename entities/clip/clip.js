@@ -18,11 +18,11 @@
       {x:33,y:69},{x:36,y:68},{x:39,y:66},{x:41,y:63}
     ]}
   ];
-  function stackAt({point,below},other){
+  function stackAt({point,below},other,canJoin){
     let start=below.length;
     while(start){
       const sheet=below[start-1];
-      if(!sheet.properties.flat)break;
+      if(!sheet.properties.flat || !canJoin(sheet))break;
       // A buried or sideways clip cannot grip the same sheet with both ends.
       if(other.below.includes(sheet) &&
          (!H.contains(sheet,point) || H.contains(sheet,other.point)))break;
@@ -30,8 +30,8 @@
     }
     return below.slice(start);
   }
-  function caught([a,b]){
-    const first=stackAt(a,b),second=stackAt(b,a);
+  function caught([a,b],canJoin){
+    const first=stackAt(a,b,canJoin),second=stackAt(b,a,canJoin);
     const sheets=[...new Set([...first,...second])];
     return {sheets,both:first.length>0 && second.length>0};
   }
@@ -62,6 +62,7 @@
     c.strokeStyle='#ffe4a0'; c.lineWidth=1.35;
     c.stroke(new Path2D('M51 61 L86 23 Q94 14 86 8 Q78 1 69 8 L9 70 Q1 79 8 87 Q16 95 26 85 L70 37 Q77 28 71 24 Q66 20 60 27 L29 61 Q26 67 30 68 Q36 70 41 63'));
   },{
+    assets:{original:'art/original.webp'},
     hit:new Path2D('M0 79L76 0H96V20L20 99H0Z'),
     group:'clips',properties:H.portable,compose,
     interact(p,ctx){
@@ -79,18 +80,18 @@
             ctx.say('已松开 · 再点回形针夹住');
             return;
           }
-          const {sheets}=caught(ctx.probe(bends));
+          const {sheets}=caught(ctx.probe(bends),ctx.canJoin);
           if(!sheets.length){ctx.say(tip);return;}
           ctx.edit(()=>fasten(sheets));
         },
         preview(contact){
-          const {sheets,both}=caught(contact);
+          const {sheets,both}=caught(contact,ctx.canJoin);
           if(!sheets.length)return '';
           if(joined)return `松手再夹 ${sheets.length} 件`;
           return both?`两端共夹 ${sheets.length} 件`:`松手夹住 ${sheets.length} 件`;
         },
         drop(contact){
-          const {sheets}=caught(contact);
+          const {sheets}=caught(contact,ctx.canJoin);
           if(sheets.length)fasten(sheets);
           else if(!joined)ctx.say(tip);
         }

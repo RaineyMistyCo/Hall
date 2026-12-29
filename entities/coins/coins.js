@@ -31,10 +31,8 @@
     const {drawRelief,flip,toss,stop,flying}=metal(tones);
     const coin=piece(id,name+' · '+title,diameter,diameter,circle(center,center,center-1),front,{
       ready,group:'coins',artScale:5,detail:2,state:{reverse:false},drawRelief,
-      properties:{...H.portable,reversible:{paint:back,links:[],description:name+' · '+motto}}
+      properties:{...H.portable,reversible:{paint:back,flip,links:[],description:name+' · '+motto}}
     });
-    coin.flip=flip;
-    const interact=coin.interact,reset=coin.reset.bind(coin);
     const airborne=()=>!!coin.nextFlip || flying();
     function settle(){
       coin.nextFlip=null;
@@ -46,22 +44,18 @@
       if(ctx.reduced)ctx.say(name+(back?' · 背面':' · 正面'));
       else coin.nextFlip=toss;
     }
-    coin.interact=(point,ctx)=>{
-      if(airborne())return {grab:settle};
-      const action=interact(point,ctx);
-      return {...action,grab:settle,hint:action.hint+' · 双击抛起',
-        // The first tap already raised the coin and recorded the undo point.
-        doubleTap(){throwCoin(ctx);ctx.save();}
-      };
-    };
-    coin.secondary=ctx=>{
-      if(!airborne())ctx.edit(()=>{ctx.raise();throwCoin(ctx);});
-    };
-    coin.onStored=settle;
-    coin.reset=state=>{
+    coin.addBehavior({
+      refine(action,point,ctx){
+        if(airborne())return {grab:settle};
+        return {...action,grab:settle,hint:action.hint+' · 双击抛起',
+          // The first tap already raised the coin and recorded the undo point.
+          doubleTap(){throwCoin(ctx);ctx.save();},
+          secondary(){ctx.edit(()=>{ctx.raise();throwCoin(ctx);});}
+        };
+      },
       // A plain flip can reverse smoothly on undo. Cancel a toss outright.
-      if(airborne())settle();
-      reset(state);
-    };
+      beforeReset(){if(airborne())settle();}
+    });
+    coin.onStored=settle;
   }
 })();

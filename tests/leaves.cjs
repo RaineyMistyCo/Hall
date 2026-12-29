@@ -54,7 +54,7 @@ const assert=require('node:assert/strict');
       return [p.x*s,p.y*s];
     });
     const press=async()=>{
-      await obj('stamp').press('Enter');await page.mouse.click(...await point());await click('#put-down');
+      await obj('stamp').press('Enter');await page.mouse.click(...await point());await page.keyboard.press('Escape');
     };
     await press();await page.mouse.click(...await point());await press();
     assert.deepEqual(await state('maple'),[true,[false,true]]);

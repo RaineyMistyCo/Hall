@@ -2,14 +2,7 @@
   'use strict';
   const H=window.Hall;
   const {piece,deckle}=H.shapes;
-  const photos = [
-    {id:'train',name:'山城列车',x:24,site:'Museum',ink:'#903920',title:'山城来信',
-      lines:['铁轨越过山谷，','沿途的作品都收在馆里。'],go:'进入馆藏'},
-    {id:'lake',name:'雾中湖',x:575,site:'World',ink:'#25556a',title:'雾中的湖',
-      lines:['翻开《万象之书》，','从王都西门外','走进这个世界。'],go:'翻开万象之书'},
-    {id:'mill',name:'风车岛',x:1126,site:'Guest',ink:'#385c40',title:'风车岛',
-      lines:['沿着小路走过桥，','去看看海上的风车。'],go:'登岛'}
-  ];
+  const assets={cards:new URL('cards.webp',document.currentScript.src),stationery:'art/stationery.webp'};
   function letter(c,a,{x,site,ink,title,lines,go}){
     c.drawImage(a.stationery,175,115,546,700,-2,-2,270,347);
     c.fillStyle=ink;
@@ -40,13 +33,13 @@
     const label=go+' ↗';
     c.fillText(label,23,304);c.fillRect(23,311,c.measureText(label).width,1.6);
   }
-  for(const photo of photos) {
+  for(const photo of H.postcardContent) {
     const {id,name,x,site,title,lines,go}=photo;
     const reversible={
       paint:(c,a)=>letter(c,a,photo),description:title+' · '+site+' · '+lines.join(''),
       links:[{label:go,to:site.toLowerCase(),rect:[9,259,go.length*23+62,72]}]
     };
     piece(id,name+' · '+site,266,343,deckle(266,343),(c,a)=>c.drawImage(a.cards,x,120,523,703,0,0,266,343),
-      {group:'postcards',properties:{...H.sheet,reversible},state:{reverse:false}});
+      {assets,group:'postcards',properties:{...H.sheet,reversible},state:{reverse:false}});
   }
 })();
