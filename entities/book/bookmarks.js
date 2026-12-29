@@ -103,16 +103,18 @@
     const items=inserts(members);
     if(!items.length)return;
     for(const item of items)item.lifted=true;
-    const pad=220,layer=document.createElement('div'),canvas=document.createElement('canvas');
-    const width=2*(w+pad),height=h+2*pad;
-    const scale=Math.min(2,devicePixelRatio*figure.clientWidth/(w*2));
-    canvas.width=Math.ceil(width*scale);canvas.height=Math.ceil(height*scale);
+    const pad=220,layer=document.createElement('div');
+    const grid=H.bookPaper.overlay(figure,pad);
+    const {width,height}=grid;
     layer.className='sketch-inserts';
-    layer.style.inset=(-100*pad/h)+'% '+(-50*pad/w)+'%';
     layer.setAttribute('aria-hidden','true');
-    layer.append(canvas);
-    const c=canvas.getContext('2d');
-    c.scale(canvas.width/width,canvas.height/height);c.translate(w+pad,pad);
+    const c=grid.create(layer);
+    c.translate(w,0);
+    function openingPage(){
+      if(!items.length)return book.state.page;
+      const nearest=book.state.cover==='front'?Math.min:Math.max;
+      return nearest(...items.map(item=>item.state.bookmark.page));
+    }
     function clear(){
       c.clearRect(-w-pad,-pad,width,height);
     }
@@ -158,7 +160,7 @@
         clear();
         for(const change of changes){
           const {item,from,loose}=change;
-          if(!loose && !(opening && from.page===book.state.page)){
+          if(!loose && !(opening && from.page===index)){
             if(rig)outside(item,from,H.bookCover.paths[name],-spine(name));
             else outside(item,from,openPath,-w);
           }else if(change.flight)motion.paintFlight(c,change,now,paint);
@@ -228,6 +230,9 @@
               item.size*((e.clientY-y)/scale-dy/from.scale));
           }
           placement.raise();
+          // The book is still in hand. Its whole stack lands over this leaf,
+          // even if the reader closes without turning another page.
+          if(!inside)ctx.raise();
         });
         still();
       }
@@ -238,6 +243,6 @@
       for(const item of items)item.lifted=false;
     }
     still();
-    return {still,animate,hit,grab,release};
+    return {grid,openingPage,still,animate,hit,grab,release};
   };
 })();

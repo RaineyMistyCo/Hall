@@ -49,12 +49,8 @@
         }),
         show(type,html,opts){
           activate(null);
-          const collected=desk.collect(item);
-          return view.show(item,type,html,{...opts,redraw,onReturn(){
-            // The returning footprint may now be under a loose object.
-            if(desk.collect(item) || collected)desk.save();
-            else redraw();
-          }});
+          if(desk.collect(item))desk.save();
+          return view.show(item,type,html,{...opts,redraw});
         },
         raise:()=>desk.raise(item),
         members:()=>desk.pickup(item),

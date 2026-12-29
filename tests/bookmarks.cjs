@@ -78,13 +78,13 @@ const near=(a,b)=>assert(Math.abs(a-b)<.02,a+' != '+b);
     assert(!(await state('maple')).bookmark);
     const dropped=await xy('maple');
     await close();
-    const caught=(await state('maple')).bookmark;
-    assert.equal(caught.page,0);
+    assert(!(await state('maple')).bookmark);
     const [mx,my]=await xy('maple');near(mx,dropped[0]);near(my,dropped[1]);
-    assert.deepEqual(await page.evaluate(()=>JSON.parse(localStorage.getItem('rm.hall.desk.1'))
-      .items.find(i=>i.id==='maple').state.bookmark),caught);
-    await open();assert(await lifted('maple'));
-    assert.deepEqual((await state('maple')).bookmark,caught);
+    assert(await page.evaluate(()=>{
+      const ids=JSON.parse(localStorage.getItem('rm.hall.desk.1')).items.map(i=>i.id);
+      return ids.indexOf('maple')<ids.indexOf('book');
+    }),'The extracted leaf stays on the table under the returning book');
+    await open();assert(!await lifted('maple'));
     await close();await page.keyboard.press('Control+z');await frame();
     assert.deepEqual((await state('maple')).bookmark,original,'Returning the book adds no undo step');
     await reset();
@@ -196,6 +196,10 @@ const near=(a,b)=>assert(Math.abs(a-b)<.02,a+' != '+b);
     assert.equal((await state('leaf')).reverse,true,'Revealing the gap must not flip it again');
     await turn('Right');await turn('Right');await close();
     assert.equal((await state('book')).cover,'back');
+    await open();await turn('Left');
+    assert.equal((await state('book')).page,1,'Open the back directly at the marked spread');
+    await turn('Right');assert.equal((await state('book')).page,2);
+    await turn('Right');await close();
     await obj('book').press('s');
     await page.reload();await ready();
     await page.locator('#inventory-toggle').click();
@@ -206,7 +210,7 @@ const near=(a,b)=>assert(Math.abs(a-b)<.02,a+' != '+b);
     assert(!(await state('maple')).bookmark);
     assert((await state('leaf')).under);
     await page.setViewportSize({width:390,height:844});await frame();
-    await open();await turn('Right');await turn('Right');await close();
+    await open();await turn('Right');await close();
     const returned=await state('leaf');
     assert(!returned.under && returned.bookmark.page===1);
     await page.touchscreen.tap(...await xy('leaf',116,61));
@@ -244,6 +248,10 @@ const near=(a,b)=>assert(Math.abs(a-b)<.02,a+' != '+b);
     await drag(await xy('leaf',112,55),await xy('book',699,315));
     await open();await turn('Right');await turn('Right');
     assert.equal((await state('book')).cover,'back');
+    await turn('Left');
+    assert.equal((await state('book')).page,1,'From the back, encounter the later of the two gaps first');
+    assert((await state('maple')).under && !(await state('leaf')).under);
+    await turn('Right');await turn('Right');
     const [tx,ty]=await tip();
     const local=await page.evaluate(([x,y])=>Hall.localPoint(Hall.entities.get('book'),{x,y}),[tx,ty]);
     const box=await figure.boundingBox();
@@ -318,8 +326,39 @@ const near=(a,b)=>assert(Math.abs(a-b)<.02,a+' != '+b);
         'Expected the maple to emerge progressively: '+[side,hidden,partial,full]);
       assert((await state('maple')).under,'The page has not been released');
       await reveal(.12);assert.equal(await redPixels(),hidden);
-      await reveal(1);await page.mouse.up();await settle();
+      const pixels=canvas=>{
+        const {x,y,width,height}=canvas.getBoundingClientRect();
+        return [x,y,width,height,canvas.width,canvas.height];
+      };
+      await reveal(1);
+      const held=await page.locator('.sketch-leaf').evaluate(pixels);
+      await page.mouse.up();await settle();
       assert(!(await state('maple')).under);
+      assert.deepEqual(await page.locator('.sketch-inserts canvas').evaluate(pixels),held,
+        'The exposed and resting leaf must have the same pixel grid');
+      if(side===1){
+        // Two bookmarks, neither on the first spread. Preview the nearest
+        // one during the board turn, then cancel before committing the jump.
+        await turn('Right');await close();
+        await drag(await xy('leaf',112,55),await xy('book',675,324));
+        assert.equal((await state('leaf')).bookmark.page,2);
+        await open();await turn('Left');await turn('Left');
+        assert.equal((await state('book')).page,0,'Ordinary turns cannot stop at a bookmark');
+        await turn('Left');
+        const cover=await figure.boundingBox();
+        const pullCover=x=>page.mouse.move(cover.x+x*cover.width,cover.y+.57*cover.height,{steps:4});
+        await pullCover(.69);await page.mouse.down();await pullCover(.14);await frame();
+        assert(await page.locator('.sketch-hard .sketch-inserts canvas').evaluate(canvas=>{
+          const {data}=canvas.getContext('2d').getImageData(0,0,canvas.width,canvas.height);
+          return data.some((v,i)=>i%4===0 && data[i+3]>200 && v-data[i+1]>100);
+        }),'The marked spread is visible under the opening cover before release');
+        await pullCover(.68);await page.mouse.up();await settle();
+        assert.equal((await state('book')).cover,'front');
+        assert((await state('maple')).under && (await state('leaf')).under);
+        await page.mouse.click(cover.x+.5*cover.width,cover.y+.5*cover.height);await settle();
+        assert.equal((await state('book')).page,1);
+        assert(!(await state('maple')).under && (await state('leaf')).under);
+      }
       await close();await page.evaluate(()=>localStorage.clear());await page.reload();await ready();
     }
     assert.deepEqual(errors,[]);

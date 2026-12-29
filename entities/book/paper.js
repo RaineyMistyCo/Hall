@@ -20,6 +20,25 @@
     c.scale(node.width/w,node.height/h);
     return c;
   }
+  // A revealed insert passes from the curl canvas to the resting canvas.
+  // Share both the backing pixels and the CSS bounds, including after resize.
+  function overlay(figure,bleed){
+    const w=2*H.bookCover.w,h=H.bookCover.h;
+    const width=w+2*bleed,height=h+2*bleed;
+    const scale=Math.min(2,devicePixelRatio*figure.clientWidth/w);
+    function create(wrapper){
+      const c=layer(width,height,scale);
+      const node=wrapper || c.canvas;
+      Object.assign(node.style,{
+        left:-100*bleed/w+'%',top:-100*bleed/h+'%',
+        width:100*width/w+'%',height:100*height/h+'%'
+      });
+      if(wrapper)wrapper.append(c.canvas);
+      c.translate(bleed,bleed);
+      return c;
+    }
+    return {create,width,height,scale};
+  }
   // Keep the back in material coordinates. Its print comes from the opposite
   // half of the destination spread, including the ink belonging to that half.
   function reverse(target,side,w,h){
@@ -59,19 +78,15 @@
     return {angle,distance,radius,lift,arc,edge};
   }
 
-  function turn(figure,book,target,side){
+  function turn(figure,book,target,side,grid=overlay(figure,100)){
     const {w,h}=book;
     const back=reverse(target,side,w,h);
-    const bleed=100,span=1100;
-    const scale=Math.min(2,devicePixelRatio*figure.clientWidth/w);
-    const c=layer(w+2*bleed,h+2*bleed,scale);
+    const {scale}=grid,span=1100;
+    const c=grid.create();
     const node=c.canvas;
     node.className='sketch-leaf';
     node.setAttribute('aria-hidden','true');
-    node.style.left=-100*bleed/w+'%';node.style.top=-100*bleed/h+'%';
-    node.style.width=100*(1+2*bleed/w)+'%';
     figure.append(node);
-    c.translate(bleed,bleed);
     binding(c,side);
     function band(left,right){
       c.beginPath();c.rect(left,-span,right-left,span*2);c.clip();
@@ -134,5 +149,5 @@
     }
     return {draw,remove:()=>node.remove()};
   }
-  H.bookPaper={width,top,local,page,binding,fold,turn};
+  H.bookPaper={width,top,local,page,binding,fold,overlay,turn};
 })();

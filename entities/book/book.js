@@ -135,9 +135,10 @@
     function board(side,opening){
       const name=side<0?'front':'back';
       figure.dataset.hard=name;
-      const inner=opening?picture(book.state.page):book.face;
+      const index=opening?(inserts?.openingPage()??book.state.page):book.state.page;
+      const inner=opening?picture(index):book.face;
       const hinge=cover.hinge(figure,inner,jacket(name),side);
-      leaf={...hinge,name,opening,side,t:0,dy:0,draw:t=>hinge.draw(opening?1-t:t)};
+      leaf={...hinge,name,opening,index,side,t:0,dy:0,draw:t=>hinge.draw(opening?1-t:t)};
       inserts?.animate(leaf);
       leaf.draw(0);
     }
@@ -146,7 +147,7 @@
       const index=book.state.page+side;
       if(!pages[index])return board(side,false);
       const target=picture(index);
-      leaf={...paper.turn(figure,book,target,side),index,side,grip,t:0,dy:0};
+      leaf={...paper.turn(figure,book,target,side,inserts?.grid),index,side,grip,t:0,dy:0};
       inserts?.animate(leaf,target);
       figure.dataset.turn=side>0?'next':'previous';
     }
