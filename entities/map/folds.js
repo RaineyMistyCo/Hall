@@ -59,5 +59,25 @@
     const p=cell.stack.at(-1),sign=p.y;
     return {x:w/2+sign*(point.x-(cell.x+.5)*w),y:h/2+sign*(point.y-(cell.y+.5)*h)};
   }
-  Hall.mapFolds={w,h,W,H,axes,opposite,low,dimension,mirror,back,flip,crease,layout,valid,source,material};
+  // The last flap reaches one panel in from its hinge. That edge can be
+  // inside the sheet's outline, including after a perpendicular fold.
+  function grips(g,folds,reverse,p,margin){
+    const last=folds.at(-1);
+    function hit(axis,first,end){
+      const unit=dimension(axis),extent=unit*g[axis];
+      const aligned=last && axes[last.edge]===axis;
+      if(aligned && last.back===reverse){
+        const free=low(last.edge)?unit:extent-unit;
+        if(Math.abs(p[axis]-free)<=margin)return {edge:last.edge,free:true};
+      }
+      // A turned-over packet can still be spread from the outside. Do
+      // not expose the buried flap as a handle through the top sheet.
+      const under=aligned && last.back!==reverse;
+      if(g[axis]===1 && !under)return null;
+      const edge=p[axis]<margin?first:p[axis]>extent-margin?end:null;
+      return edge && {edge,under};
+    }
+    return {x:hit('x','left','right'),y:hit('y','top','bottom')};
+  }
+  Hall.mapFolds={w,h,W,H,axes,opposite,low,dimension,mirror,back,flip,crease,layout,valid,source,material,grips};
 })();

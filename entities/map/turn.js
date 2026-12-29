@@ -100,10 +100,11 @@
       }
       c.restore();
     }
-    return (c,t,grip)=>{
-      // Settle the folded packet in the centre without shifting the crease
-      // at initial contact.
-      const shift=sign*size/2*smooth(Math.max(0,2*t-1));
+    return (c,t,grip,holdingFlap=false)=>{
+      // When lifting a folded flap, centre in proportion to its projected
+      // width so that the actual paper edge stays under the fingertip.
+      const offset=holdingFlap?(1-Math.cos(Math.PI*t))/2:smooth(Math.max(0,2*t-1));
+      const shift=sign*size/2*offset;
       c.save();
       c.translate((W-g.width)/2+(vertical?shift:0),(H-g.height)/2+(vertical?0:shift));
       if(under)sheet(c,t,grip);

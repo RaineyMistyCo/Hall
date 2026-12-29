@@ -120,7 +120,7 @@
         const next=folds.slice(0,-1),under=last.back!==back;
         const hinge=under && axis==='x'?F.opposite[last.edge]:last.edge;
         const draw=H.mapTurn.motion(F.layout(next,back),hinge,under,sprites);
-        return {limit:1,draw:t=>draw(c,1-t,grip),apply:()=>configure(next,back)};
+        return {limit:1,draw:t=>draw(c,1-t,grip,!under),apply:()=>configure(next,back)};
       }
       if(item.grid[axis]<2)return;
       const first=H.mapTurn.motion(item.grid,edge,false,sprites);
@@ -148,8 +148,7 @@
     function edges(p,touch){
       if(p.x<0||p.x>item.w||p.y<0||p.y>item.h)return null;
       const margin=H.clamp((touch?24:18)/p.scale,32,66);
-      return {x:p.x<margin?'left':p.x>item.w-margin?'right':null,
-        y:p.y<margin?'top':p.y>item.h-margin?'bottom':null};
+      return F.grips(item.grid,state.folds,state.reverse,p,margin);
     }
     figure.addEventListener('pointerdown',e=>{
       if(settling||drag||!e.isPrimary||e.button!==0||e.target.closest('a'))return;
@@ -176,10 +175,11 @@
       // The first deliberate pull chooses a corner's axis. Motion never
       // changes that choice halfway through the turn.
       const axis=d.axis || (d.edges.x && (!d.edges.y || Math.abs(dx)>=Math.abs(dy))?'x':'y');
-      const edge=d.edges[axis],unit=F.dimension(axis);
+      const {edge,free,under}=d.edges[axis],unit=F.dimension(axis);
       const distance=(axis==='x'?dx:dy)*(F.low(edge)?1:-1);
       if(!d.task){
         if(Math.abs(distance)*p.scale<3)return;
+        if(free?distance>0:distance<0 && !under)return;
         d.direction=Math.sign(distance);
         d.opening=distance<0 || item.grid[axis]===1;d.axis=axis;
         d.task=action(edge,d.opening,axis==='x'?d.p.y/item.h:d.p.x/item.w);
@@ -187,7 +187,9 @@
         figure.style.cursor='grabbing';figure.dataset.turn='';
       }
       const u=d.direction*distance/unit;
-      d.t=H.clamp(d.opening?u/.8:u<=1.68?u/1.68:1+(u-1.68)/1.05,0,d.task.limit);
+      // The free edge travels two panels minus the half-panel recentering.
+      const opening=free?Math.acos(1-2*H.clamp(u/1.5,0,1))/Math.PI:u/.8;
+      d.t=H.clamp(d.opening?opening:u<=1.68?u/1.68:1+(u-1.68)/1.05,0,d.task.limit);
       if(!frame)frame=requestAnimationFrame(()=>{
         frame=0;clear();d.task.draw(d.t);
       });
