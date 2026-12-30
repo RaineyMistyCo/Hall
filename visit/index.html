@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <base href="../">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>RaineyMisty &amp; Co. · Hall — Tingxu Chen</title>
+  <meta name="description" content="Tingxu Chen 的私人书桌。翻看名片，摊开地图，或在明信片上盖一枚雨云印章。">
+  <meta name="theme-color" content="#663210">
+  <meta property="og:image" content="https://www.raineymisty.com/art/original.webp">
+  <link rel="icon" href="art/mark.svg" type="image/svg+xml">
+  <link rel="preload" as="image" href="art/original.webp" fetchpriority="high">
+  <link rel="preload" as="image" href="art/wood.webp">
+  <link rel="preload" as="image" href="art/stationery.webp">
+  <link rel="stylesheet" href="core/view.css?v=0eb7535e65f1">
+  <link rel="stylesheet" href="hall.css?v=75f06b0b3a56">
+  <link rel="stylesheet" href="core/tool-cursor.css?v=15d90d389503">
+  <link rel="stylesheet" href="entities/map/map.css?v=20da07be9d1a">
+  <link rel="stylesheet" href="entities/book/book.css?v=553abcb6a3df">
+  <link rel="stylesheet" href="entities/guide/guide.css?v=705454093268">
+  <link rel="stylesheet" href="inventory/inventory.css?v=3d7c9d3b6082">
+  <script>
+    document.documentElement.classList.add('loading');
+    setTimeout(() => document.documentElement.classList.remove('loading'), 6500);
+  </script>
+  <script defer src="core/entity.js?v=4a6c950c65b8"></script>
+  <script defer src="desktop/diagnostics.js?v=3dbe0f99d4fe"></script>
+  <script defer src="core/properties.js?v=a492877eceba"></script>
+  <script defer src="core/art.js?v=162cf0142c08"></script>
+  <script defer src="publishing/imprints.js?v=d8793f07a395"></script>
+  <script defer src="core/page.js?v=c7fb383e5a9e"></script>
+  <script defer src="core/print.js?v=3efe3785aff6"></script>
+  <script defer src="core/view.js?v=8d596584bffb"></script>
+  <script defer src="core/tool-cursor.js?v=f41a8fb0477c"></script>
+  <script defer src="core/material.js?v=92c158c63285"></script>
+  <script defer src="core/mark.js?v=e0643bd2f9e3"></script>
+  <script defer src="core/mark-cache.js?v=dfb6e649d539"></script>
+  <script defer src="core/surface.js?v=b4b258d5851a"></script>
+  <script defer src="materials/paper.js?v=83373e9c6fa6"></script>
+  <script defer src="materials/brass.js?v=5628b2681c21"></script>
+  <script defer src="properties/ink.js?v=4f1876756d6e"></script>
+  <script defer src="marks/graphite.js?v=864d29be0054"></script>
+  <script defer src="marks/stamp.js?v=593db470ed7a"></script>
+  <script defer src="marks/oil.js?v=d042dfcc47f0"></script>
+  <script defer src="marks/wet-ink.js?v=e98d1eb2831a"></script>
+  <script defer src="marks/blot.js?v=d47c415813de"></script>
+  <script defer src="properties/movable.js?v=93fa938d2dae"></script>
+  <script defer src="properties/rotatable.js?v=cc9950d3e974"></script>
+  <script defer src="properties/flat.js?v=b33c44877c87"></script>
+  <script defer src="properties/storable.js?v=ce9e57d38cfc"></script>
+  <script defer src="properties/stampable.js?v=20a42b497ce2"></script>
+  <script defer src="properties/reversible.js?v=37c08d8c0c52"></script>
+  <script defer src="properties/writable.js?v=3b2e8445f808"></script>
+  <script defer src="properties/erasable.js?v=b475b8f4ee5f"></script>
+  <script defer src="entities/card/paper.js?v=af7cafbc8dfc"></script>
+  <script defer src="entities/card/card.js?v=4048b03776f8"></script>
+  <script defer src="entities/passport/print.js?v=b86c428080d4"></script>
+  <script defer src="entities/passport/paper.js?v=78fc51231494"></script>
+  <script defer src="entities/passport/passport.js?v=671a0e4b8746"></script>
+  <script defer src="entities/postcards/paper.js?v=2392dff20689"></script>
+  <script defer src="entities/postcards/postcards.js?v=ac39296bd363"></script>
+  <script defer src="entities/map/folds.js?v=5bddfa7e412d"></script>
+  <script defer src="entities/map/paper.js?v=bbc3b474ad0b"></script>
+  <script defer src="entities/map/turn.js?v=1167fd162af2"></script>
+  <script defer src="entities/map/map.js?v=b5cda2cf6ab2"></script>
+  <script defer src="entities/book/paper.js?v=f96fab974f2a"></script>
+  <script defer src="entities/book/cover.js?v=c07572b96951"></script>
+  <script defer src="entities/book/leaf-motion.js?v=e10153564af0"></script>
+  <script defer src="entities/book/bookmarks.js?v=9aea079dbbf2"></script>
+  <script defer src="entities/book/book.js?v=99ab95c16bf7"></script>
+  <script defer src="entities/note/note.js?v=62b1aaf9209e"></script>
+  <script defer src="entities/ticket/paper.js?v=dcaa4f4adb4e"></script>
+  <script defer src="entities/ticket/ticket.js?v=3365b367b7ba"></script>
+  <script defer src="entities/pencil/body.js?v=ea192616e181"></script>
+  <script defer src="entities/pencil/pencil.js?v=07057825bc81"></script>
+  <script defer src="entities/stamp/rain-cloud.js?v=a988a8eb01c6"></script>
+  <script defer src="entities/stamp/round-wood.js?v=b6d5d077d0a7"></script>
+  <script defer src="entities/stamp/press.js?v=9ba64a1c2571"></script>
+  <script defer src="entities/stamp/stamp.js?v=a967befaf7d4"></script>
+  <script defer src="entities/pad/case.js?v=93cd7414ee8d"></script>
+  <script defer src="entities/pad/pad.js?v=7434aa4786ec"></script>
+  <script defer src="entities/clip/clip.js?v=95175c975432"></script>
+  <script defer src="entities/lens/frame.js?v=51e20d089fce"></script>
+  <script defer src="entities/lens/lens.js?v=004c9d4e8853"></script>
+  <script defer src="entities/leaf/outlines.js?v=9b8cca4ea501"></script>
+  <script defer src="entities/leaf/leaf.js?v=ee0c9e770a12"></script>
+  <script defer src="entities/leaf/ginkgo.js?v=4b05f7f85221"></script>
+  <script defer src="entities/leaf/maple.js?v=7360a859b6b2"></script>
+  <script defer src="entities/coins/metal.js?v=e9b60b6dfa0f"></script>
+  <script defer src="entities/coins/coins.js?v=7adb89b5f386"></script>
+  <script defer src="entities/gear/gear.js?v=68db8a41a296"></script>
+  <script defer src="entities/ink/cap.js?v=cf54f574e4f5"></script>
+  <script defer src="entities/ink/label.js?v=215ae812fc11"></script>
+  <script defer src="entities/ink/ink.js?v=9bfa6dd7460b"></script>
+  <script defer src="entities/guide/guide.js?v=355e82222273"></script>
+  <script defer src="layout/composition.js?v=7eb650a668bb"></script>
+  <script defer src="layout/visit.js?v=0f67c5a77aa6"></script>
+  <script defer src="core/relations.js?v=bb099b5e74b1"></script>
+  <script defer src="layout/arrangement.js?v=146ef5cdf1af"></script>
+  <script defer src="core/persistence.js?v=08a47783b174"></script>
+  <script defer src="desktop/spatial.js?v=c2feac765f89"></script>
+  <script defer src="desktop/placement.js?v=23c3a51b5c31"></script>
+  <script defer src="desktop/renderer.js?v=eeee4aed3260"></script>
+  <script defer src="desktop/desktop.js?v=34013810e266"></script>
+  <script defer src="desktop/interaction.js?v=c3f099c3d223"></script>
+  <script defer src="inventory/groups.js?v=4fe504d165cd"></script>
+  <script defer src="inventory/inventory.js?v=15ce27d6555b"></script>
+  <script defer src="app.js?v=3dbc8e0b7787"></script>
+</head>
+<body>
+  <main>
+    <h1 class="sr">RaineyMisty &amp; Co. · Tingxu Chen 的书桌</h1>
+    <canvas id="desk" aria-hidden="true"></canvas>
+    <span id="hover" hidden></span>
+    <output id="notice" aria-live="polite"></output>
+    <div id="dock" hidden>
+      <button id="inventory-toggle" aria-expanded="false" aria-controls="inventory" aria-label="抽屉" title="抽屉 · 拖入物品收纳">
+        <svg viewBox="0 0 32 32" width="27" height="27" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 7V5a4 3 0 0 1 8 0v2M5 14V9q0-3 3-3h16q3 0 3 3v5l-8 4h-6zM5 12 4 25q0 3 3 3h18q3 0 3-3l-1-13M10 17v7m12-7v7"/>
+          <rect x="13" y="15" width="6" height="6" rx="1" fill="#f7d28e"/>
+        </svg>
+        <span>抽屉</span><b id="tally"></b>
+      </button>
+    </div>
+    <section id="inventory" hidden aria-label="物品收纳">
+      <header>
+        <div id="shelf-tabs">
+          <button id="shelf-tab">抽屉 <small id="stored-count"></small></button>
+          <button id="table-tab">桌面 <small id="desk-count"></small></button>
+        </div>
+        <button id="pocket-back" hidden></button>
+        <button id="shelf-close" aria-label="收起抽屉">×</button>
+      </header>
+      <div id="empty">
+        <svg width="86" height="65" viewBox="0 0 86 65" aria-hidden="true" fill="none" stroke="#e6c381" stroke-width="1.4" stroke-linejoin="round">
+          <g transform="rotate(-15 40 36)"><rect x="10" y="9" width="47" height="39" rx="2"/><path d="M15 37 32 20l10 11 8-8"/><circle cx="21" cy="19" r="4"/></g>
+          <g transform="rotate(12 50 39)"><rect fill="#213e37" x="21" y="17" width="57" height="38" rx="1"/><path d="M21 18 49 39 78 18M21 54l21-20m36 20L57 34"/><circle cx="49" cy="38" fill="#a34529" r="6"/></g>
+        </svg>
+        <div><strong>抽屉还是空的</strong><button id="pick-items">挑几件物品收起来  →</button></div>
+      </div>
+      <div id="pockets"></div>
+      <footer id="shelf-hint"></footer>
+      <div class="layouts" role="group" aria-label="桌面布局">
+        <button id="save-layout" title="记住当前物品的位置和收纳状态">保存布局</button>
+        <button id="reset" title="回到保存的布局，未保存时使用默认布局">恢复布局</button>
+        <button id="default-layout" title="回到初始布局，保留笔迹和已保存的布局">恢复默认</button>
+        <button id="tidy">整理桌面</button>
+      </div>
+    </section>
+    <nav id="sites" aria-label="各站入口">
+      <a data-id="profile" href="https://profile.raineymisty.com/"><span>Profile</span>个人档案</a>
+      <a data-id="museum" href="https://museum.raineymisty.com/"><span>Museum</span>私人馆藏</a>
+      <a data-id="world" href="https://world.raineymisty.com/"><span>World</span>万象之书</a>
+      <a data-id="guest" href="https://guest.raineymisty.com/"><span>Guest</span>风车岛</a>
+      <a data-id="play" href="https://play.raineymisty.com/"><span>Play</span>游戏室</a>
+      <a data-id="contact" href="mailto:tic128@pitt.edu"><span>Contact</span>联系我</a>
+    </nav>
+  </main>
+  <dialog id="viewer" aria-labelledby="title">
+    <button id="close" aria-label="合上">×</button>
+    <div id="inside"></div>
+  </dialog>
+</body>
+</html>

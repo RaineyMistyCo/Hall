@@ -17,13 +17,13 @@
   <link rel="stylesheet" href="entities/map/map.css?v=20da07be9d1a">
   <link rel="stylesheet" href="entities/book/book.css?v=553abcb6a3df">
   <link rel="stylesheet" href="entities/guide/guide.css?v=705454093268">
-  <link rel="stylesheet" href="inventory/inventory.css?v=e835b8de2acf">
+  <link rel="stylesheet" href="inventory/inventory.css?v=3d7c9d3b6082">
   <script>
     document.documentElement.classList.add('loading');
     setTimeout(() => document.documentElement.classList.remove('loading'), 6500);
   </script>
   <script defer src="core/entity.js?v=4a6c950c65b8"></script>
-  <script defer src="desktop/diagnostics.js?v=4743c47d319f"></script>
+  <script defer src="desktop/diagnostics.js?v=3dbe0f99d4fe"></script>
   <script defer src="core/properties.js?v=a492877eceba"></script>
   <script defer src="core/art.js?v=162cf0142c08"></script>
   <script defer src="publishing/imprints.js?v=d8793f07a395"></script>
@@ -55,7 +55,7 @@
   <script defer src="entities/card/card.js?v=4048b03776f8"></script>
   <script defer src="entities/passport/print.js?v=b86c428080d4"></script>
   <script defer src="entities/passport/paper.js?v=78fc51231494"></script>
-  <script defer src="entities/passport/passport.js?v=99d8fcf4fd36"></script>
+  <script defer src="entities/passport/passport.js?v=671a0e4b8746"></script>
   <script defer src="entities/postcards/paper.js?v=2392dff20689"></script>
   <script defer src="entities/postcards/postcards.js?v=ac39296bd363"></script>
   <script defer src="entities/map/folds.js?v=5bddfa7e412d"></script>
@@ -92,10 +92,11 @@
   <script defer src="entities/ink/label.js?v=215ae812fc11"></script>
   <script defer src="entities/ink/ink.js?v=9bfa6dd7460b"></script>
   <script defer src="entities/guide/guide.js?v=355e82222273"></script>
-  <script defer src="layout/composition.js?v=e3839775e063"></script>
+  <script defer src="layout/composition.js?v=7eb650a668bb"></script>
+  <script defer src="layout/visit.js?v=0f67c5a77aa6"></script>
   <script defer src="core/relations.js?v=bb099b5e74b1"></script>
-  <script defer src="layout/arrangement.js?v=d5fe7747b425"></script>
-  <script defer src="core/persistence.js?v=d19b23fc2f3d"></script>
+  <script defer src="layout/arrangement.js?v=146ef5cdf1af"></script>
+  <script defer src="core/persistence.js?v=08a47783b174"></script>
   <script defer src="desktop/spatial.js?v=c2feac765f89"></script>
   <script defer src="desktop/placement.js?v=23c3a51b5c31"></script>
   <script defer src="desktop/renderer.js?v=eeee4aed3260"></script>
@@ -103,7 +104,7 @@
   <script defer src="desktop/interaction.js?v=c3f099c3d223"></script>
   <script defer src="inventory/groups.js?v=4fe504d165cd"></script>
   <script defer src="inventory/inventory.js?v=15ce27d6555b"></script>
-  <script defer src="app.js?v=6b6e37eb4965"></script>
+  <script defer src="app.js?v=3dbc8e0b7787"></script>
 </head>
 <body>
   <main>
@@ -140,8 +141,9 @@
       <footer id="shelf-hint"></footer>
       <div class="layouts" role="group" aria-label="桌面布局">
         <button id="save-layout" title="记住当前物品的位置和收纳状态">保存布局</button>
-        <button id="reset" title="回到保存的布局，未保存时使用默认布局">整理桌面</button>
+        <button id="reset" title="回到保存的布局，未保存时使用默认布局">恢复布局</button>
         <button id="default-layout" title="回到初始布局，保留笔迹和已保存的布局">恢复默认</button>
+        <button id="tidy">整理桌面</button>
       </div>
     </section>
     <nav id="sites" aria-label="各站入口">

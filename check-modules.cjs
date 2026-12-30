@@ -22,6 +22,19 @@ for(const page of ['index.html','previews/objects.html','press/index.html']){
   }
 }
 // Edition content has its own freshness and schema checks, independent of locked entity code.
+// Static hosts serve /visit/ directly, with the same scripts and fallback
+// links as the main desk. Generate it after updating the shared asset hashes.
+const visitPage='visit/index.html';
+const visitHTML=read('index.html').replace('<head>','<head>\n  <base href="../">');
+if(!fs.existsSync(visitPage)||read(visitPage)!==visitHTML){
+  if(args.includes('--refresh-assets')){
+    fs.mkdirSync('visit',{recursive:true});
+    fs.writeFileSync(visitPage,visitHTML);
+  }else{
+    console.error('Stale visit entry. Run node check-modules.cjs --refresh-assets.');
+    process.exitCode=1;
+  }
+}
 if(args.includes('--assets-only')) process.exit(process.exitCode || 0);
 if(!args.includes('--refresh-assets')||args.includes('--record'))require('node:child_process').execFileSync(process.execPath,['publishing/build.cjs','--check'],{stdio:'inherit'});
 const files = fs.globSync(['press/**/*','publishing/*.cjs','publishing/layouts/*.cjs','publishing/typeset.js','publishing/printer.js','publishing/cli/**/*','core/**/*','desktop/**/*','entities/**/*','properties/**/*','marks/**/*','materials/**/*','inventory/**/*',

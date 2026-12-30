@@ -19,7 +19,7 @@
     lens:[183,1380,0,1.1],card:[415,797,-4,1.09]
   };
   const clamp = (v,min,max)=>Math.max(min,Math.min(v,max));
-  Hall.composition = (w,h) => {
+  Hall.composition = (w,h,visit=false) => {
     const portrait = w/h < .93;
     const ref = portrait ? tall : wide;
     const W=portrait ? 820 : 1672, H=portrait ? 1500 : 941;
@@ -79,6 +79,8 @@
         base.ink.y-=24;base.ink.size*=.90;
       }
     }
-    return {base,scale,width,height,portrait};
+    const layout={base,scale,width,height,portrait,visit};
+    if(visit)Hall.visitLayout(layout);
+    return layout;
   };
 })();

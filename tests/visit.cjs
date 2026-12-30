@@ -1,0 +1,55 @@
+// Two entries on one origin, with isolated saves. No external destinations are opened.
+const {chromium}=require('playwright');
+const assert=require('node:assert/strict');
+const path=require('node:path');
+const {layout}=require('./fixtures.cjs');
+(async()=>{
+  const browser=await chromium.launch({channel:'msedge'});
+  try{
+    const p=await browser.newPage({viewport:{width:1440,height:810}});
+    const errors=[];
+    p.on('pageerror',e=>{errors.push(e.message);console.error(e.message);});
+    p.setDefaultTimeout(5000);
+    const goto=async file=>{
+      await p.goto(path.resolve(file));
+      await p.waitForSelector('body.ready');
+    };
+    const info=()=>p.evaluate(()=>{
+      const items=[...Hall.entities.values()].filter(i=>i.element.getClientRects().length);
+      return {ids:items.map(i=>i.id).sort(),sides:items.filter(i=>i.state.reverse).map(i=>i.id).sort(),
+        fold:Hall.entities.get('passport').state.open,stored:document.querySelector('#tally').textContent};
+    });
+    const expected={ids:['book','card','lake','mill','passport','train'],sides:['card','lake','mill','train'],fold:true,stored:'16'};
+    const shot=async name=>{if(process.env.SHOTS)await p.screenshot({path:path.join(process.env.SHOTS,name+'.png')});};
+    await goto('index.html');
+    const daily=await info();assert.equal(daily.ids.length,21);
+    await layout(p,'save-layout');
+    await layout(p,'tidy');
+    await p.waitForTimeout(210);await shot('tidying');
+    await p.waitForTimeout(800);
+    assert.deepEqual(await info(),expected);
+    await shot('tidied');
+    await p.reload();await p.waitForSelector('body.ready');
+    assert.deepEqual(await info(),expected);
+    await layout(p);await p.waitForTimeout(360);
+    assert.deepEqual(await info(),daily);
+    await goto('visit/index.html');
+    assert.deepEqual(await info(),expected);
+    await layout(p,'save-layout');
+    await layout(p,'default-layout');await p.waitForTimeout(380);
+    assert.deepEqual(await info(),daily);
+    await layout(p);await p.waitForTimeout(360);
+    assert.deepEqual(await info(),expected);
+    await p.setViewportSize({width:390,height:844});
+    await p.waitForTimeout(300);await shot('visit-phone');
+    assert.deepEqual(await info(),expected);
+    await p.click('#inventory-toggle');await p.waitForTimeout(230);await shot('visit-drawer');
+    await p.emulateMedia({reducedMotion:'reduce'});
+    await layout(p,'default-layout');await layout(p,'tidy');
+    await p.waitForTimeout(120);assert.deepEqual(await info(),expected);
+    await goto('index.html');assert.deepEqual(await info(),daily);
+    await goto('visit/index.html');assert.deepEqual(await info(),expected);
+    assert.deepEqual(errors,[]);
+    console.log('Visit OK: two entries, live paper sides, passport, drawer, resize, animation, saves and reduced motion.');
+  }finally{await browser.close();}
+})();

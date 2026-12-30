@@ -160,6 +160,12 @@
     if(!ctx.reduced)begin(ctx);
     settle(ctx,open);
   }
+  // Animate an already committed layout without a second edit or z-order change.
+  item.unfold=redraw=>{
+    if(!item.state.open||turn)return;
+    turn={t:0,faces:paper.faces(art,item,front,toCover,lining,identity)};
+    settle({redraw},true);
+  };
   function interact(point,ctx){
     const open=item.state.open;
     const local=(item.composite?toRecord:toCover).transformPoint(point);

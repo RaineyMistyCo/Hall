@@ -3,7 +3,7 @@
   'use strict';
   const query=new URLSearchParams(location.search);
   if(query.get('debug')!=='1')return;
-  const H=window.Hall,mode=query.get('ink');
+  const H=window.Hall,{ink:mode}=Object.fromEntries(query);
   const compatible=mode==='native'?false:mode==='safe'?true:undefined;
   const names={map:'地图',train:'列车',mill:'风车',lake:'湖畔',card:'名片',passport:'护照',book:'手稿',ink:'瓶签'};
   const images=new Map(),passes=new Map(),errors=new Set();

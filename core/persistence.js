@@ -1,15 +1,18 @@
 (() => {
   'use strict';
   const H=window.Hall;
-  const current='rm.hall.desk.1',preferred='rm.hall.layout.1';
   function read(key){
     try{return JSON.parse(localStorage.getItem(key));}catch{return null;}
   }
-  H.persistence=(desk,inventory,entities,changed)=>{
+  H.persistence=(desk,inventory,entities,changed,visit=false)=>{
+    const current=visit?'rm.hall.visit.desk.1':'rm.hall.desk.1';
+    const preferred=visit?'rm.hall.visit.layout.1':'rm.hall.layout.1';
     const arrangement=H.arrangement(desk,inventory,entities);
     let batch,timer;
     function load(){
-      const data=read(current);
+      let data=read(current);
+      if(visit&&!Array.isArray(data?.items))data=H.visitPreset(entities);
+      mode(data?.visit);
       arrangement.apply(data,(item,record)=>item.restore(record,data));
       changed();
     }
@@ -29,15 +32,31 @@
     function edit(fn){fn();save();}
     function saveLayout(){
       if(batch && !persist())return;
-      try{localStorage.setItem(preferred,JSON.stringify(arrangement.capture()));}
+      const layout=arrangement.capture();
+      if(H.visitFaces)layout.faces=H.visitFaces(entities);
+      try{localStorage.setItem(preferred,JSON.stringify(layout));}
       catch{desk.say('无法保存布局，请检查浏览器存储空间');return;}
-      desk.say('已保存布局 · 整理时会回到这里');
+    }
+    function mode(next){
+      const {width,height,scale,visit}=desk.layout;
+      if(!!visit!==(next===true))desk.layout=H.composition(width*scale,height*scale,next===true);
+    }
+    function tidy(){
+      mode(true);
+      const preset=H.visitPreset(entities);
+      H.present(entities,preset.items);
+      arrangement.apply(preset);
+      save();
     }
     function arrange(useDefault=false){
       const layout=useDefault?null:read(preferred);
       const custom=Array.isArray(layout?.items) && layout.items.some(i=>entities.has(i?.id));
+      const leaving=desk.layout.visit;
+      mode(custom&&layout.visit);
+      if(custom&&layout.faces)H.present(entities,layout.faces);
+      else if(leaving)H.present(entities,H.visitPreset(entities,false).items);
       arrangement.apply(custom?layout:null);
-      if(save())desk.say(custom?'已按你的布局整理':'已恢复默认布局');
+      save();
     }
     function flush(){if(batch)persist();}
     // Many wheel samples can share a write. Finish it before a new gesture.
@@ -51,6 +70,6 @@
     }
     window.addEventListener('pagehide',flush);
     document.addEventListener('visibilitychange',()=>{if(document.hidden)flush();});
-    return {arrangement,load,save,edit,saveLayout,arrange,flush,coalesce};
+    return {arrangement,load,save,edit,saveLayout,arrange,tidy,flush,coalesce};
   };
 })();

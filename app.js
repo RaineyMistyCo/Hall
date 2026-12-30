@@ -25,10 +25,11 @@
       busy:inventory.busy,dropZone:inventory.dropZone,highlight:inventory.highlight,close:inventory.close,
       store:item=>store(item,true)
     });
+    const visit=/\/visit(?:\/index\.html|\/)?$/.test(location.pathname);
     const storage=H.persistence(desk,inventory,H.entities,()=>{
       inventory.render();
       desk.redraw();
-    });
+    },visit);
     const {arrangement,save,edit,flush,coalesce}=storage;
     Object.assign(desk,{arrangement,save,edit,flush,coalesce});
     function store(item,duringDrag=false){
@@ -47,7 +48,7 @@
       if(w<1||h<1)return;
       if(input.busy())input.cancel();
       const poses=desk.layout && desk.arrangement.capture();
-      desk.layout=H.composition(w,h);
+      desk.layout=H.composition(w,h,poses?.visit);
       renderer.resize(w,h);
       if(poses){desk.arrangement.apply(poses);desk.redraw();}
       else storage.load();
@@ -59,7 +60,8 @@
     inventory.bindLayouts({
       'save-layout':storage.saveLayout,
       reset:()=>storage.arrange(),
-      'default-layout':()=>storage.arrange(true)
+      'default-layout':()=>storage.arrange(true),
+      tidy:()=>H.tidy(desk,storage)
     },()=>input.busy() || !!desk.tool);
     await new Promise(requestAnimationFrame);
     document.body.classList.add('ready');

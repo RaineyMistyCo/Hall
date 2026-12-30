@@ -18,7 +18,7 @@
           dx:(item.x-base.x)/width,dy:(item.y-base.y)/height,turn:item.angle-base.angle,
           joint:desk.relations.joint(item)};
       });
-      return {...desk.relations.snapshot(),items};
+      return {...desk.relations.snapshot(),items,visit:desk.layout.visit||undefined};
     }
     function apply(data,restore=reposition){
       const {base,width,height}=desk.layout;
