@@ -286,9 +286,9 @@
   },
   "index.html": {
     "status": "preserve",
-    "version": "2.14.0",
+    "version": "2.14.1",
     "files": {
-      "index.html": "2d299209d5bcfc67b3963a11349e0a05ec0200177b2e356c0013abc80c0e533b"
+      "index.html": "34dcab44adbd427e7affe642245ea8a46094c82a475d24113f1849889994dcf9"
     }
   },
   "inventory/groups": {
@@ -308,11 +308,11 @@
   },
   "layout": {
     "status": "locked",
-    "version": "2.14.0",
+    "version": "2.14.1",
     "files": {
       "layout/arrangement.js": "146ef5cdf1afe476edc67acaff19022fab243d96bcb5e0e90c54366affb4a865",
       "layout/composition.js": "7eb650a668bb2b051ceacbae3e01002794fb40301b35f85396d8e275409ccbd5",
-      "layout/visit.js": "0f67c5a77aa6c1aac6631dbd004efe1edf89dd929aeb5d5ca80dd40825f0133b"
+      "layout/visit.js": "233b8ffa4ffb24354b829325ab67e4aa345f39675a9c6390abd5ce9c90393be6"
     }
   },
   "previews": {
@@ -387,7 +387,7 @@
   },
   "tests": {
     "status": "preserve",
-    "version": "2.14.0",
+    "version": "2.14.1",
     "files": {
       "tests/assets.cjs": "9938c03d03ca967520c067a78b1c7c5ac7c3692e9b14c09fe3985b3c2be32a2b",
       "tests/behaviors.cjs": "50889a281f161b45090e49fab7065dd4561450faeb1c320fb4aed9a553eaf343",
@@ -419,7 +419,7 @@
       "tests/surfaces.cjs": "865bf8098699d74230c70e9ddcc7b691eb302949fd6cd51d1162ff3953aab1f2",
       "tests/textures.cjs": "cdf49787c121d68989fe0b5ba3595449ce428858b515d17975043194403376f4",
       "tests/tools.cjs": "74bc42e4901899ef7972da8e3c710e1fd806c3d7e73559e36df7d28a14e6a055",
-      "tests/visit.cjs": "7f25e5d844a375b84b485533ef267c0f5e33d8453d69e3a5d85c0a2325e89f77"
+      "tests/visit.cjs": "d4f5c7dafda2f2b7df9673788b9ecd98ab097fc09905e606b0d41b82a15c0f28"
     }
   },
   "core/relations": {

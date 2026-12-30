@@ -19,7 +19,7 @@ const {layout}=require('./fixtures.cjs');
       return {ids:items.map(i=>i.id).sort(),sides:items.filter(i=>i.state.reverse).map(i=>i.id).sort(),
         fold:Hall.entities.get('passport').state.open,stored:document.querySelector('#tally').textContent};
     });
-    const expected={ids:['book','card','lake','mill','passport','train'],sides:['card','lake','mill','train'],fold:true,stored:'16'};
+    const expected={ids:['card','lake','mill','passport','train'],sides:['card','lake','mill','train'],fold:true,stored:'17'};
     const shot=async name=>{if(process.env.SHOTS)await p.screenshot({path:path.join(process.env.SHOTS,name+'.png')});};
     await goto('index.html');
     const daily=await info();assert.equal(daily.ids.length,21);
@@ -29,6 +29,14 @@ const {layout}=require('./fixtures.cjs');
     await p.waitForTimeout(800);
     assert.deepEqual(await info(),expected);
     await shot('tidied');
+    await p.reload();await p.waitForSelector('body.ready');
+    assert.deepEqual(await info(),expected);
+    // An untouched book in an existing six-piece desk moves into storage.
+    await p.evaluate(()=>{
+      const key='rm.hall.desk.1',data=JSON.parse(localStorage.getItem(key));
+      Object.assign(data.items.find(i=>i.id==='book'),{stored:undefined,dx:0,dy:0,turn:0});
+      localStorage.setItem(key,JSON.stringify(data));
+    });
     await p.reload();await p.waitForSelector('body.ready');
     assert.deepEqual(await info(),expected);
     await layout(p);await p.waitForTimeout(360);
