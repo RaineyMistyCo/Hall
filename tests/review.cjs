@@ -55,6 +55,9 @@ async function live(page){
     assert.match(await page.innerText('#detail ins'),/晨雾/);
     await page.click('#resolve');
     await page.waitForFunction(()=>document.querySelector('#resolve').textContent==='重新打开');
+    await page.click('#confirm');await page.click('#entries .primary');
+    await page.waitForFunction(()=>document.querySelector('#confirm').textContent==='撤回定稿');
+    assert.equal(JSON.parse(fs.readFileSync(path.join(root,'.hall-proof','notes.json'),'utf8')).approved.ids.length,1);
     await page.click('#approve');await page.click('#entries .primary');
     await page.waitForFunction(()=>document.querySelector('#approve').textContent==='已定稿');
     const sheet=JSON.parse(fs.readFileSync(path.join(root,'.hall-proof','notes.json'),'utf8'));
@@ -201,6 +204,7 @@ async function live(page){
     await click('#actual');
     assert.equal(Math.round((await page.locator('.mat').boundingBox()).width),266);
     await click('#compare');await sample();await shot('compare');
+    assert(await page.isDisabled('#confirm'));
     assert(await page.isHidden('#baseline'));
     const sources={print:0,desk:0};
     for(const id of await page.locator('#page option').evaluateAll(nodes=>nodes.map(n=>n.value))){

@@ -233,6 +233,7 @@
     $('baseline').onchange=render;
     $('approve').onclick=()=>book&&marks.approval(mode==='overview'||reverse?null:id);
     $('comment').onclick=()=>marks.write(id,false);
+    $('confirm').onclick=()=>marks.confirm(id);
     $('reject').onclick=()=>marks.write(id,true);
     $('source').onclick=()=>toggle('source');
     $('grid').onclick=()=>toggle('grid');

@@ -383,7 +383,7 @@
   },
   "tests": {
     "status": "preserve",
-    "version": "2.12.3",
+    "version": "2.12.4",
     "files": {
       "tests/assets.cjs": "9938c03d03ca967520c067a78b1c7c5ac7c3692e9b14c09fe3985b3c2be32a2b",
       "tests/behaviors.cjs": "50889a281f161b45090e49fab7065dd4561450faeb1c320fb4aed9a553eaf343",
@@ -409,7 +409,7 @@
       "tests/press.cjs": "6985a5bdf0dbd9b50afa7556e7d3642c1417423d1024afa24f8f98046764d68c",
       "tests/printing.cjs": "fa7ad5aa2beb33b92918a95d62672cf9cd271d6aad22dfc72dfe9913cd58d490",
       "tests/relations.cjs": "840497ee4fc18fc6265637d1e461849c64634f0a94f1c89ad73ce56dd8e1fdec",
-      "tests/review.cjs": "b49ab74c8d6ac6b10cc441c62f37f129ccc65be1f6b53afce15541382e2a1b4d",
+      "tests/review.cjs": "aa4c24f76317cf8e68e47085925ba9598772893baecd9d54b57362a824883ac6",
       "tests/stamp.cjs": "37cf50a46604967d4384e99d86216aa8276c7d83ecd0fb12307cf474e5e8519b",
       "tests/studio.cjs": "a0d3e017ce19765262215c7d4c981d2741580555a60f90345244ce135b213529",
       "tests/surfaces.cjs": "865bf8098699d74230c70e9ddcc7b691eb302949fd6cd51d1162ff3953aab1f2",
@@ -522,7 +522,7 @@
   },
   "press": {
     "status": "preserve",
-    "version": "2.12.2",
+    "version": "2.12.4",
     "files": {
       "press/atelier.png": "367bacb93968ad75c57ee3d5edf6d1f66760a499071e41750f7505f71bc4b063",
       "press/decision.js": "bcbf09e75a5a2239b28c02906a289efff024d7c7cf2f14b517c4ac5bb835579e",
@@ -546,13 +546,13 @@
       "press/history/9e43fb8/ticket.back.adb9745d5c7e9d3f.png": "adb9745d5c7e9d3f039bdbfdce357bd7f7ae36ea8e76f1b4acad986b94a942d8",
       "press/history/9e43fb8/ticket.front.43de51d634d00a94.png": "43de51d634d00a949fe0a1d42ad43e75beff4a975354c0858221fa17948d49e7",
       "press/history/edition.js": "6ab035f550be4a2ffbd623951f15eec8ba2f15b1bc1e27e953ca9f705b5ef1fd",
-      "press/index.html": "09374c1f178cc60f22cf88670894a52cc1946f89d5798430b878a611850be5b6",
+      "press/index.html": "de61184e909af20478a97a7d85bd756012dcd095fb30a09949623c07e6a47d94",
       "press/inspection.js": "6d54693636e00d6246856f8ce3f457c17fc06b5034714de4f164bd2b70dc4e42",
-      "press/notes.js": "eddad7c9ca2f2a2cd86efd2f7942a125d0b2e7eadc7759dbd885451c8de5a329",
+      "press/notes.js": "b767284f17b45b174322738aeafcd0f7ad9a243a5717a7c5990646cb77237f88",
       "press/preview.js": "07ca051cac0d409c771b43e9e8b8d660b8b655525699e836ef9f24799d679e3c",
       "press/proof.js": "efb96310ff3713b4a574304e849f9580133cfe2a8ba0ee3e4d65bd1452708dda",
-      "press/review.css": "1ff68eef69c270a2a25dc78f8366da529d26dd95ba0efea29b5853cac7621285",
-      "press/review.js": "bb42df617be9278a18c21855d1af17471513f37fdf25a47aeb5f196c00f107f8",
+      "press/review.css": "31997095e3d566264c332c2ffc3444cfeeec8c6fb0af2e956d3b4b8e93f451a3",
+      "press/review.js": "6bfd5cb09dfe1d3c1a599fad8669546700aafb9faddb26b89e0d16b44d3c5e74",
       "press/studio.css": "70e2fb3821d6bd75c57005cc6764a71220e0c317144dc8444dd62cdc60455746",
       "press/studio.js": "9d5609a2d77f6702468f029661fbfb3a8139e4d447e1f57d147db9dda870f7ec"
     }

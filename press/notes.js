@@ -89,6 +89,12 @@
       $('approve').textContent=all?'已驳回':approved&&approved===options.length?'已定稿':'定稿';
       $('approve').title=all?'整套已驳回 · 查看审阅记录':'查看定稿记录';
       $('reject').textContent=rejected($('page').value)?'驳回意见':'驳回';
+      const id=$('page').value,done=signed().includes(id);
+      const reason=rejected(id)?'此版已驳回':piece(id)?.classList.contains('error')?'出样异常':
+        state.notes.some(n=>!n.resolved&&(n.id===id||!piece(n.id)))?'请先处理批注':'';
+      $('confirm').textContent=done?'撤回定稿':'确认定稿';
+      $('confirm').disabled=$('reject').disabled||!id||(!done&&!!reason);
+      $('confirm').title=reason||'只确认当前版，不会付印或推送';
       for(const o of options)o.textContent=piece(o.value).dataset.label+(rejected(o.value)?' · 已驳回':'');
     }
     function signed(){return !returned()&&state.approved?.revision===revision()?state.approved.ids:[];}
@@ -216,6 +222,19 @@
         }
       },'primary');
     }
+    async function confirm(id){
+      if(!await load()||$('confirm').disabled||id!==$('page').value)return;
+      const ids=signed(),done=ids.includes(id),rev=revision();
+      open((done?'撤回定稿':'确认定稿')+' · '+piece(id).getAttribute('aria-label'));
+      add(entries,'p','仅记录这一版的审阅结果。其他版面仍需单独确认。');
+      const row=add(entries,'div','','actions');
+      action(row,'取消',()=>slip.close());
+      action(row,done?'撤回本版定稿':'确认本版定稿',()=>{
+        if(revision()!==rev){info.textContent='稿件已更改，请重新审阅。';return;}
+        save(state.notes,done?ids.filter(k=>k!==id):[...ids,id]);
+      },'primary');
+      info.textContent='版本 '+rev.slice(0,7)+' · 定稿不会自动付印或推送。'+noteSource;
+    }
     async function approval(id){
       if(!await load())return;
       const pages=[...document.querySelectorAll('#prints .piece')];
@@ -244,7 +263,7 @@
       const batch=action(row,done?'撤回整套':'整套定稿',()=>save(state.notes,done?[]:all),'primary');
       batch.disabled=returned()||!done&&(pending.length>0||pages.some(b=>b.classList.contains('error')));
       if(all.some(k=>!rejected(k)))action(row,'整套驳回',()=>write(null,true));
-      info.textContent='改稿后需重新确认。定稿不会付印。'+(local?'':' 记录仅保存在当前浏览器。');
+      info.textContent='改稿后需重新确认。定稿不会自动付印或推送。'+(local?'':' 记录仅保存在当前浏览器。');
     }
     function choose(next){
       kind=next;
@@ -300,7 +319,7 @@
       const updated=state.notes.map(n=>n.n===note.n?{...n,resolved:!n.resolved}:n);
       save(updated);
     }
-    return {load,draw,begin,move,end,cancel,choose,approval,resolve,comment,write,layer,
+    return {load,draw,begin,move,end,cancel,choose,approval,confirm,resolve,comment,write,layer,
       all:()=>state.notes,busy:()=>!!stroke||slip.open||saving};
   };
 })();
