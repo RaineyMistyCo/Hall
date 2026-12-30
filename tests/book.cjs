@@ -163,6 +163,8 @@ const home=path.resolve('index.html');
     await mouse.click(...point(.92,.4));await settled(1);
     await fx.turnPage(page,'Right');await settled(2);
     await checkHinge(1);
+    // The hinge drag already closed the back. Open it before closing by tap.
+    await fx.turnPage(page,'Left');await settled(2);
     await fx.turnPage(page,'Right');await held('back');
     await fx.turnPage(page,'Left');await settled(2);
     await fx.turnPage(page,'Right');await held('back');

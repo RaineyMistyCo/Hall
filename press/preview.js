@@ -10,6 +10,7 @@
     return el;
   }
   async function picture(page,proof,frame,run,fragments){
+    if(!fragments.length)frame.style.background=Hall.stock.background('plain');
     if(page.responsive){
       // The foldout remains live HTML, even when the other inks are rasterized.
       const host=box(frame,'div','fold');
@@ -29,6 +30,20 @@
     button.proof=proof;
     const fragments=run.fragments(page.id);
     const width=page.width,height=proof.previewHeight;
+    const types=fragments.length?fragments.map(f=>f.paper.stock||'plain'):['plain'];
+    button.dataset.stock=[...new Set(types)].map(Hall.stock.name).join(' / ');
+    // White proof uses the same inverse placements and trim, without any
+    // illustration, plate, finishing, reader mark or dependency on the PNG.
+    button.showBlank=()=>{
+      if(!fragments.length||frame.querySelector('.bare'))return;
+      const canvas=box(frame,'canvas','bare');
+      canvas.width=width*2;canvas.height=height*2;
+      const c=canvas.getContext('2d');c.scale(2,2);
+      fragments.forEach((fragment,i)=>{
+        const {paper}=fragment;
+        ProofRun.project(c,fragment,fragments.length>1,()=>Hall.stock.paint(c,types[i],paper.width,paper.height));
+      });
+    };
     const paper=fragments.length===1&&fragments[0].paper;
     const trimToStock=paper&&paper.width===width&&paper.height===height&&
       fragments[0].layer.target[2]===width&&fragments[0].layer.target[3]===height;

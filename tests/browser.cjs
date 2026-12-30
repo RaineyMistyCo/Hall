@@ -150,7 +150,8 @@ const folder=process.argv[2];
     await flip('card',790,462);
     const vcf=shared.vcard;
     assert(require('node:fs').readFileSync(vcf,'utf8').includes('FN:'+shared.name.replace(/[\\,;]/g,'\\$&')));
-    await flip('card',790,462);
+    // The middle of the back now lands on the printed email link.
+    await flip('card',790,420);
     await flip('ticket',253,46);
     await dialog(83,702,'atlas');
     await dialog(1421,235,'sketch');

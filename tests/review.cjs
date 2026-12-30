@@ -12,7 +12,7 @@ async function live(page){
   const cwd=path.join(root,'Hall');
   let server,exit;
   try{
-    for(const dir of ['core','press','publishing','entities','art','marks'])
+    for(const dir of ['core','press','publishing','entities','art','marks','materials'])
       fs.cpSync(dir,path.join(cwd,dir),{recursive:true});
     server=spawn(process.execPath,['publishing/build.cjs','--preview'],{cwd,windowsHide:true});
     exit=once(server,'exit');
@@ -72,6 +72,26 @@ async function live(page){
     await page.goto(path.resolve('press/index.html'));await ready();
     assert.equal(await page.locator('#prints .piece').count(),10);
     await shot('sheet');
+    await click('#blank');
+    await shot('blank');
+    const stock=await page.evaluate(()=>Object.fromEntries([...document.querySelectorAll('#prints .piece')]
+      .map(b=>[b.dataset.print,b.dataset.stock])));
+    for(const [id,type] of Object.entries(stock))assert.equal(type,/^(card|postcards)\./.test(id)?'厚卡纸':'普通纸');
+    assert.equal(await page.locator('#prints canvas.bare:visible').count(),9);
+    assert(!await page.isVisible('.fold'));
+    assert(await page.isDisabled('#pencil'));
+    assert(await page.evaluate(()=>{
+      const sample=id=>document.querySelector('[data-print="'+id+'"] .bare').getContext('2d')
+        .getImageData(50,50,90,90).data.join(',');
+      return sample('card.front')===sample('postcards.lake.back')&&
+        sample('ticket.front')===sample('passport.visas')&&sample('card.front')!==sample('ticket.front');
+    }));
+    await click('#prints [data-print="card.front"]');
+    await shot('blankcard');
+    assert.match(await text('figcaption'),/厚卡纸/);
+    await click('#blank');
+    await shot('card');
+    await click('#overview');
     await click('#prints [data-print="card.front"]');
     await click('#turn');
     assert.equal(await page.inputValue('#page'),'card.back');
@@ -87,7 +107,7 @@ async function live(page){
     assert.equal(await page.locator('.spread .piece').count(),2);
     await shot('passport');
     await click('#turn');
-    await page.waitForFunction(()=>document.querySelector('.mat img')?.naturalWidth);
+    await page.waitForSelector('.mat canvas[aria-label="护照封面"]');
     await click('#turn');
     await select('postcards.lake.back');
     await click('#turn');assert(await page.isVisible('.mat>canvas'));await click('#turn');
@@ -109,7 +129,9 @@ async function live(page){
     await click('#stage .piece');
     await page.fill('#entries textarea','标题下移 3 像素');
     await click('#entries .primary');
-    await page.waitForSelector('#slip',{state:'hidden'});
+    await page.waitForSelector('#slip',{state:'hidden',timeout:10000}).catch(async e=>{
+      throw Error(await text('#info')+' '+e.message);
+    });
     await page.waitForSelector('#stage .badge');
     await click('#approve');
     assert(await page.isDisabled('#entries .primary'));await click('#close');
@@ -136,6 +158,10 @@ async function live(page){
     await click('#fit');await shot('mobile');
     await click('#read');await click('#source');await shot('mobilecopy');
     await click('#overview');await shot('mobilesheet');
+    await page.setViewportSize({width:320,height:640});
+    await click('#blank');await shot('mobileblank');
+    assert(!await page.isVisible('.mark'));
+    assert(await page.evaluate(()=>document.getElementById('modes').getBoundingClientRect().left>=0));
     await page.unrouteAll();
     await page.reload();await ready();
     await click('#approve');assert.match(await text('#entries'),/重新确认/);

@@ -21,17 +21,25 @@
     if(frame)c.transform(frame.a,frame.b,frame.c,frame.d,frame.e,frame.f);
     c.imageSmoothingQuality='high';
     c.clip(outline);
+    // The bottle artwork has six source units per desk pixel.
+    function backing(){
+      c.save();
+      c.translate(bounds.x,bounds.y);
+      c.scale(6,6);
+      Hall.stock.paint(c,'plain',bounds.w/6,bounds.h/6);
+      c.restore();
+    }
+    backing();
+    const bottle=c.getTransform();
     c.translate(bounds.x,bounds.y);c.scale(scale,scale);c.translate(-paper.x,-paper.y);
     // Work in the original 1402 × 1122 artwork coordinates throughout.
-    c.drawImage(signed,0,0,1402,1122);
+    Hall.stock.ink(c,'saturate(50%) contrast(115%) brightness(111%)',signed,0,0,1402,1122);
     c.beginPath();c.rect(118,452,1166,379);c.clip();
     c.textAlign='center';c.textBaseline='middle';c.fillStyle='#412819';
     function line(text,y,height,font){
       if(text===null)return;
-      // Sample blank paper beside the cloud. Leave the signature untouched.
-      const ratio=signed.naturalWidth/1402;
-      for(let x=118;x<1284;x+=260)
-        c.drawImage(signed,132*ratio,172*ratio,262*ratio,height*ratio,x,y,262,height);
+      c.save();c.beginPath();c.rect(118,y,1166,height);c.clip();
+      c.setTransform(bottle);backing();c.restore();
       c.font=font+' Georgia,"Songti SC",SimSun,serif';
       c.fillText(text,701,y+height/2,1100);
     }

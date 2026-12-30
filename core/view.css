@@ -1,14 +1,11 @@
 #viewer {
-  --paper:radial-gradient(ellipse at 30% 16%,#fff4dd55,transparent 55%),
-    repeating-linear-gradient(101deg,#79412106 0 1px,transparent 1px 4px),
-    linear-gradient(24deg,#efd4aa,#fff0d6 32%,#f8e4c4 68%,#eed1a9);
   max-width:min(95vw,74rem); max-height:94dvh;
   margin:auto; padding:0; border:0; background:transparent; color:var(--ink);
   overflow:auto; overscroll-behavior:contain; scrollbar-width:thin;
   filter:drop-shadow(0 18px 22px #17090177);
 }
 #viewer #inside {
-  background:var(--parchment) url('../art/stationery.webp') center/100% 100% no-repeat;
+  background:var(--parchment);
 }
 #viewer::backdrop { background:#170c04ad; }
 #viewer[open] { animation:open .32s ease-out; }
@@ -20,6 +17,6 @@
   box-shadow:0 2px 5px #61351022;
 }
 #close:focus-visible { outline-offset:1px; }
-#inside { background:var(--paper); border-radius:5px; }
+#inside { border-radius:5px; }
 #viewer figure { position:relative; margin:0; }
 #viewer canvas { display:block; max-width:100%; width:100%; height:auto; }

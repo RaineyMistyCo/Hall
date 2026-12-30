@@ -57,21 +57,22 @@
       return {sample,label};
     }finally{if(file)URL.revokeObjectURL(file);}
   }
-  function artwork(id){
-    if(id.startsWith('passport.')){
-      const cover=new Image(305,405);
-      cover.src='entities/passport/cover.webp';
-      cover.alt='护照封面';
-      return cover;
-    }
+  function artwork(id,blank){
+    const cover=id.startsWith('passport.');
     const card=Hall.postcardPapers.find(p=>p.letter===id);
-    if(!card)return;
+    if(!card&&!cover)return;
+    const {width,height}=cover?{width:305,height:405}:card.back;
     const canvas=document.createElement('canvas');
-    canvas.width=523;canvas.height=703;
-    canvas.style.cssText='width:266px;height:343px';
-    canvas.setAttribute('aria-label','明信片画面');
-    Hall.loadArt(card.back.assets).then(art=>{
-      canvas.getContext('2d').drawImage(art.cards,card.x,120,523,703,0,0,523,703);
+    canvas.width=width*3;canvas.height=height*3;
+    canvas.style.cssText='width:'+width+'px;height:'+height+'px';
+    canvas.setAttribute('aria-label',cover?'护照封面':'明信片画面');
+    const c=canvas.getContext('2d');c.scale(3,3);
+    if(cover){c.roundRect(0,0,width,height,14);c.clip();}
+    else c.clip(card.back.path);
+    if(blank)Hall.stock.paint(c,cover?'card':card.back.stock,width,height);
+    else Hall.loadArt(cover?{cover:'entities/passport/cover.webp'}:card.back.assets).then(art=>{
+      if(cover)Hall.passportCover(c,art.cover);
+      else card.front(c,art);
     }).catch(()=>{canvas.replaceWith('画面未载入');});
     return canvas;
   }

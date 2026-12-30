@@ -10,7 +10,11 @@
   transparent.width=transparent.height=1;
   let chart,back;
   const item=H.shapes.piece('map','群岛地图',W,height,whole,
-    (c,a)=>{chart=a.map;c.drawImage(chart,5,5,1438,1076,0,0,W,height);},{
+    (c,a)=>{
+      chart=a.map;
+      H.stock.paint(c,'plain',W,height);
+      H.stock.ink(c,'brightness(109%)',chart,5,5,1438,1076,0,0,W,height);
+    },{
       assets:{map:new URL('map.webp',document.currentScript.src)},
       properties:{...H.sheet,twoSided:true,markPages:true},state:{folds:[],reverse:false},
       composite:{bitmap:transparent},

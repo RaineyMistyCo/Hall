@@ -3,17 +3,9 @@
   const H=Hall,F=H.mapFolds,{W,H:height,w,h}=F;
   // Unprinted stock, with a little of the actual chart showing through.
   function verso(c,chart){
-    const paper=c.createLinearGradient(0,0,W,height);
-    paper.addColorStop(0,'#f4d49c');paper.addColorStop(.52,'#fae9c8');paper.addColorStop(1,'#f0d29f');
-    c.fillStyle=paper;c.fillRect(0,0,W,height);
+    H.stock.paint(c,'plain',W,height);
     c.save();c.translate(W,0);c.scale(-1,1);c.globalAlpha=.115;
     c.drawImage(chart,5,5,1438,1076,0,0,W,height);c.restore();
-    let seed=9184;
-    for(let i=0;i<19000;i++){
-      seed=16807*seed%2147483647;
-      c.fillStyle=i%2?'#7c471819':'#fff6e333';
-      c.fillRect(seed%W,(seed>>>10)%height,.45+seed%17/9,.5);
-    }
     c.lineWidth=.9;c.strokeStyle='#916639';c.strokeRect(12,12,W-24,height-24);
     c.lineWidth=.55;c.strokeRect(16,16,W-32,height-32);
     for(const x of [16,W-16])for(const y of [16,height-16]){

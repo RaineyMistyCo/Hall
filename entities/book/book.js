@@ -4,14 +4,17 @@
   const {piece}=H.shapes;
   const paper=H.bookPaper,cover=H.bookCover;
   const spreadWidth=cover.w*2;
-  let stock;
   const book=piece('book','手稿 · 机械鸟',916,610,new Path2D(
     'M0 45 Q0 1 46 1 L420 1 Q447 1 458 7 Q472 1 497 1 L870 1 Q916 1 916 47 L916 527 Q916 574 871 574 L472 574 L472 606 L460 601 L449 606 L448 574 L43 574 Q1 574 0 529Z'),
     (c,a)=>{
-      stock=a.stationery;
       c.drawImage(a.book,30,31,1476,983,0,0,916,610);
+      // Preserve the painted binding and ribbon around the two paper leaves.
+      c.save();c.clip(paper.sheets);
+      H.stock.paint(c,'plain',916,610);
+      H.stock.ink(c,'contrast(120%) brightness(118%)',a.book,30,31,1476,983,0,0,916,610);
+      c.restore();
     },{
-      assets:{book:new URL('book.webp',document.currentScript.src),stationery:'art/stationery.webp'},
+      assets:{book:new URL('book.webp',document.currentScript.src)},
       ready:cover.ready,properties:{...H.portable,...H.paper},state:{page:0,cover:null},
       page(){return boards[this.state.cover] || pages[this.state.page] || this;},
       drawSide(c){
@@ -72,7 +75,9 @@
     for(const side of [-1,1]){
       c.save();paper.binding(c,side);
       c.clip(paper.page);
-      c.drawImage(stock,side<0?125:776,110,620,710,0,-paper.top,paper.width,2*paper.top);
+      c.save();c.translate(0,-paper.top);
+      H.stock.paint(c,'plain',paper.width,2*paper.top);
+      c.restore();
       const g=c.createLinearGradient(0,0,paper.width,0);
       for(const [x,color] of [[0,'#502310aa'],[.014,'#92552052'],[.07,'#a6692f16'],
         [.24,'#fff8d630'],[.91,'#d6974f0d'],[1,'#8c4e222c']])g.addColorStop(x,color);

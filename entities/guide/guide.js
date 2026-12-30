@@ -5,8 +5,10 @@
   const inside=H.page('guide.inside');
   function cover(c){
     const green='#244a42',gold='#dcbb76',cream='#f9e9c4';
-    c.fillStyle=cream;c.fillRect(0,0,w,h);
+    H.stock.paint(c,'card',w,h);
+    c.save();c.globalCompositeOperation='multiply';
     c.fillStyle=green;c.fillRect(5,3,w-7,h-6);
+    c.restore();
     c.strokeStyle=gold;
     for(const m of [10,13])c.strokeRect(m,m,w-2*m,h-2*m);
     c.textAlign='center';c.fillStyle=gold;
@@ -37,6 +39,7 @@
     interact(p,ctx){
       return {tap(){
         const {root}=ctx.show('foldout',pages);
+        root.querySelector('.plate').style.background=H.stock.background('plain');
         if(inside.css){
           const sheet=document.createElement('style');
           sheet.textContent=inside.css;

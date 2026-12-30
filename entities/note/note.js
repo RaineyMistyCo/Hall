@@ -2,16 +2,15 @@
   'use strict';
   const H=window.Hall;
   const {piece,deckle}=H.shapes;
-  piece('note','便笺 · 翻面',163,161,deckle(163,161),(c,a)=>{
-    c.drawImage(a.stationery,500,220,380,370,-3,-3,180,180);
+  piece('note','便笺 · 翻面',163,161,deckle(163,161),c=>{
+    H.stock.paint(c,'plain',163,161);
     window.Hall.seal(c,{x:76,y:83,angle:.19,size:1.08,ink:.84});
   },{
-    assets:{stationery:'art/stationery.webp'},
     properties:{...H.sheet,twoSided:true},state:{reverse:false},
     drawSide(c){
       if(!this.state.reverse)return false;
       c.save(); c.clip(this.path);
-      c.fillStyle='#f6dfb7';c.fillRect(0,0,this.w,this.h);
+      H.stock.paint(c,'plain',this.w,this.h);
       c.strokeStyle='#bca58188';c.lineWidth=1;
       for(let y=26;y<this.h;y+=21){c.beginPath();c.moveTo(12,y);c.lineTo(this.w-12,y);c.stroke();}
       c.restore();

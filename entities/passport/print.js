@@ -27,7 +27,6 @@
     c.stroke();c.restore();
   }
   function paper(c,a,lining,w,h){
-    c.drawImage(a.stationery,176,112,558,703,0,0,w,h);
     const wash=c.createLinearGradient(0,0,w,h);
     wash.addColorStop(0,'#7bafa645');wash.addColorStop(.48,'#fffde91a');
     wash.addColorStop(1,'#b1784838');
@@ -57,8 +56,8 @@
   function visas(c,a){
     c.textAlign='center';
     rule(c,25,55,255);
-    c.save();c.globalCompositeOperation='multiply';c.globalAlpha=.48;
-    c.drawImage(a.original,626,404,340,67,22,321,261,54);
+    c.save();c.globalAlpha=.48;
+    Hall.stock.ink(c,'contrast(140%) brightness(118%)',a.original,626,404,340,67,22,321,261,54);
     c.restore();
     c.save();c.translate(107,118);c.rotate(-.17);
     c.globalCompositeOperation='multiply';c.globalAlpha=.88;

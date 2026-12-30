@@ -1,2 +1,2 @@
 #viewer.foldout { width:min(94vw,43rem); }
-#viewer.foldout #inside { background:#f7e8c4; }
+#viewer.foldout #inside { background:transparent; }

@@ -20,7 +20,7 @@
     (c,a)=>{
       // The painting is square-on. Its only rotation is the pose on the desk.
       c.transform(closed.a,closed.b,closed.c,closed.d,closed.e,closed.f);
-      if(leather.naturalWidth)c.drawImage(leather,0,0,w,h);
+      if(leather.naturalWidth)H.passportCover(c,leather);
       else{
         // A cached desk can reach the new script before the cover arrives.
         c.transform(toCover.a,toCover.b,toCover.c,toCover.d,toCover.e,toCover.f);

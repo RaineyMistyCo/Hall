@@ -35,7 +35,8 @@
     c.clip(shape);
     const half=cloth.naturalWidth/2;
     c.imageSmoothingQuality='high';
-    c.drawImage(cloth,name==='front'?half:0,0,half,cloth.naturalHeight,0,0,w,boardHeight);
+    H.stock.paint(c,'card',w,boardHeight);
+    H.stock.ink(c,'brightness(111%)',cloth,name==='front'?half:0,0,half,cloth.naturalHeight,0,0,w,boardHeight);
     // A rubbed cloth rim, just inside the rounded corners of the cut.
     c.lineWidth=3;c.strokeStyle='#071513bb';c.stroke(shape);
     c.lineWidth=1;c.strokeStyle='#b9995e99';c.stroke(shape);

@@ -23,10 +23,10 @@
     return Object.freeze({page,source:source&&Object.freeze([...source]),target:target&&Object.freeze([...target])});
   }
   class Paper {
-    constructor({width,height,path,assets={},ready,draw,finish,crop,straighten,pages=[]}){
+    constructor({width,height,path,assets={},ready,stock,draw,finish,crop,straighten,pages=[]}){
       if(![width,height].every(n=>Number.isFinite(n)&&n>0)||!path||typeof draw!=='function')
         throw Error('Invalid paper');
-      Object.assign(this,{width,height,path,ready,draw,finish,crop,straighten});
+      Object.assign(this,{width,height,path,ready,stock,draw,finish,crop,straighten});
       this.assets=Object.freeze({...assets});
       this.pages=Object.freeze(pages.map(placement));
       Object.freeze(this);
@@ -56,6 +56,7 @@
       // the sprite (or proof) so irregular paper edges are only clipped once.
       const links=Object.freeze(layers.slice().reverse().flatMap(layer=>layer.links));
       const paint=(c,art,ink=id=>art['page:'+id])=>{
+        if(this.stock)H.stock.paint(c,this.stock,this.width,this.height);
         c.save();
         try{this.draw(c,art,resolve);}finally{c.restore();}
         for(const layer of layers)layer.draw(c,ink(layer.page.id));

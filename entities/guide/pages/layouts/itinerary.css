@@ -1,7 +1,6 @@
 .plate .itinerary {
   width: auto; height: auto;
   display: grid; grid-template-columns: 1fr 1fr; color: #28473e;
-  background: repeating-linear-gradient(117deg,#82531906 0 1px,transparent 1px 4px);
   overflow-wrap: anywhere;
 }
 .plate .itinerary section, .plate .itinerary nav {

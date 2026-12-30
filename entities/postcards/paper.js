@@ -2,9 +2,8 @@
   'use strict';
   const H=window.Hall;
   const {deckle}=H.shapes;
-  const assets={cards:new URL('cards.webp',document.currentScript.src),stationery:'art/stationery.webp'};
-  function stock(c,a,x,ink){
-    c.drawImage(a.stationery,175,115,546,700,-2,-2,270,347);
+  const assets={cards:new URL('cards.webp',document.currentScript.src)};
+  function stamp(c,a,x,ink){
     // Each stamp carries the scene on the other side of this postcard.
     c.save();
     c.translate(210,58);c.rotate(.065);
@@ -22,9 +21,13 @@
   H.postcardPapers=[['train',24],['lake',575],['mill',1126]].map(([id,x])=>{
     const letter='postcards.'+id+'.back';
     const back=H.Paper.define({
-      width:266,height:343,assets,path:deckle(266,343),pages:[letter],
-      draw:(c,a,resolve)=>stock(c,a,x,resolve(letter).data.ink)
+      width:266,height:343,stock:'card',assets,path:deckle(266,343),pages:[letter],
+      draw:(c,a,resolve)=>stamp(c,a,x,resolve(letter).data.ink)
     });
-    return {id,x,letter,back};
+    function front(c,a){
+      H.stock.paint(c,back.stock,back.width,back.height);
+      H.stock.ink(c,'brightness(113%)',a.cards,x,120,523,703,0,0,back.width,back.height);
+    }
+    return {id,letter,front,back};
   });
 })();

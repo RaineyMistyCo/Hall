@@ -11,6 +11,10 @@
     return p;
   };
   const left=shape(true),right=shape(false);
+  H.passportCover=(c,image)=>{
+    H.stock.paint(c,'card',w,h);
+    if(image)H.stock.ink(c,'brightness(111%)',image,0,0,w,h);
+  };
   function sheet(){
     const canvas=document.createElement('canvas');
     canvas.width=w*scale;canvas.height=h*scale;
@@ -25,8 +29,8 @@
   }
   function panel(pages,path,draw,lining){
     return H.Paper.define({
-      width:w,height:h,pages,ready,path,
-      assets:{original:'art/original.webp',stationery:'art/stationery.webp'},
+      width:w,height:h,pages,ready,path,stock:'plain',
+      assets:{original:'art/original.webp'},
       draw(c,a){paper(c,a,lining,w,h);draw(c,a);},
       finish:c=>seam(c,lining)
     });

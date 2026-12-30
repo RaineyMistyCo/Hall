@@ -10,6 +10,11 @@
 #modes button+button,#pages button:not(:first-child){border-left:1px solid #e4c5824a}
 #modes #approve{white-space:nowrap;color:#fff1cd;background:linear-gradient(#9b4129,#702513)}
 #modes #approve:hover{background:#a9472e}
+.bare,.blank .face>:not(.bare),.blank .mark,.blank #annotations,.blank #source{display:none}
+.blank .bare{display:block}
+.blank .trim{background:transparent;filter:drop-shadow(0 2px 2px #58351948)}
+.blank #prints .piece:after{content:attr(data-label) "　·　" attr(data-stock);letter-spacing:.5px}
+.blank #prints .piece{box-shadow:0 1px 5px #6136075c}
 #modes button[aria-pressed=true],#pages button[aria-pressed=true]{background:#f8dfa6;color:#352417;text-shadow:none}
 .reading:before{content:'';position:fixed;inset:0;background:radial-gradient(ellipse at center,#29150e94,#110a05d9)}
 .reading main{inset:var(--top) 3% 72px;overflow:hidden}
@@ -107,7 +112,7 @@ button:disabled{cursor:default;opacity:.55}
   :root{--top:103px}
   #zoom,#modes{right:auto;left:50%;translate:-50% 0}
   #zoom{top:55px}
-  #modes button{min-width:52px}
+  #modes button{min-width:clamp(44px,13vw,52px);padding-inline:5px}
   #modes #approve{min-width:60px}
   #zoom button{width:36px}
   #tools{right:50%;translate:50% 0;top:98px;white-space:nowrap}

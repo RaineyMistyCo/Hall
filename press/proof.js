@@ -63,6 +63,17 @@
         return face.layers.filter(layer=>layer.page.id===id).map(layer=>({paper,face,layer}));
       });
     }
+    static project(c,{paper,layer},split,paint){
+      const [x,y,w,h]=layer.source,[u,v,a,b]=layer.target;
+      c.save();
+      try{
+        c.beginPath();c.rect(x,y,w,h);c.clip();
+        if(split)c.clearRect(x,y,w,h);
+        c.translate(x,y);c.scale(w/a,h/b);c.translate(-u,-v);
+        c.clip(paper.path,'evenodd');
+        paint();
+      }finally{c.restore();}
+    }
     async draw(c,id,fragments){
       const page=this.proof(id).page;
       c.imageSmoothingQuality='high';
@@ -77,15 +88,7 @@
         const [art,,images]=await Promise.all([H.loadArt(paper.assets),paper.ready,
           Promise.all(face.layers.map(async l=>[l.page.id,await this.ink(l.page.id)]))]);
         const inks=new Map(images);
-        const [x,y,w,h]=layer.source,[u,v,a,b]=layer.target;
-        c.save();
-        try{
-          c.beginPath();c.rect(x,y,w,h);c.clip();
-          if(fragments.length>1)c.clearRect(x,y,w,h);
-          c.translate(x,y);c.scale(w/a,h/b);c.translate(-u,-v);
-          c.clip(paper.path,'evenodd');
-          face.paint(c,art,key=>inks.get(key));
-        }finally{c.restore();}
+        ProofRun.project(c,{paper,layer},fragments.length>1,()=>face.paint(c,art,key=>inks.get(key)));
       }
     }
   }
