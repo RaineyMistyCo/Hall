@@ -35,12 +35,21 @@
       if(b.length>start+end)add(line,'ins',b.slice(start,b.length-end).join(''));
       if(end)line.append(a.slice(-end).join(''));
     }
-    difference('印版摘要',old.description,now.description);
+    difference(old.snapshot?'纸面内容':'印版摘要',old.description,now.description);
     difference('链接',targets(old),targets(now));
   }
   function original(detail,page,book,proof){
-    const prior=$('stage').querySelector('.sample')?.proof;
-    if(prior&&proof)changes(detail,prior.imprint,proof.imprint);
+    const prior=$('stage').querySelector('.sample');
+    if(prior?.dataset.commit){
+      const version=PressEditions.short(prior.dataset.commit);
+      if(prior.original){
+        const old=add(detail,'details','');
+        add(old,'summary','改版前原稿 · '+version);
+        add(old,'pre',prior.original.trimEnd());
+      }else add(detail,'small','改版前书桌 · '+version+' · 当时没有独立文字稿');
+    }
+    if(prior?.proof&&proof)changes(detail,prior.proof.imprint,proof.imprint);
+    if(prior)add(detail,'h3','当前稿 · '+PressEditions.short(book.revision));
     const raw=book.originals?.[page.id];
     add(detail,'small','entities/'+page.entity+'/pages/'+page.source);
     if(!raw)add(detail,'p','此目录没有收录原稿。');

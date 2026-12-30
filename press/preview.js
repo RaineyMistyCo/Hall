@@ -149,6 +149,18 @@
     try{
       const page=run.pages.get(id);
       if(!page)throw Error('没有对应的旧版');
+      // These pieces predate editable plates. Use the whole archived face
+      // without applying any of today's paper, artwork or type to it.
+      if(page.snapshot){
+        const face=box(sample,'img','trim');
+        face.alt=page.description;
+        face.src=page.snapshot;
+        face.width=page.width;face.height=page.height;
+        await face.decode().catch(()=>{throw Error('旧书桌样张未载入');});
+        sample.style.width=page.width+'px';sample.style.height=page.height+'px';
+        sample.proof={imprint:page};
+        return sample;
+      }
       await place(sample,page,run);
       return sample;
     }finally{await run.dispose();}

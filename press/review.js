@@ -116,6 +116,7 @@
       $('turn').hidden=mode!=='read'||!flip();
       $('turn').textContent=flip()||'';
       $('comparison').hidden=!pair;
+      $('baseline').hidden=mode!=='compare'||!document.documentElement.hasAttribute('data-press-preview');
       $('source').disabled=reverse||!!layer&&layer!=='type';
       $('grid').disabled=$('annotations').disabled=!!layer||reverse;
       $('approve').disabled=!!layer;
@@ -131,7 +132,7 @@
       const stock=[b.dataset.stock,b.dataset.pattern].filter(Boolean).join(' · ');
       const suffix=layer?' · '+(layer==='type'?'白纸试印':stock):'';
       const title=b.getAttribute('aria-label')+suffix;
-      const label='当前稿 · '+PressEditions.short(book.revision);
+      const label=note?'当前稿 · '+PressEditions.short(book.revision):'新样 · 当前稿';
       if(reverse){
         const cover=id.startsWith('passport.');
         const side=cover?'护照 · 封面':b.getAttribute('aria-label')+' · 画面';
@@ -141,10 +142,11 @@
         frame('护照 · 签注页 / 资料页'+suffix,...leaves).classList.add('spread');
       }else if(!pair)frame(title+'　·　'+b.style.width.slice(0,-2)+' × '+b.style.height.slice(0,-2)+' px',fresh);
       else{
+        if(layout==='pair')frame('正在载入对照样…');
         frame(label,fresh);
         inspect();reset();
         try{
-          const ref=await PressEditions.reference(book,id,note);
+          const ref=await PressEditions.reference(book,id,note,$('baseline').value==='desk');
           if(token!==pending)return;
           stage.replaceChildren();
           const sample=ref.sample;
@@ -159,9 +161,10 @@
           }
         }catch(error){
           if(token!==pending)return;
-          $('comparison').hidden=true;
+          $('comparison').hidden=$('baseline').hidden;
           stage.dataset.layout='single';
-          stage.querySelector('figcaption').textContent=label+'　·　'+error.message;
+          stage.replaceChildren();
+          frame(label+'　·　'+error.message,fresh);
           $('pencil').disabled=false;
         }
       }
@@ -171,9 +174,9 @@
     function open(next,key=id,mark=null,reveal=false){
       if(!book||!pieces.has(key))return;
       // A review link identifies a manuscript, never a private note or a local approval.
-      if(next==='read'||next==='overview'){
+      if(next==='read'||next==='overview'||next==='compare'){
         const url=new URL(location.href);
-        url.hash=next==='read'?key:'';
+        url.hash=next==='compare'?'compare/'+key:next==='read'?key:'';
         if(url.href!==location.href)history.replaceState(null,'',url);
       }
       if(mark||reveal||next==='compare')layer='';
@@ -226,6 +229,7 @@
       render();
     };
     $('compare').onclick=()=>open('compare');
+    $('baseline').onchange=render;
     $('approve').onclick=()=>book&&marks.approval(mode==='overview'||reverse?null:id);
     $('source').onclick=()=>toggle('source');
     $('grid').onclick=()=>toggle('grid');

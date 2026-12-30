@@ -1,9 +1,11 @@
-// The published edition is the desk's own imprint. A correction instead
-// points to the proof that was on the table when the reader marked it.
+// A release replaces the desk imprints. The pre-redesign edition lives outside
+// that directory. A correction always refers to the reader's own marked proof.
 (() => {
   'use strict';
   const local=document.documentElement.hasAttribute('data-press-preview');
-  const published=Object.entries(Hall.printPages||{}).map(([id,p])=>({...p,id,responsive:p.html!==undefined}));
+  const pagesOf=prints=>Object.entries(prints||{}).map(([id,p])=>({...p,id,responsive:p.html!==undefined}));
+  const archived=pagesOf(window.PressBaseline?.pages);
+  const published=pagesOf(Hall.printPages);
   const short=id=>id.slice(0,7);
   function key(note){return note.revision+'/'+note.id;}
   // Static sites have no private server. Keep only inert ink, never restore HTML
@@ -32,10 +34,8 @@
     const {width,data,description,links}=proof.imprint;
     await snapshot(note,{width,height:proof.previewHeight,data,description,links,blob});
   }
-  async function reference(book,id,note){
-    let pages=published,file;
-    const release=published.find(p=>p.id===id);
-    let label='已印版 · '+(release?.file?.split('.').at(-2)?.slice(0,7)||'折页');
+  async function reference(book,id,note,desk=false){
+    let pages,file,label;
     if(note){
       label='批注时 · '+short(note.revision);
       if(note.revision===book.revision)pages=book.pages;
@@ -50,11 +50,27 @@
         file=URL.createObjectURL(blob);
         pages=[{id,width,height,data,description,links,file}];
       }
+    }else if(desk){
+      pages=published;
+      label='当前书桌 · 已付印';
+    }else{
+      if(!window.PressBaseline)throw Error('改版前的旧样目录未载入');
+      pages=archived;
+      const prior=pages.find(p=>p.id===id);
+      if(!prior)throw Error('改版前没有这一版');
+      label=prior.snapshot?'旧样 · 原书桌':'旧样 · 原印版';
     }
     try{
       if(!pages?.some(p=>p.id===id))throw Error(note?'未留存这条批注的旧样':'此版尚未付印');
       const sample=await PressSample(pages,id);
+      if(pages===archived){
+        sample.dataset.commit=PressBaseline.commit;
+        sample.original=PressBaseline.originals[id];
+      }
       return {sample,label};
+    }catch(error){
+      if(pages===archived&&error.name==='EncodingError')throw Error('改版前的印版未载入');
+      throw error;
     }finally{if(file)URL.revokeObjectURL(file);}
   }
   function artwork(id,layer){

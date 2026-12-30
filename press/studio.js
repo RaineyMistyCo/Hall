@@ -126,8 +126,9 @@
     await show(PressBook);
     await marks.load();
     const fromLink=()=>{
-      const id=location.hash.slice(1);
-      if(book.pages.some(p=>p.id===id))review.open('read',id);
+      const hash=location.hash.slice(1),compare=hash.startsWith('compare/');
+      const id=compare?hash.slice('compare/'.length):hash;
+      if(book.pages.some(p=>p.id===id))review.open(compare?'compare':'read',id);
       else if(!id)review.open('overview');
     };
     if(location.hash)fromLink();

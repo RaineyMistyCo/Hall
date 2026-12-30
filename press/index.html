@@ -11,7 +11,7 @@
   <link rel="icon" href="art/mark.svg">
   <link rel="stylesheet" href="entities/guide/guide.css?v=705454093268">
   <link rel="stylesheet" href="press/studio.css?v=70e2fb3821d6">
-  <link rel="stylesheet" href="press/review.css?v=db23f3fcaaa0">
+  <link rel="stylesheet" href="press/review.css?v=7a9f31479713">
   <script defer src="core/entity.js?v=4a6c950c65b8"></script>
   <script defer src="core/art.js?v=c29b953bca40"></script>
   <script defer src="core/material.js?v=92c158c63285"></script>
@@ -37,12 +37,13 @@
   <script defer src="publishing/imprints.js?v=0cd1a5e26255"></script>
   <script defer src="publishing/printer.js?v=6c7bd786d193"></script>
   <script defer src="press/proof.js?v=efb96310ff37"></script>
-  <script defer src="press/preview.js?v=675b158c54e5"></script>
+  <script defer src="press/preview.js?v=07ca051cac0d"></script>
   <script defer src="press/notes.js?v=6240ec8e221c"></script>
-  <script defer src="press/editions.js?v=022243aa9673"></script>
-  <script defer src="press/inspection.js?v=8a7f887595f4"></script>
-  <script defer src="press/review.js?v=2e465bd14b8a"></script>
-  <script defer src="press/studio.js?v=73b7e655af40"></script>
+  <script defer src="press/history/edition.js?v=6ab035f550be"></script>
+  <script defer src="press/editions.js?v=323986989478"></script>
+  <script defer src="press/inspection.js?v=6d54693636e0"></script>
+  <script defer src="press/review.js?v=0ec5ac0ce06b"></script>
+  <script defer src="press/studio.js?v=9d5609a2d77f"></script>
 </head>
 <body>
   <nav id="modes" aria-label="审阅方式">
@@ -51,7 +52,7 @@
     <button id="blank" title="纸张、纸纹和裁切轮廓" aria-pressed="false">白样</button>
     <button id="base" title="保留纸张和底图，移除编辑文字" aria-pressed="false">底图</button>
     <button id="type" title="只将透明文字印版印在纯白纸上" aria-pressed="false">白纸试印</button>
-    <button id="compare" aria-pressed="false">对样</button>
+    <button id="compare" title="逐版对照改版前的旧样和当前稿" aria-pressed="false">新旧对样</button>
     <button id="recheck" aria-pressed="false">复校</button>
     <button id="approve" title="查看定稿记录">定稿</button>
   </nav>
@@ -74,6 +75,10 @@
     <button id="notes" aria-label="校对单" title="校对单"><svg viewBox="0 0 24 24"><path d="M5 3h14v18H5zM8 8h8m-8 4h8m-8 4h5"/></svg><sup hidden></sup></button>
   </nav>
   <div id="comparison" class="strip" hidden>
+    <select id="baseline" aria-label="对照版本" hidden>
+      <option value="archive">改版前</option>
+      <option value="desk">当前书桌</option>
+    </select>
     <button data-layout="pair">并排</button>
     <button data-layout="overlay">叠印</button>
     <button data-layout="difference" title="深色显示像素差异">差异</button>

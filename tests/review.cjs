@@ -20,6 +20,20 @@ async function live(page){
     await page.goto(String(line).trim().split(' ').at(-1));
     await page.waitForSelector('#sheet.ready');
     await page.click('#prints [data-print="postcards.lake.back"]');
+    await page.click('#compare');
+    await page.waitForSelector('.sample[data-commit]');
+    // On the preview server, block one uncached image. Never silently
+    // substitute a second current copy when an archive file is missing.
+    await page.route('**/press/history/9e43fb8/note.front.webp',route=>route.abort(),{times:1});
+    await page.selectOption('#page','note.front');
+    await page.waitForFunction(()=>document.querySelector('#stage').innerText.includes('旧书桌样张未载入'));
+    assert.equal(await page.locator('.sample').count(),0);
+    await page.selectOption('#page','postcards.lake.back');
+    await page.waitForSelector('.sample[data-commit]');
+    await page.selectOption('#baseline','desk');
+    await page.waitForSelector('.sample:not([data-commit])');
+    assert.match(await page.locator('figcaption').first().innerText(),/当前书桌/);
+    await page.click('#read');
     await page.click('#pencil');
     const box=await page.locator('#stage .piece').boundingBox();
     await page.mouse.move(box.x+box.width*.1,box.y+box.height*.3);
@@ -179,9 +193,45 @@ async function live(page){
     await click('#actual');
     assert.equal(Math.round((await page.locator('.mat').boundingBox()).width),266);
     await click('#compare');await sample();await shot('compare');
+    assert(await page.isHidden('#baseline'));
+    const sources={print:0,desk:0};
     for(const id of await page.locator('#page option').evaluateAll(nodes=>nodes.map(n=>n.value))){
       await select(id);await sample();
+      assert.equal(new URL(page.url()).hash,'#compare/'+id);
+      const [older,newer]=await page.locator('figcaption').allTextContents();
+      assert.match(older,/旧样/);assert.match(newer,/新样/);
+      const source=await page.locator('#stage .sample').evaluate((el,id)=>{
+        const prior=el.proof.imprint,desk=Hall.printPages[id];
+        if(el.dataset.commit!==PressBaseline.commit||el.dataset.commit.slice(0,7)!=='9e43fb8')return;
+        if(prior.snapshot){
+          const face=el.querySelector('img');
+          if(face.naturalWidth&&face.getAttribute('src')===PressBaseline.pages[id].snapshot)return 'desk';
+        }else if(el.original===PressBaseline.originals[id]&&(
+          prior.file?prior.file===PressBaseline.pages[id].file&&prior.file.split('/').pop()!==desk.file.split('/').pop():
+          prior.html!==desk.html&&prior.html===PressBaseline.pages[id].html
+        ))return 'print';
+      },id);
+      assert(source,'Missing or duplicated baseline for '+id);
+      sources[source]++;
+      if(['card.front','map.front','book.bird','note.front','guide.inside','ink.label'].includes(id))await shot('pair-'+id);
     }
+    assert.deepEqual(sources,{print:10,desk:9});
+    await page.reload();await ready();await sample();
+    assert.equal(await page.inputValue('#page'),'book.grid');
+    await click('#next');await sample();
+    assert.equal(new URL(page.url()).hash,'#compare/card.front');
+    await click('#source');
+    assert.match(await page.locator('#detail summary').first().innerText(),/改版前原稿/);
+    await click('#dismiss');
+    await select('map.front');await sample();
+    await click('#source');assert.match(await text('#detail'),/改版前书桌/);
+    await click('#dismiss');
+    await page.setViewportSize({width:390,height:844});
+    await page.waitForTimeout(260);await sample();
+    const [upper,lower]=await page.locator('#stage figure').evaluateAll(nodes=>nodes.map(n=>n.getBoundingClientRect().top));
+    assert(upper<lower);await shot('mobile-compare');
+    await page.setViewportSize({width:1152,height:720});
+    await page.waitForTimeout(260);await sample();
     await select('postcards.lake.back');await sample();
     await click('button[data-layout=overlay]');await sample();
     assert(await page.isVisible('#blend'));
