@@ -107,8 +107,19 @@ async function annotations(url,book){
   assert.ok(error);
   assert.deepEqual(latest,sheet);
   assert.equal((await fetch(url.origin+'/.hall-proof/notes.json')).status,404);
+  const baseline=api+'?baseline='+marker.revision;
+  assert.deepEqual(await fetch(baseline).then(r=>r.json()),book.pages);
+  assert.equal((await fetch(baseline,{headers:{Origin:'https://example.org'}})).status,403);
+  assert.equal(await fetch(api+'?baseline=0000000000000000').then(r=>r.json()),null);
+  for(const ids of [['notes.first'],['missing'],[],['notes.inside','notes.inside']]){
+    assert.equal((await save({...sheet,approved:{revision:book.revision,ids}})).status,400);
+  }
+  const valid={revision:book.revision,ids:['notes.inside']};
+  const partial=await (await save({...sheet,approved:valid})).json();
+  assert.deepEqual(partial.approved,valid);
+  assert.match(cli('--notes'),/已定稿 1\/2/);
   assert.match(cli('--notes'),/#1 · 待处理 · 湖边来信.*\n.*左上.*\n.*标点压线/);
-  return sheet;
+  return partial;
 }
 async function run(){
   fixture();
@@ -163,6 +174,9 @@ async function run(){
     put('publishing/shared/identity.json',{...book.shared,email:'letters@example.org',company:'Ink & Paper',name:'<Editor>'});
     current=await (await revision(book.revision)).json();
     assert.ok(current.pages[0].css.endsWith('p{color:black}'));
+    assert.equal(current.originals['notes.first'],get(letter+'first.md'));
+    assert.match(cli('--notes'),/上次定稿已失效/);
+    assert.deepEqual(await fetch(url.origin+'/__press/notes?baseline='+book.revision).then(r=>r.json()),book.pages);
     assert.match(current.pages[0].html,/晨光/);
     assert(!('content' in current.pages[0]));
     assert.deepEqual(await script(),current);
@@ -170,17 +184,24 @@ async function run(){
     assert.equal((await post('save',{book,prints:proofs(book)})).status,405);
     const old={...sheet.notes[0],resolved:true};
     const pin={...old,n:2,kind:'pin',points:[[1,1]],resolved:false,revision:current.revision,text:''};
-    const revised=await fetch(url.origin+'/__press/notes',{method:'PUT',headers:{
+    const update=body=>fetch(url.origin+'/__press/notes',{method:'PUT',headers:{
       Origin:url.origin,'Content-Type':'application/json'
-    },body:JSON.stringify({...sheet,notes:[old,pin]})});
+    },body:JSON.stringify(body)});
+    assert.equal((await update({...sheet,notes:[old,pin]})).status,400);
+    const revised=await update({version:sheet.version,notes:[old,pin]});
     assert.equal(revised.status,200);
-    assert.notEqual((await revised.json()).version,sheet.version);
+    const latest=await revised.json();
+    assert.notEqual(latest.version,sheet.version);
     const report=cli('--notes');
     assert.match(report,/#1 · 已处理/);
     assert.match(report,/（旧稿）/);
     assert.match(report,/#2 · 待处理/);
     assert.match(report,/右下/);
     assert.ok(report.includes(current.revision));
+    const signed=await update({...latest,notes:[old,{...pin,resolved:true}],
+      approved:{revision:current.revision,ids:current.pages.map(p=>p.id)}});
+    assert.equal(signed.status,200);
+    assert.match(cli('--notes'),/已定稿 2\/2/);
     assert.equal(get(letter+'first.md'),'# 晨光\n\n**第一封信**');
     assert.equal(get('index.html'),home);
     for(const f of ['publishing/catalog.js','publishing/imprints.js','publishing/prints',current.shared.vcard])

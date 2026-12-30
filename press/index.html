@@ -7,9 +7,10 @@
   <meta name="robots" content="noindex,nofollow,noarchive">
   <meta name="referrer" content="no-referrer">
   <meta name="theme-color" content="#203528">
-  <title>雾岛出版社 · 整张校样</title>
+  <title>雾岛出版社 · 审阅室</title>
   <link rel="icon" href="art/mark.svg">
   <link rel="stylesheet" href="press/studio.css?v=3b3872b4682f">
+  <link rel="stylesheet" href="press/review.css?v=7cc5f23718ad">
   <script defer src="core/entity.js?v=4a6c950c65b8"></script>
   <script defer src="core/art.js?v=c29b953bca40"></script>
   <script defer src="core/page.js?v=c7fb383e5a9e"></script>
@@ -22,14 +23,25 @@
   <script defer src="entities/card/paper.js?v=781feaf2d691"></script>
   <script defer src="entities/ticket/paper.js?v=d9edd2a07643"></script>
   <script defer src="entities/postcards/paper.js?v=5dfefbc78569"></script>
-  <script defer src="publishing/catalog.js?v=86e7a9a6223e"></script>
+  <script defer src="publishing/catalog.js?v=c8e4d09748a8"></script>
+  <script defer src="publishing/imprints.js?v=c8b983234939"></script>
   <script defer src="publishing/printer.js?v=b7808616a750"></script>
-  <script defer src="press/proof.js?v=b514ab6054fd"></script>
-  <script defer src="press/preview.js?v=7031104b946d"></script>
-  <script defer src="press/notes.js?v=027911de6603"></script>
-  <script defer src="press/studio.js?v=018c42f673a2"></script>
+  <script defer src="press/proof.js?v=4a7c24f40f67"></script>
+  <script defer src="press/preview.js?v=3a3b91934ee8"></script>
+  <script defer src="press/notes.js?v=6240ec8e221c"></script>
+  <script defer src="press/editions.js?v=b667cbffbd30"></script>
+  <script defer src="press/inspection.js?v=bb32eae1a294"></script>
+  <script defer src="press/review.js?v=4d5bca4b947a"></script>
+  <script defer src="press/studio.js?v=59f3a1475f6e"></script>
 </head>
 <body>
+  <nav id="modes" aria-label="审阅方式">
+    <button id="overview" aria-pressed="true">整张</button>
+    <button id="read" aria-pressed="false">清样</button>
+    <button id="compare" aria-pressed="false">对样</button>
+    <button id="recheck" aria-pressed="false">复校</button>
+    <button id="approve" title="查看定稿记录">定稿</button>
+  </nav>
   <main aria-label="印刷校样">
     <div id="sheet">
       <i class="register tl"></i><i class="register tr"></i><i class="register bl"></i><i class="register br"></i>
@@ -37,14 +49,42 @@
       <div id="prints"></div>
       <footer><i class="control-strip"></i><span id="count"></span><i class="control-strip gray"></i></footer>
     </div>
+    <div id="stage" hidden></div>
   </main>
-  <nav aria-label="查看校样">
+  <nav id="zoom" aria-label="查看校样">
     <button id="less" title="缩小" aria-label="缩小">−</button>
-    <button id="fit" title="查看整张校样">整张</button>
+    <button id="fit" title="适应窗口">适应</button>
+    <button id="actual" title="一纸面像素对应一屏幕 CSS 像素">1:1</button>
     <button id="more" title="放大" aria-label="放大">＋</button>
     <button id="grid" title="查看文字与链接范围" aria-label="辅助线" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M8 3v18M16 3v18M3 8h18M3 16h18"/></svg></button>
     <button id="pencil" title="红笔校对" aria-label="红笔校对" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 21l5-1L21 7l-4-4L4 16zM4 16l4 4M14 6l4 4"/></svg></button>
     <button id="notes" aria-label="校对单" title="校对单"><svg viewBox="0 0 24 24"><path d="M5 3h14v18H5zM8 8h8m-8 4h8m-8 4h5"/></svg><sup hidden></sup></button>
+  </nav>
+  <div id="comparison" class="strip" hidden>
+    <button data-layout="pair">并排</button>
+    <button data-layout="overlay">叠印</button>
+    <button data-layout="difference" title="深色显示像素差异">差异</button>
+    <button data-layout="alternate">切换</button>
+    <input type="range" id="blend" min="0" max="100" value="50" aria-label="新样不透明度" hidden>
+    <button id="swap" hidden>看旧样</button>
+  </div>
+  <section id="correction" class="strip" aria-label="当前批注" hidden>
+    <button id="prior" aria-label="上一条批注">‹</button>
+    <button id="feedback"></button>
+    <button id="following" aria-label="下一条批注">›</button>
+    <button id="resolve">复校通过</button>
+  </section>
+  <aside id="inspector" hidden>
+    <header><strong id="panelTitle"></strong><button id="dismiss" aria-label="收起侧栏">×</button></header>
+    <div id="detail"></div>
+  </aside>
+  <nav id="pages" aria-label="翻阅印品" hidden>
+    <button id="prev" aria-label="上一版">‹</button>
+    <select id="page" aria-label="选择版面"></select>
+    <button id="next" aria-label="下一版">›</button>
+    <button id="turn">翻面</button>
+    <button id="source" aria-pressed="false">原稿</button>
+    <button id="annotations" aria-pressed="false">批注</button>
   </nav>
   <div id="tools" hidden aria-label="校对标记">
     <button data-kind="circle">圈选</button><button data-kind="underline">划线</button>

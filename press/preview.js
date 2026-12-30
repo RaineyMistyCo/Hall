@@ -26,6 +26,7 @@
   }
   async function place(button,page,run){
     const proof=run.proof(page.id);
+    button.proof=proof;
     const fragments=run.fragments(page.id);
     const width=page.width,height=proof.previewHeight;
     const paper=fragments.length===1&&fragments[0].paper;
@@ -58,7 +59,7 @@
     const root=document.createDocumentFragment(),pending=[],errors=[];
     const run=new ProofRun(book,previous);
     const pages=new Map(run.pages);
-    const old=new Map([...document.querySelectorAll('.piece')].map(b=>[b.dataset.print,b]));
+    const old=new Map([...document.querySelectorAll('#prints .piece')].map(b=>[b.dataset.print,b]));
     const copies=[];
     let n=0;
     function mount(parent,id){
@@ -77,7 +78,7 @@
       const label=String(++n).padStart(2,'0')+'　'+page.title;
       b.dataset.label=label;
       const existing=old.get(id);
-      if(existing&&!existing.classList.contains('error')&&run.unchanged(id)){
+      if(existing&&!page.responsive&&!existing.classList.contains('error')&&run.unchanged(id)){
         copies.push(()=>{existing.dataset.label=label;b.replaceWith(existing);});
       }else pending.push(place(b,page,run).catch(error=>{
         b.classList.add('error');b.title=page.title+' · '+error.message;
@@ -106,4 +107,15 @@
     return errors;
   }
   window.PressProof=arrange;
+  window.PressSample=async(pages,id)=>{
+    const run=new ProofRun({pages});
+    const sample=document.createElement('div');
+    sample.className='sample';
+    try{
+      const page=run.pages.get(id);
+      if(!page)throw Error('没有对应的旧版');
+      await place(sample,page,run);
+      return sample;
+    }finally{await run.dispose();}
+  };
 })();

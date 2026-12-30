@@ -379,7 +379,7 @@
   },
   "tests": {
     "status": "preserve",
-    "version": "2.8.0",
+    "version": "2.9.0",
     "files": {
       "tests/assets.cjs": "9938c03d03ca967520c067a78b1c7c5ac7c3692e9b14c09fe3985b3c2be32a2b",
       "tests/behaviors.cjs": "f9bd9dc0f6b48257533b6977deae1d353eac88206e3ddeaf93c1ab09891c6cdf",
@@ -403,10 +403,11 @@
       "tests/pages.cjs": "25dd2e18484c778bb71160579f96051e17837a362fbd56f990627fa16ab82d91",
       "tests/pencil.cjs": "0c5a5a8ed0bf24f0878c850fd72f260a598ffa0a8a7e9e0153326fd877832398",
       "tests/press.cjs": "6985a5bdf0dbd9b50afa7556e7d3642c1417423d1024afa24f8f98046764d68c",
-      "tests/printing.cjs": "6e0907c2ba9fe9a09b36d1d1c8a73a1a7b16fbca6bfebe572e62201a4d3844c0",
+      "tests/printing.cjs": "62dee690c989c717fadd5f964831543e929409cc5f61c9625982ee9f90d23339",
       "tests/relations.cjs": "840497ee4fc18fc6265637d1e461849c64634f0a94f1c89ad73ce56dd8e1fdec",
+      "tests/review.cjs": "e5d34564d1d7f5cfc6d07715913d13767fa2d351b7d293c70033eeea2cf086a2",
       "tests/stamp.cjs": "37cf50a46604967d4384e99d86216aa8276c7d83ecd0fb12307cf474e5e8519b",
-      "tests/studio.cjs": "485100e466efd570ea479fa20186a0a6522fedb4c967d643b68d7cce503e24cf",
+      "tests/studio.cjs": "a0d3e017ce19765262215c7d4c981d2741580555a60f90345244ce135b213529",
       "tests/surfaces.cjs": "865bf8098699d74230c70e9ddcc7b691eb302949fd6cd51d1162ff3953aab1f2",
       "tests/tools.cjs": "74bc42e4901899ef7972da8e3c710e1fd806c3d7e73559e36df7d28a14e6a055"
     }
@@ -505,26 +506,30 @@
   },
   "publishing": {
     "status": "preserve",
-    "version": "2.8.0",
+    "version": "2.9.0",
     "files": {
-      "publishing/build.cjs": "65c22bd66463246ffa9b3d7ec91d9567550deb7bd17bbc1badbac95945687ddf",
-      "publishing/cli/loopback.cjs": "f983310aea244f38e9d9623fbef8090235fd56fd15f83e0b4f6eb1edb90cc8e8",
-      "publishing/cli/notes.cjs": "c8caeccdc975c954d92c9b2bbf1e5d283a06ad6c4f9b39e6392cc00ace1f3cf3",
+      "publishing/build.cjs": "3c4ead4771b52aceb7a97f9a9401e55c60c844c0eaa4564a4f22c6d919ad9cf5",
+      "publishing/cli/loopback.cjs": "6c0e19ae80c8b3946e5b33c570e21209ba8b9589d72101bd77e5592ee5fab1b1",
+      "publishing/cli/notes.cjs": "c9ff91e9d559a451419fe6a96aeaa489fc682efe190a55f92273a06a13169a50",
       "publishing/printer.js": "b7808616a750729adf9a8a14bbaf7ba8eee4668bd05a5e4f07530574d07985fa",
       "publishing/typeset.js": "65e180ec69afbefaa72caa2baa718926e74e7797644afd37b5af66c0cf4b46f0"
     }
   },
   "press": {
     "status": "preserve",
-    "version": "2.8.0",
+    "version": "2.9.0",
     "files": {
       "press/atelier.png": "367bacb93968ad75c57ee3d5edf6d1f66760a499071e41750f7505f71bc4b063",
-      "press/index.html": "87ebcc982c363fe35a5fc7bed5aed366712cc2cfe5978003b5d60d78a0dcc953",
-      "press/notes.js": "027911de6603573dbb4e40230bc8399de4a64032f2edfbc51bc7fed2087884be",
-      "press/preview.js": "7031104b946d969364e1ed8e949f2636e3ecc1e8d68c674a76f44611669a2c95",
-      "press/proof.js": "b514ab6054fda0072bcd9b1b2d51f91382db75ca5771a4ad52edb49e5e2b3c05",
+      "press/editions.js": "b667cbffbd30d695525c34c174e5862f68f74541146012a298583b2ae1ecbcd1",
+      "press/index.html": "6af64461d367c26082714d0f07e9ce19585edb4789cdccfd106699a631dd2cbf",
+      "press/inspection.js": "bb32eae1a29460c8a62061b30e1fe486d0aa5eb23c0ef8d058ac0df7eda1825d",
+      "press/notes.js": "6240ec8e221c15b41791e071a04004b2775dca5dd3f2091880fffc64ee1d5867",
+      "press/preview.js": "3a3b91934ee857687838341781ac907d327922d84900e3ca266207849532446c",
+      "press/proof.js": "4a7c24f40f6747a54e840a629c212cd293eff2803e7b41d565351fc022f0c2ab",
+      "press/review.css": "7cc5f23718adfca3c0787efe091f2b1761d9cdb07a604430bb052b048527f8a0",
+      "press/review.js": "4d5bca4b947ad0737e8fdab972ecc5ec63883ba68e7bdd026a8286b547c3ee83",
       "press/studio.css": "3b3872b4682fb8d6cbe6d5863b0f40d6187588e4a5ec6a3e7f8933c7903cd83c",
-      "press/studio.js": "018c42f673a2a00c4e8e0c2d0f913f07bcefe72aabd7adae645d2bfc7228f70e"
+      "press/studio.js": "59f3a1475f6ea7c5e95a875ef9c8306ce716a5e9d4b358e8c5a1d5854546a44c"
     }
   },
   "core/print": {

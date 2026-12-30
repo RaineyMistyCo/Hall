@@ -34,12 +34,14 @@ assert.equal(compose(east,book).html,typeset);
 assert.equal(compose(west,book).html,previous.html);
 
 const read=file=>fs.readFileSync(path.resolve(__dirname,'..',file),'utf8');
-assert.doesNotMatch(read('press/index.html'),/publishing\/(?:typeset|imprints)\.js/);
+assert.doesNotMatch(read('press/index.html'),/publishing\/typeset\.js/);
+assert.match(read('press/index.html'),/publishing\/imprints\.js/,'comparison reads the desk edition');
 assert.doesNotMatch(read('publishing/shared/style.css'),/\.(?:itinerary|calling|contacts|identity|visas|express|fare|letter)\b/);
 assert.doesNotMatch(read('publishing/typeset.js'),/\b(?:itinerary|calling|contacts|identity|visas|express|fare|letter)\b/);
-for(const file of ['press/index.html','press/studio.js','press/preview.js','press/proof.js']){
+for(const file of ['press/index.html','press/studio.js','press/preview.js','press/proof.js',
+  'press/review.js','press/inspection.js','press/editions.js']){
   const source=read(file);
-  assert.doesNotMatch(source,/<\s*(?:input|textarea)\b|["'\x60](?:input|textarea)["'\x60]|\bcontenteditable\b/i,file+' has editable fields');
+  assert.doesNotMatch(source,/<\s*(?:input\b(?! type="range" id="blend")|textarea\b)|["'\x60](?:input|textarea)["'\x60]|\bcontenteditable\b/i,file+' has editable fields');
   assert.doesNotMatch(source,/\b(?:localStorage|PressSave|POST)\b/i,file+' can persist edits');
 }
 

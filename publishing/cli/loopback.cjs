@@ -59,7 +59,10 @@ function serve({catalog,bundle,parse,savePrint,port=0}){
         if(preview && route==='/__press/notes'){
           const notes=require('./notes.cjs');
           if(req.headers.origin!==undefined && req.headers.origin!==origin)return send(403,{error:'Forbidden'});
-          if(req.method==='GET')return send(200,notes.read());
+          if(req.method==='GET'){
+            const revision=new URL(req.url,origin).searchParams.get('baseline');
+            return send(200,revision===null?notes.read():notes.baseline(revision));
+          }
           if(req.method!=='PUT')return send(405,{error:'Only GET and PUT allowed'});
           if(req.headers.origin!==origin)return send(403,{error:'Forbidden'});
           if(req.headers['content-type']!=='application/json')return send(415,{error:'Expected application/json'});

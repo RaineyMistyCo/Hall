@@ -66,7 +66,7 @@ function loadTemplate(file){
 
 // Each entity declares its own manuscripts and printable areas.
 function catalog(){
-  const pages=[],ids=new Set(),owned=new Set();
+  const pages=[],originals={},ids=new Set(),owned=new Set();
   const shared=parse(read(identity),identity),base=stylesheet(read(style),style);
   const compose=loadTemplate('publishing/typeset.js');
   contact(shared);
@@ -86,7 +86,9 @@ function catalog(){
       const source=sourcePath(p);
       expect(!owned.has(source),'Duplicate content path '+source);
       owned.add(source);
-      const content=source.endsWith('.json')?parse(read(source),source):read(source);
+      const raw=read(source);
+      originals[p.id]=raw;
+      const content=source.endsWith('.json')?parse(raw,source):raw;
       const template=layoutFile(directory,p.template||p.layout,'cjs');
       const css=layoutFile(directory,p.layout,'css');
       const override=p.style?stylesheet(read(stylePath(p)),p.id):'';
@@ -95,7 +97,7 @@ function catalog(){
     }
   }
   expect(pages.length>0,'No page manifests found.');
-  const book={pages,shared};
+  const book={pages,shared,originals};
   return {...book,revision:hash(JSON.stringify(book))};
 }
 function bundle(book){
@@ -103,7 +105,9 @@ function bundle(book){
 }
 
 function signature(book){
-  return hash(JSON.stringify([book.revision,read('publishing/typeset.js'),read('publishing/printer.js')]));
+  // Editorial revisions also track raw copy. Only rendered inputs affect plates.
+  const rendered=hash(JSON.stringify({pages:book.pages,shared:book.shared}));
+  return hash(JSON.stringify([rendered,read('publishing/typeset.js'),read('publishing/printer.js')]));
 }
 const generated=(id,bytes)=>'publishing/prints/'+id+'.'+hash(bytes)+'.png';
 function contact(person){

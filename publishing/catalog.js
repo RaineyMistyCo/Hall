@@ -222,5 +222,17 @@ globalThis.PressBook = {
     "linkedin": "https://www.linkedin.com/in/tingxu-chen-cs/",
     "vcard": "Tingxu-Chen.vcf"
   },
-  "revision": "0d4f29e6c1ff2508"
+  "originals": {
+    "card.front": "{\n  \"headline\": \"\",\n  \"subtitle\": \"\",\n  \"intro\": \"\"\n}\n",
+    "card.back": "{\n  \"githubLabel\": \"GitHub\",\n  \"linkedinLabel\": \"LinkedIn\",\n  \"downloadLabel\": \"保存联系人\",\n  \"additionalLinks\": []\n}\n",
+    "guide.inside": "{\n  \"title\": \"书桌导览\",\n  \"intro\": \"初次来访，可以先翻开护照。想保存联系方式，就把名片翻过来。\\n\\n拖动物件，给自己腾块空地。双指可以转动物件，鼠标滚轮也可以。\\n\\n拿起铅笔，在纸上写几笔。点空桌面放下。收拾好以后，打开抽屉就能保存布局。\",\n  \"closing\": \"请随意翻阅。\",\n  \"directory\": \"ISLAND INDEX\",\n  \"destinations\": [\n    {\"site\": \"profile\", \"title\": \"Profile\", \"object\": \"护照\", \"label\": \"个人档案\"},\n    {\"site\": \"museum\", \"title\": \"Museum\", \"object\": \"山城列车\", \"label\": \"私人馆藏\"},\n    {\"site\": \"world\", \"title\": \"World\", \"object\": \"雾中湖\", \"label\": \"万象之书\"},\n    {\"site\": \"guest\", \"title\": \"Guest\", \"object\": \"风车明信片\", \"label\": \"风车岛\"},\n    {\"site\": \"play\", \"title\": \"Play\", \"object\": \"车票\", \"label\": \"游戏室\"},\n    {\"site\": \"contact\", \"title\": \"Contact\", \"object\": \"名片\", \"label\": \"写一封信\"}\n  ]\n}\n",
+    "passport.identity": "{\n  \"heading\": \"护 照\",\n  \"series\": \"PASSPORT\",\n  \"number\": \"RM 00001\",\n  \"surnameLabel\": \"姓 / Surname\",\n  \"givenLabel\": \"名 / Given names\",\n  \"aliasLabel\": \"创作名 / Alias\",\n  \"signatureLabel\": \"持照人签名 / Signature\",\n  \"profile\": {\n    \"label\": \"翻阅个人档案 · Profile\",\n    \"title\": \"个人档案\",\n    \"text\": \"Profile  ↗\"\n  },\n  \"lines\": [\n    \"P<RM<CHEN<<TINGXU<<<<<<<\",\n    \"RM00001<<RAINEY<MISTY<<<\"\n  ]\n}\n",
+    "passport.visas": "{\n  \"heading\": \"签 注    VISAS\",\n  \"folio\": \"01\",\n  \"body\": \"\"\n}\n",
+    "postcards.train.back": "# 山城来信\n\n铁轨越过山谷，\\\n沿途的作品都收在馆里。\n\n[进入馆藏](museum)\n",
+    "postcards.lake.back": "# 雾中的湖\n\n翻开《万象之书》，\\\n从王都西门外\\\n走进这个世界。\n\n[翻开万象之书](world)\n",
+    "postcards.mill.back": "# 风车岛\n\n沿着小路走过桥，\\\n去看看海上的风车。\n\n[登岛](guest)\n",
+    "ticket.front": "{\n  \"title\": \"PLAY EXPRESS\",\n  \"subtitle\": \"ONE WAY   ·   001\"\n}\n",
+    "ticket.back": "{\n  \"line\": \"Railway\",\n  \"title\": \"Hall → Play\",\n  \"subtitle\": \"单程 · No. 001\",\n  \"go\": \"前往游戏室\"\n}\n"
+  },
+  "revision": "dabb54caa2685f0f"
 };

@@ -1,0 +1,146 @@
+// Run on an isolated browser profile. Never save to the author's live proof sheet.
+'use strict';
+const {chromium}=require('playwright');
+const path=require('node:path');
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const {spawn}=require('node:child_process');
+const {once}=require('node:events');
+const os=require('node:os');
+async function live(page){
+  const root=fs.mkdtempSync(path.join(os.tmpdir(),'hall-review-'));
+  const cwd=path.join(root,'Hall');
+  let server,exit;
+  try{
+    for(const dir of ['core','press','publishing','entities','art','marks'])
+      fs.cpSync(dir,path.join(cwd,dir),{recursive:true});
+    server=spawn(process.execPath,['publishing/build.cjs','--preview'],{cwd,windowsHide:true});
+    exit=once(server,'exit');
+    const [line]=await Promise.race([once(server.stdout,'data'),exit.then(()=>{throw Error('preview exited');})]);
+    await page.goto(String(line).trim().split(' ').at(-1));
+    await page.waitForSelector('#sheet.ready');
+    await page.click('#prints [data-print="postcards.lake.back"]');
+    await page.click('#pencil');
+    const box=await page.locator('#stage .piece').boundingBox();
+    await page.mouse.move(box.x+box.width*.1,box.y+box.height*.3);
+    await page.mouse.down();
+    await page.mouse.move(box.x+box.width*.65,box.y+box.height*.46);
+    await page.mouse.up();
+    await page.fill('#entries textarea','核对标题');
+    await page.click('#entries .primary');
+    await page.waitForFunction(()=>!document.querySelector('#slip').open||document.querySelector('#info').innerText.includes('没有保存'));
+    assert(!await page.isVisible('#slip'),await page.innerText('#info'));
+    await page.waitForSelector('#stage .badge');
+    const file=path.join(cwd,'entities/postcards/pages/lake.md');
+    fs.writeFileSync(file,fs.readFileSync(file,'utf8').replace('雾中的湖','晨雾里的湖'));
+    await page.click('#source');
+    await page.waitForFunction(()=>document.querySelector('#detail').innerText.includes('晨雾里的湖'));
+    await page.reload();await page.waitForSelector('#sheet.ready');
+    await page.click('#recheck');await page.click('.entry .locate');
+    await page.waitForSelector('.sample');await page.click('#source');
+    assert.match(await page.innerText('#detail ins'),/晨雾/);
+    await page.click('#resolve');
+    await page.waitForFunction(()=>document.querySelector('#resolve').textContent==='重新打开');
+    await page.click('#approve');await page.click('#entries .primary');
+    await page.waitForFunction(()=>document.querySelector('#approve').textContent==='已定稿');
+    const sheet=JSON.parse(fs.readFileSync(path.join(root,'.hall-proof','notes.json'),'utf8'));
+    assert.equal(sheet.approved.ids.length,10);
+    assert.equal(sheet.notes[0].kind,'circle');
+    assert.notEqual(sheet.approved.revision,sheet.notes[0].revision);
+  }finally{
+    if(server&&server.exitCode===null)server.kill();
+    await exit;
+    if(path.dirname(root)===path.resolve(os.tmpdir())&&path.basename(root).startsWith('hall-review-'))
+      fs.rmSync(root,{recursive:true,force:true,maxRetries:3});
+  }
+}
+(async()=>{
+  const browser=await chromium.launch({channel:'msedge'});
+  try{
+    const page=await browser.newPage({viewport:{width:1152,height:720}});
+    page.setDefaultTimeout(4500);
+    const errors=[];
+    page.on('pageerror',error=>{errors.push(error.message);console.error(error);});
+    const shot=async name=>{
+      if(process.env.REVIEW_SHOTS)await page.screenshot({path:path.join(process.env.REVIEW_SHOTS,name+'.png')});
+    };
+    const click=selector=>page.locator(selector).click();
+    const select=id=>page.selectOption('#page',id);
+    const text=id=>page.locator(id).innerText();
+    const ready=()=>page.waitForSelector('#sheet.ready');
+    const sample=()=>page.waitForSelector('.sample');
+    await page.goto(path.resolve('press/index.html'));await ready();
+    assert.equal(await page.locator('#prints .piece').count(),10);
+    await shot('sheet');
+    await click('#prints [data-print="card.front"]');
+    await click('#turn');
+    assert.equal(await page.inputValue('#page'),'card.back');
+    await click('#source');
+    await shot('copy');
+    assert.match(await text('#detail'),/GitHub/);
+    await click('#grid');
+    await click('#detail button:first-of-type');
+    assert(await page.isVisible('.area.chosen'));
+    await shot('grid');
+    await click('#dismiss');
+    await select('passport.identity');
+    assert.equal(await page.locator('.spread .piece').count(),2);
+    await shot('passport');
+    await click('#turn');
+    await page.waitForFunction(()=>document.querySelector('.mat img')?.naturalWidth);
+    await click('#turn');
+    await select('postcards.lake.back');
+    await click('#turn');assert(await page.isVisible('.mat>canvas'));await click('#turn');
+    await click('#actual');
+    assert.equal(Math.round((await page.locator('.mat').boundingBox()).width),266);
+    await click('#compare');await sample();await shot('compare');
+    for(const id of await page.locator('#page option').evaluateAll(nodes=>nodes.map(n=>n.value))){
+      await select(id);await sample();
+    }
+    await select('postcards.lake.back');await sample();
+    await click('button[data-layout=overlay]');await sample();
+    assert(await page.isVisible('#blend'));
+    await click('button[data-layout=difference]');await sample();await shot('diff');
+    await click('button[data-layout=alternate]');await page.waitForSelector('.sample',{state:'attached'});
+    await click('#swap');
+    assert(!await page.isVisible('#stage .piece'));
+    await click('#read');
+    await click('#pencil');
+    await click('#stage .piece');
+    await page.fill('#entries textarea','标题下移 3 像素');
+    await click('#entries .primary');
+    await page.waitForSelector('#slip',{state:'hidden'});
+    await page.waitForSelector('#stage .badge');
+    await click('#approve');
+    assert(await page.isDisabled('#entries .primary'));await click('#close');
+    // A revised layout should not replace either the desk or the pinned sample.
+    const catalog=fs.readFileSync('publishing/catalog.js','utf8');
+    await page.route('**/publishing/catalog.js*',route=>route.fulfill({contentType:'text/javascript',
+      body:catalog.replaceAll('雾中的湖','晨雾里的湖')+'\nPressBook.revision="0123456789abcdef";'}));
+    await page.reload();await ready();
+    await click('#recheck');await click('.entry .locate');await sample();
+    assert.match(await text('#feedback'),/标题下移/);
+    await shot('recheck');
+    await click('#source');
+    assert.match(await text('#detail ins'),/晨雾/);
+    await click('#source');
+    await click('button[data-layout=difference]');await sample();await shot('changes');
+    await click('button[data-layout=pair]');await sample();
+    await click('#feedback');
+    await click('#resolve');
+    assert.equal(await text('#resolve'),'重新打开');
+    await click('#approve');await shot('approve');
+    await click('#entries .primary');
+    assert.equal(await text('#approve'),'已定稿');
+    await page.setViewportSize({width:390,height:844});
+    await click('#fit');await shot('mobile');
+    await click('#read');await click('#source');await shot('mobilecopy');
+    await click('#overview');await shot('mobilesheet');
+    await page.unrouteAll();
+    await page.reload();await ready();
+    await click('#approve');assert.match(await text('#entries'),/重新确认/);
+    await live(page);
+    assert.deepEqual(errors,[]);
+    console.log('Press review OK: sheet, reading, guides, originals, imprints, annotation snapshots and approval.');
+  }finally{await browser.close();}
+})();

@@ -26,12 +26,21 @@
       if(!this.proofs.has(id)){
         const manuscript=this.pages.get(id);
         if(!manuscript)throw Error('缺少版面 '+id);
-        const proof=PressPrinter.layout(manuscript);
+        // A finished bitmap must never be re-typeset from the current copy.
+        const proof=manuscript.file?
+          {imprint:manuscript,previewHeight:manuscript.height,issues:[],regions:[]}:
+          PressPrinter.layout(manuscript);
         this.proofs.set(id,{...proof,page:new H.Page(id,proof.imprint)});
       }
       return this.proofs.get(id);
     }
     ink(id){
+      const file=this.pages.get(id)?.file;
+      if(file){
+        const image=new Image();
+        image.src=file;
+        return image.decode().then(()=>image);
+      }
       if(!this.inks.has(id))this.inks.set(id,PressPrinter.raster(this.proof(id)));
       return this.inks.get(id);
     }

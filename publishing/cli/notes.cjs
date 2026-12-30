@@ -3,7 +3,7 @@
 'use strict';
 const fs=require('node:fs');
 const path=require('node:path');
-const {randomBytes}=require('node:crypto');
+const {randomBytes,createHash}=require('node:crypto');
 const directory=path.resolve(__dirname,'../../../.hall-proof');
 const file=path.join(directory,'notes.json');
 const pending=path.join(directory,'notes.tmp');
@@ -15,7 +15,8 @@ function fields(value,keys){
     && Object.keys(value).length===keys.length && keys.every(k=>Object.hasOwn(value,k));
 }
 function validate(sheet){
-  expect(fields(sheet,['version','notes']) && typeof sheet.version==='string'
+  const signed=fields(sheet,['version','notes','approved']);
+  expect((signed||fields(sheet,['version','notes'])) && typeof sheet.version==='string'
     && /^(?:0|[a-f0-9]{32})$/.test(sheet.version),'校对单版本格式错误');
   expect(Array.isArray(sheet.notes) && sheet.notes.length<=1000,'校对单最多容纳 1000 条批注');
   const numbers=new Set();
@@ -33,7 +34,29 @@ function validate(sheet){
     expect(typeof text==='string' && text.length<=1000 && [...text].length<=500
       && !/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F-\x9F]/.test(text),'备注最多 500 字，不能含控制字符');
   }
+  if(signed){
+    const a=sheet.approved;
+    expect(fields(a,['revision','ids']) && typeof a.revision==='string' && /^[a-f0-9]{16}$/.test(a.revision)
+      && Array.isArray(a.ids) && a.ids.length>0 && a.ids.every(id=>typeof id==='string')
+      && new Set(a.ids).size===a.ids.length,'定稿记录无效');
+  }
   return sheet;
+}
+// Save only server-generated layouts. A client may name a revision, never supply its HTML.
+function archive(revision){
+  expect(typeof revision==='string' && /^[a-f0-9]{16}$/.test(revision),'无效的校样版本');
+  const name=path.join(directory,revision+'.json');
+  const stat=fs.lstatSync(name,{throwIfNoEntry:false});
+  if(!stat)return null;
+  expect(stat.isFile(),'校样无效');
+  const {pages,shared,originals}=JSON.parse(fs.readFileSync(name,'utf8'));
+  const source={pages,shared,originals};
+  expect(createHash('sha256').update(JSON.stringify(source)).digest('hex').slice(0,16)===revision,'旧样已改动');
+  return source;
+}
+function baseline(revision){
+  if(!read().notes.some(note=>note.revision===revision))return null;
+  return archive(revision)?.pages||null;
 }
 function read(){
   const folder=fs.lstatSync(directory,{throwIfNoEntry:false});
@@ -65,8 +88,17 @@ function save(input,book){
       expect(pages.has(note.id) && note.revision===book.revision,'请在当前书稿的印版上新增批注');
     }
     const next={version:randomBytes(16).toString('hex'),notes:sheet.notes};
+    if(sheet.approved){
+      const {revision,ids}=sheet.approved;
+      expect(revision===book.revision && ids.every(id=>pages.has(id)),'稿件已变更，请重新审阅');
+      expect(!sheet.notes.some(n=>!n.resolved&&(ids.includes(n.id)||ids.length===pages.size)),'还有未处理的批注');
+      next.approved=sheet.approved;
+    }
     const text=JSON.stringify(next)+'\n';
     expect(Buffer.byteLength(text)<=limit,'校对单超过 2 MiB');
+    if(sheet.notes.some(n=>n.revision===book.revision)&&!archive(book.revision)){
+      fs.writeFileSync(path.join(directory,book.revision+'.json'),JSON.stringify(book),{flag:'wx',mode:0o600});
+    }
     fs.writeFileSync(fd,text);
     fs.closeSync(fd);
     fd=undefined;
@@ -90,10 +122,11 @@ function area(points){
   return zone+' · 距左 '+x.label+' · 距顶 '+y.label;
 }
 function report(book){
-  const {version,notes}=read();
+  const {version,notes,approved}=read();
   const titles=new Map(book.pages.map(p=>[p.id,p.title]));
   const lines=['校对单版本 '+version+' · 当前书稿 '+book.revision,
     '共 '+notes.length+' 条，待处理 '+notes.filter(n=>!n.resolved).length+' 条'];
+  if(approved)lines.push(approved.revision===book.revision?'已定稿 '+approved.ids.length+'/'+book.pages.length+' 版 · '+approved.ids.join('、'):'上次定稿已失效，请复核当前书稿');
   for(const note of notes.sort((a,b)=>a.n-b.n)){
     const {n,id,kind,points,text,revision,resolved}=note;
     lines.push('','#'+n+' · '+(resolved?'已处理':'待处理')+' · '+(titles.get(id)||id)+' ['+id+']',
@@ -102,4 +135,4 @@ function report(book){
   }
   return lines.join('\n');
 }
-module.exports={limit,read,save,report};
+module.exports={limit,read,save,report,baseline};

@@ -5,7 +5,7 @@
   const $=id=>document.getElementById(id);
   const endpoint='/__press/notes',key='hall.proof.notes.1';
   const kinds={circle:'圈选',underline:'划线',pen:'手绘',pin:'批注'};
-  const piece=id=>[...document.querySelectorAll('.piece')].find(b=>b.dataset.print===id);
+  const piece=id=>[...document.querySelectorAll('#prints .piece')].find(b=>b.dataset.print===id);
   const name=note=>piece(note.id)?.getAttribute('aria-label')||note.id;
   const title=note=>'#'+note.n+'　'+name(note)+' · '+kinds[note.kind];
   const add=(parent,tag,text,cls)=>{
@@ -18,7 +18,7 @@
     b.onclick=fn;return b;
   }
   function layer(b,note){
-    const w=b.offsetWidth,h=b.offsetHeight;
+    const w=parseFloat(b.style.width),h=parseFloat(b.style.height);
     const root=add(b,'span','','mark');
     const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
     const path=document.createElementNS(svg.namespaceURI,'path');
@@ -62,7 +62,7 @@
     }).join('\n\n');
   }
 
-  window.ProofNotes=({local,focus,revision})=>{
+  window.ProofNotes=({local,focus,revision,recheck,changed})=>{
     let state={version:'0',notes:[]},kind=null,stroke,saving=false;
     const slip=$('slip'),entries=$('entries'),info=$('info');
     const noteSource=local?'校对单单独保存在本机项目旁，供联调查阅。':'仅存在当前浏览器。复制校对单发给对方即可分享。';
@@ -72,42 +72,65 @@
       for(const note of state.notes){
         if(note.resolved)continue;
         count++;
-        const b=piece(note.id);
-        if(b)layer(b,note);
+        for(const b of document.querySelectorAll('.piece')){
+          if(b.dataset.print===note.id)layer(b,note);
+        }
       }
       const sup=$('notes').querySelector('sup');
       sup.hidden=!count;sup.textContent=count;
+      const approved=signed().length;
+      $('approve').textContent=approved&&approved===document.querySelectorAll('#prints .piece').length?'已定稿':'定稿';
     }
+    function signed(){return state.approved&&state.approved.revision===revision()?state.approved.ids:[];}
     async function load(){
       try{
         if(local){
           const r=await fetch(endpoint,{cache:'no-store'});
           if(!r.ok)throw Error('校对单暂时无法读取');
           state=await r.json();
-        }else state=JSON.parse(localStorage.getItem(key)||'null')||state;
+        }else state=JSON.parse(localStorage.getItem(key)||'null')||{version:'0',notes:[]};
         draw();
+        return true;
       }catch(error){
         $('notice').hidden=false;$('notice').textContent=error.message;
       }
     }
-    async function save(notes){
+    async function save(notes,ids=signed(),capture){
       if(saving)return;
       saving=true;info.textContent='正在记录…';
       try{
-        let next={...state,notes};
+        const pending=notes.filter(n=>!n.resolved);
+        ids=ids.filter(id=>!pending.some(n=>n.id===id||!piece(n.id)));
+        let next={version:state.version,notes};
+        if(ids.length)next.approved={revision:revision(),ids};
         if(local){
           const r=await fetch(endpoint,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(next)});
           const result=await r.json();
           if(r.status===409){
-            state={version:result.version,notes:result.notes};
+            const {error,...current}=result;
+            state=current;
             draw();
             throw Error('另一个窗口已更新校对单。请复制当前批注，关闭后重新核对。');
           }
           if(!r.ok)throw Error(result.error||'写入失败');
           next=result;
-        }else localStorage.setItem(key,JSON.stringify(next));
+        }else{
+          if(capture){
+            try{await PressEditions.remember(capture,piece(capture.id).proof);}
+            catch{
+              $('notice').hidden=false;
+              $('notice').textContent='未能留存旧样，批注仍可单独查看。';
+            }
+          }
+          const current=JSON.parse(localStorage.getItem(key)||'null');
+          if(current&&current.version!==state.version)throw Error('另一个窗口已更新校对单。请重新打开校对单。');
+          next.version=Array.from(crypto.getRandomValues(new Uint32Array(4)),n=>n.toString(16).padStart(8,'0')).join('');
+          localStorage.setItem(key,JSON.stringify(next));
+        }
         state=next;slip.close();draw();
+        changed();
       }catch(error){
+        if(!slip.open)open('校对单');
         info.textContent='没有保存。'+error.message;
         if(local&&error.message.startsWith('另一个窗口'))entries.querySelectorAll('button').forEach(b=>b.disabled=true);
       }finally{saving=false;}
@@ -130,24 +153,26 @@
       }else action(row,'取消',()=>slip.close());
       function commit(resolved){
         const updated={...note,text:text.value.trim(),resolved};
-        save([...others,updated].sort((a,b)=>a.n-b.n));
+        save([...others,updated].sort((a,b)=>a.n-b.n),signed(),existing?null:updated);
       }
       action(row,existing?'保存批注':'留在校样上',()=>commit(note.resolved),'primary');
       text.focus();
     }
-    function list(){
-      open('校对单');
-      if(!state.notes.length)add(entries,'p','点红笔，圈出需要调整的地方。');
+    function list(review=false){
+      open(review?'复校 · 选择批注':'校对单');
+      if(!state.notes.length)add(entries,'p','还没有批注。用红笔标出问题，改稿后就能在这里对照旧样。');
       for(const note of state.notes){
         const row=add(entries,'div','',note.resolved?'entry done':'entry');
         const label=title(note)+(note.resolved?'　已处理':note.revision===revision()?'':'　旧样');
         const locate=action(row,label,()=>{
           slip.close();choose(null);
-          focus(piece(note.id),true);
+          if(review)recheck(note);
+          else focus(piece(note.id),note);
         },'locate');
         if(!piece(note.id))locate.disabled=true;
         add(locate,'span',note.text||'只标位置');
-        action(row,'查看',()=>comment(note,true));
+        if(!review&&piece(note.id))action(row,'复校',()=>{slip.close();choose(null);recheck(note);});
+        action(row,'编辑',()=>comment(note,true));
       }
       if(state.notes.length)action(entries,'复制校对单',async()=>{
         const text=report(state.notes);
@@ -158,6 +183,34 @@
         }
       },'primary');
     }
+    async function approval(id){
+      if(!await load())return;
+      const pages=[...document.querySelectorAll('#prints .piece')];
+      const ids=signed(),all=pages.map(b=>b.dataset.print);
+      const pending=state.notes.filter(n=>!n.resolved);
+      open('定稿 · '+revision().slice(0,7));
+      add(entries,'p','已确认 '+ids.length+' / '+all.length+' 版　·　待处理 '+pending.length+' 条');
+      if(state.approved&&!ids.length)add(entries,'p','书稿已变更，请重新确认。');
+      const ledger=add(entries,'div','','ledger');
+      for(const b of pages){
+        const page=b.dataset.print;
+        const count=pending.filter(n=>n.id===page).length;
+        const row=add(ledger,'div','',page===id?'entry selected':'entry');
+        action(row,b.getAttribute('aria-label'),()=>{slip.close();focus(b);},'locate');
+        const label=b.classList.contains('error')?'出样异常':count?count+' 条待处理':ids.includes(page)?'已定稿':'待确认';
+        add(row,'span',label);
+      }
+      const row=add(entries,'div','','actions');
+      if(id){
+        const done=ids.includes(id);
+        const one=action(row,(done?'撤回':'确认')+'第 '+(all.indexOf(id)+1)+' 版',()=>save(state.notes,done?ids.filter(k=>k!==id):[...ids,id]));
+        one.disabled=!done&&(piece(id).classList.contains('error')||pending.some(n=>n.id===id||!piece(n.id)));
+      }
+      const done=ids.length===all.length;
+      const batch=action(row,done?'撤回整套':'整套定稿',()=>save(state.notes,done?[]:all),'primary');
+      batch.disabled=!done&&(pending.length>0||pages.some(b=>b.classList.contains('error')));
+      info.textContent='改稿后需重新确认。定稿不会付印。'+(local?'':' 记录仅保存在当前浏览器。');
+    }
     function choose(next){
       kind=next;
       document.body.classList.toggle('marking',!!kind);
@@ -167,7 +220,8 @@
     }
     $('pencil').onclick=()=>choose(kind?null:'circle');
     for(const b of $('tools').children)b.onclick=()=>choose(b.dataset.kind);
-    $('notes').onclick=async()=>{if(local)await load();list();};
+    $('notes').onclick=async()=>{if(await load())list();};
+    $('recheck').onclick=async()=>{if(await load())list(true);};
     $('close').onclick=()=>{if(!saving)slip.close();};
     slip.oncancel=e=>{if(saving)e.preventDefault();};
     slip.onclose=draw;
@@ -175,7 +229,8 @@
       if(stroke||saving)return true;
       const index=e.target.dataset.number;
       if(index){
-        comment(state.notes.find(n=>n.n===Number(index)),true);
+        const note=state.notes.find(n=>n.n===Number(index));
+        if(note)comment(note,true);
         return true;
       }
       const b=e.target.closest('.piece');
@@ -183,7 +238,7 @@
       const n=state.notes.reduce((n,item)=>Math.max(n,item.n+1),1);
       const note={n,id:b.dataset.print,kind,points:[position(e,b)],text:'',revision:revision(),resolved:false};
       stroke={b,note,id:e.pointerId,update:layer(b,note)};
-      $('sheet').parentElement.setPointerCapture(e.pointerId);
+      document.querySelector('main').setPointerCapture(e.pointerId);
       return true;
     }
     function move(e){
@@ -206,6 +261,11 @@
       stroke=null;comment(note);return true;
     }
     function cancel(){if(stroke){stroke=null;draw();}}
-    return {load,draw,begin,move,end,cancel,busy:()=>!!stroke||slip.open||saving};
+    function resolve(note){
+      const updated=state.notes.map(n=>n.n===note.n?{...n,resolved:!n.resolved}:n);
+      save(updated);
+    }
+    return {load,draw,begin,move,end,cancel,choose,approval,resolve,comment,layer,
+      all:()=>state.notes,busy:()=>!!stroke||slip.open||saving};
   };
 })();
