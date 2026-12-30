@@ -1,0 +1,18 @@
+[
+  {
+    "id": "note.front",
+    "title": "便笺 · 给来客",
+    "layout": "memo",
+    "width": 163,
+    "height": 161,
+    "source": "front.json"
+  },
+  {
+    "id": "note.back",
+    "title": "便笺 · 随手记",
+    "layout": "memo",
+    "width": 163,
+    "height": 161,
+    "source": "back.json"
+  }
+]

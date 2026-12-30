@@ -11,7 +11,10 @@
     if(!trim){b.textContent=source.textContent;return b;}
     b.append(trim.cloneNode(true));
     const originals=trim.querySelectorAll('canvas');
-    b.querySelectorAll('canvas').forEach((canvas,i)=>canvas.getContext('2d').drawImage(originals[i],0,0));
+    b.querySelectorAll('canvas').forEach((canvas,i)=>{
+      if(source.detail)source.detail(canvas);
+      else canvas.getContext('2d').drawImage(originals[i],0,0);
+    });
     const fold=b.querySelector('.fold');
     if(fold){
       const shadow=fold.attachShadow({mode:'open'});
@@ -60,6 +63,8 @@
       if(otherSide())return '翻面';
     }
     function otherSide(){
+      if(id==='guide.cover')return 'guide.inside';
+      if(id==='guide.inside')return 'guide.cover';
       const next=id.replace(/\.(front|back)$/,(_,side)=>side==='front'?'.back':'.front');
       if(next!==id&&pieces.has(next))return next;
     }
@@ -98,7 +103,9 @@
       document.body.dataset.mode=mode;
       document.body.classList.toggle('reading',!overview);
       document.body.dataset.layer=layer;
-      for(const piece of pieces.values())piece.showLayer?.(layer);
+      for(const [key,piece] of pieces){
+        if(overview||key===id||(spread&&key.startsWith('passport.')))piece.showLayer?.(layer);
+      }
       for(const key of layers)pressed(key,layer===key);
       $('sheet').hidden=!overview;
       stage.hidden=$('pages').hidden=overview;
@@ -163,6 +170,12 @@
     }
     function open(next,key=id,mark=null,reveal=false){
       if(!book||!pieces.has(key))return;
+      // A review link identifies a manuscript, never a private note or a local approval.
+      if(next==='read'||next==='overview'){
+        const url=new URL(location.href);
+        url.hash=next==='read'?key:'';
+        if(url.href!==location.href)history.replaceState(null,'',url);
+      }
       if(mark||reveal||next==='compare')layer='';
       if(mode!==next){
         panel=null;marks.choose(null);

@@ -8,7 +8,12 @@
     githubLabel:'GitHub 链接文字',linkedinLabel:'LinkedIn 链接文字',downloadLabel:'下载文字',
     heading:'页眉',number:'编号',surnameLabel:'姓氏栏',givenLabel:'名字栏',aliasLabel:'创作名栏',
     signatureLabel:'签名栏',label:'说明',text:'显示文字',directory:'目录',line:'线路',go:'入口文字',
-    site:'站点',object:'物件',href:'链接地址'};
+    site:'站点',object:'物件',href:'链接地址',caption:'题注',captions:'链接说明',turn:'翻面提示',
+    mailLabel:'来信提示',interests:'邀请语',footer:'页脚',tips:'使用提示',english:'英文标题',
+    model:'图版标题',latin:'拉丁名',genre:'体裁',paragraphs:'正文',wing:'翼部图注',signature:'署名',
+    left:'左页',right:'右页',leftPrompt:'左页题目',rightPrompt:'右页题目',next:'下一页',
+    ports:'航点',places:'沿途各站',instructions:'地图用法',code:'编号',landmark:'地标',tip:'携带物',
+    edition:'品名与批次',dedication:'题赠'};
   function add(parent,tag,text){
     const el=document.createElement(tag);
     el.textContent=text;
@@ -46,7 +51,7 @@
           if(value&&typeof value==='object'){
             if(Object.keys(value).length)fields(add(parent,'section',''),value);
           }else{
-            add(parent,'small',Object.hasOwn(labels,name)?labels[name]:name);
+            if(!Array.isArray(object))add(parent,'small',Object.hasOwn(labels,name)?labels[name]:name);
             const fallback=page.id==='card.front'&&{headline:book.shared.company,subtitle:book.shared.name}[name];
             add(parent,'p',value|| (fallback?fallback+'（沿用共用资料）':'—'));
           }

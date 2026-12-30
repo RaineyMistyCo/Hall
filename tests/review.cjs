@@ -35,7 +35,7 @@ async function live(page){
     fs.writeFileSync(file,fs.readFileSync(file,'utf8').replace('雾中的湖','晨雾里的湖'));
     await page.click('#source');
     await page.waitForFunction(()=>document.querySelector('#detail').innerText.includes('晨雾里的湖'));
-    await page.reload();await page.waitForSelector('#sheet.ready');
+    await page.reload();await page.waitForSelector('#sheet.ready',{state:'attached'});
     await page.click('#recheck');await page.click('.entry .locate');
     await page.waitForSelector('.sample');await page.click('#source');
     assert.match(await page.innerText('#detail ins'),/晨雾/);
@@ -44,7 +44,7 @@ async function live(page){
     await page.click('#approve');await page.click('#entries .primary');
     await page.waitForFunction(()=>document.querySelector('#approve').textContent==='已定稿');
     const sheet=JSON.parse(fs.readFileSync(path.join(root,'.hall-proof','notes.json'),'utf8'));
-    assert.equal(sheet.approved.ids.length,10);
+    assert.equal(sheet.approved.ids.length,19);
     assert.equal(sheet.notes[0].kind,'circle');
     assert.notEqual(sheet.approved.revision,sheet.notes[0].revision);
   }finally{
@@ -67,17 +67,18 @@ async function live(page){
     const click=selector=>page.locator(selector).click();
     const select=id=>page.selectOption('#page',id);
     const text=id=>page.locator(id).innerText();
-    const ready=()=>page.waitForSelector('#sheet.ready');
+    const ready=()=>page.waitForSelector('#sheet.ready',{state:'attached'});
     const sample=()=>page.waitForSelector('.sample');
     await page.goto(path.resolve('press/index.html'));await ready();
-    assert.equal(await page.locator('#prints .piece').count(),10);
+    assert.equal(await page.locator('#prints .piece').count(),19);
+    assert.equal(await page.locator('.piece.error').count(),0);
     await shot('sheet');
     await click('#blank');
     await shot('blank');
     const stock=await page.evaluate(()=>Object.fromEntries([...document.querySelectorAll('#prints .piece')]
       .map(b=>[b.dataset.print,b.dataset.stock])));
-    for(const [id,type] of Object.entries(stock))assert.equal(type,/^(card|postcards)\./.test(id)?'厚卡纸':'普通纸');
-    assert.equal(await page.locator('#prints canvas.bare:visible').count(),9);
+    for(const [id,type] of Object.entries(stock))assert.equal(type,/^(card\.|postcards\.|guide\.cover)/.test(id)?'厚卡纸':'普通纸');
+    assert.equal(await page.locator('#prints canvas.bare:visible').count(),18);
     assert(!await page.isVisible('.fold'));
     assert(await page.isDisabled('#pencil'));
     assert(await page.evaluate(()=>{
@@ -89,10 +90,10 @@ async function live(page){
         sample('ticket.front')===sample('ticket.back')&&sample('card.front')!==sample('ticket.front');
     }));
     await click('#base');await shot('base');
-    assert.equal(await page.locator('#prints canvas.base:visible').count(),9);
+    assert.equal(await page.locator('#prints canvas.base:visible').count(),18);
     assert(!await page.isVisible('.fold'));
     await click('#type');await shot('type');
-    assert.equal(await page.locator('#prints canvas.type:visible').count(),9);
+    assert.equal(await page.locator('#prints canvas.type:visible').count(),18);
     assert(await page.isVisible('.fold'));
     assert(await page.evaluate(()=>{
       const white=(id,x,y,w,h)=>{
@@ -124,6 +125,27 @@ async function live(page){
     await click('#base');await shot('ticket');
     await select('card.front');
     await shot('card');
+    for(const id of ['card.back','guide.cover','guide.inside','postcards.train.back','postcards.lake.back','postcards.mill.back','ticket.back','note.front','note.back','map.front','map.back','ink.label','book.bird','book.lines','book.grid']){
+      await select(id);
+      assert.equal(new URL(page.url()).hash,'#'+id);
+      await shot(id);
+    }
+    await page.reload();await ready();
+    await page.waitForSelector('#stage [data-print="book.grid"]');
+    await select('book.bird');
+    await click('#type');
+    assert(await page.locator('#stage canvas.type').evaluate(c=>{
+      const s=PressPrinter.scale,ctx=c.getContext('2d');
+      const white=(x,y,w,h)=>ctx.getImageData(x*s,y*s,w*s,h*s).data.every(v=>v===255);
+      return c.width===916*s&&white(90,140,280,150)&&!white(500,148,300,150);
+    }));
+    await select('map.front');
+    assert.equal(await page.locator('#stage canvas.type').evaluate(c=>c.width),798*3);
+    await click('#turn');
+    assert.equal(await page.inputValue('#page'),'map.back');
+    await click('#type');
+    await select('guide.cover');await click('#turn');
+    assert.equal(await page.inputValue('#page'),'guide.inside');
     await click('#overview');
     await click('#prints [data-print="card.front"]');
     await click('#turn');
@@ -138,6 +160,9 @@ async function live(page){
     await click('#dismiss');
     await select('passport.identity');
     assert.equal(await page.locator('.spread .piece').count(),2);
+    const visaRegions=await page.locator('#prints [data-print="passport.visas"]').evaluate(b=>b.proof.regions);
+    assert(visaRegions.find(r=>r.role==='body').rect[1]>=170,'Keep the introduction below the arrival stamp');
+    assert(visaRegions.find(r=>r.role==='title').rect[0]>15,'Keep the heading inside the passport frame');
     await shot('passport');
     await click('#blank');await shot('blankpassport');
     assert.match(await text('figcaption'),/普通纸 · 浅蓝花纹/);

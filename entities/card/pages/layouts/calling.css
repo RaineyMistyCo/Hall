@@ -1,12 +1,8 @@
-/* Keep the upper 196 px free for the engraved cloud and mountain. */
 .plate .calling h2 {
-  top: 177px; color: #372116; font: normal 68px/80px "Times New Roman", var(--serif);
-  letter-spacing: -.45px;
+  top: 172px; color: #352012; font: normal 61px/72px "Times New Roman",var(--serif);
+  letter-spacing: -.65px;
 }
 .plate .calling h2::first-letter { font-style: italic; }
-.plate .calling .ruled {
-  top: 266px; font: 29px/44px var(--serif); letter-spacing: 9px;
-}
-.plate .calling [data-role="body"] {
-  top: 308px; font: 18px/23px var(--serif); height: 24px; color: var(--accent);
-}
+.plate .calling .ruled { top: 246px; font: 28px/39px var(--serif); letter-spacing: 6px; }
+.plate .calling [data-role="body"] { top: 295px; font: 17px/24px var(--song); letter-spacing: .09em; color: var(--accent); }
+.plate .calling small { top: 296px; text-align: right; padding-right: 10px; font: 14px/24px var(--song); color: #714c32; }

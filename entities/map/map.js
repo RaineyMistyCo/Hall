@@ -1,21 +1,14 @@
 (() => {
   'use strict';
   const H=Hall,F=H.mapFolds,{W,H:height,w,h}=F;
-  const ports=[
-    ['profile','Profile',.27,.315],['museum','Museum',.595,.681],
-    ['guest','Guest',.878,.253],['play','Play',.162,.708],['world','World',.14,.121]
-  ];
-  const whole=H.shapes.deckle(W,height);
+  const front=H.atlasPaper.front.print(),back=H.atlasPaper.back.print(),whole=front.path;
+  const ports=front.links.map(({to,label,rect:[x,y,a,b]})=>({
+    to,label,x:x+a/2,y:y+b/2,width:a,height:b
+  }));
   const transparent=document.createElement('canvas');
   transparent.width=transparent.height=1;
-  let chart,back;
-  const item=H.shapes.piece('map','群岛地图',W,height,whole,
-    (c,a)=>{
-      chart=a.map;
-      H.stock.paint(c,'plain',W,height);
-      H.stock.ink(c,'brightness(109%)',chart,5,5,1438,1076,0,0,W,height);
-    },{
-      assets:{map:new URL('map.webp',document.currentScript.src)},
+  const item=H.shapes.piece('map','群岛地图',W,height,whole,front.paint,{
+      assets:{...front.assets,...back.assets},paintBack:back.paint,
       properties:{...H.sheet,twoSided:true,markPages:true},state:{folds:[],reverse:false},
       composite:{bitmap:transparent},
       drawSide(c){
@@ -24,14 +17,6 @@
       },
       interact(p,ctx){return {hint:'',tap:()=>read(ctx)};}
     });
-  Object.defineProperty(item,'backBitmap',{get(){
-    if(!back){
-      back=item.bitmap.cloneNode();
-      const c=back.getContext('2d');c.scale(2,2);c.clip(whole);
-      H.mapPaper.verso(c,chart);
-    }
-    return back;
-  }});
   const paper=H.mapPaper.bind(item);
   function configure(folds,reverse){
     item.state.folds=folds;item.state.reverse=reverse;
@@ -47,23 +32,18 @@
 
   function read(ctx){
     const locked=ctx.joined();
-    const links=ports.map(([id,label])=>'<a href="'+ctx.link(id)+'">'+label+'</a>').join('');
     const {root,signal,viewer}=ctx.show('atlas','<h2 class="sr" id="title">群岛地图</h2>'+
-      '<figure>'+links+'</figure>');
+      '<figure>'+ports.map(()=>'<a></a>').join('')+'</figure>');
     const figure=root.querySelector('figure'),anchors=figure.querySelectorAll('a');
-    const face=item.face;
-    const sprites=paper.sprites((ctx,p)=>{
-      ctx.textAlign='center';ctx.textBaseline='middle';
-      ctx.lineJoin='round';ctx.lineWidth=4;ctx.fillStyle='#3b2516';ctx.strokeStyle='#fff0c9';
-      const size=H.clamp(13*W/figure.clientWidth,18,29);
-      for(const [,label,rx,ry] of ports){
-        if(Math.floor(rx*3)+3*Math.floor(ry*2)!==p.id)continue;
-        const x=rx*W%w,y=ry*height%h;
-        ctx.font='italic '+size+'px Georgia,serif';
-        const max=Math.min(w-x,x)*2-10;
-        ctx.strokeText(label,x,y,max);ctx.fillText(label,x,y,max);
-      }
+    anchors.forEach((a,i)=>{
+      const port=ports[i];
+      a.href=ctx.link(port.to);
+      a.textContent=port.label;
+      a.style.width=100*port.width/W+'%';
+      a.style.height=100*port.height/height+'%';
     });
+    const face=item.face;
+    const sprites=paper.sprites();
     face.width=2*W;face.height=2*height;
     const c=face.getContext('2d');c.scale(2,2);
     const {state}=item,opts={signal};
@@ -80,13 +60,13 @@
       figure.removeAttribute('data-turn');
       figure.style.cursor='';
       anchors.forEach((a,i)=>{
-        const [,,rx,ry]=ports[i],id=Math.floor(rx*3)+3*Math.floor(ry*2);
+        const port=ports[i],id=Math.floor(port.x/w)+3*Math.floor(port.y/h);
         const cell=grid.cells.find(cell=>cell.stack.at(-1).id===id);
         const p=cell?.stack.at(-1);
         a.hidden=!p || F.back(p);
         if(a.hidden)return;
-        const x=(W-grid.width)/2+(cell.x+.5)*w+p.x*((rx*W)%w-w/2);
-        const y=(height-grid.height)/2+(cell.y+.5)*h+p.y*((ry*height)%h-h/2);
+        const x=(W-grid.width)/2+(cell.x+.5)*w+p.x*(port.x%w-w/2);
+        const y=(height-grid.height)/2+(cell.y+.5)*h+p.y*(port.y%h-h/2);
         a.style.left=100*x/W+'%';a.style.top=100*y/height+'%';
         a.style.rotate=p.y<0?'180deg':'0deg';
       });

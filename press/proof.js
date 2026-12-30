@@ -83,6 +83,7 @@
         const ink=await this.ink(id);
         c.drawImage(ink,0,0,page.width,page.height);
         return (ctx,mode)=>{
+          if(!mode)return ctx.drawImage(ink,0,0,page.width,page.height);
           if(mode==='type'){
             ctx.fillStyle='#fff';ctx.fillRect(0,0,page.width,page.height);
             ctx.drawImage(ink,0,0,page.width,page.height);
@@ -98,15 +99,17 @@
           Promise.all(face.layers.map(async l=>[l.page.id,await this.ink(l.page.id)]))]);
         const inks=new Map(images);
         const project=(ctx,paint)=>ProofRun.project(ctx,fragment,fragments.length>1,paint);
-        project(c,()=>face.paint(c,art,key=>inks.get(key)));
-        passes.push((ctx,mode)=>project(ctx,()=>{
+        const pass=(ctx,mode)=>project(ctx,()=>{
+          if(!mode)return face.paint(ctx,art,key=>inks.get(key));
           if(mode==='blank')return paper.blank(ctx);
           if(mode==='base')return face.background(ctx,art);
           // The same transparent ink as the finished proof. No stock,
           // previously painted artwork, decoration or finishing pass.
           ctx.fillStyle='#fff';ctx.fillRect(0,0,paper.width,paper.height);
           face.lettering(ctx,key=>inks.get(key));
-        }));
+        });
+        pass(c);
+        passes.push(pass);
       }
       return (ctx,mode)=>passes.forEach(paint=>paint(ctx,mode));
     }

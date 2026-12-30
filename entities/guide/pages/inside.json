@@ -1,14 +1,59 @@
 {
   "title": "书桌导览",
-  "intro": "初次来访，可以先翻开护照。想保存联系方式，就把名片翻过来。\n\n拖动物件，给自己腾块空地。双指可以转动物件，鼠标滚轮也可以。\n\n拿起铅笔，在纸上写几笔。点空桌面放下。收拾好以后，打开抽屉就能保存布局。",
-  "closing": "请随意翻阅。",
-  "directory": "ISLAND INDEX",
+  "heading": "来，坐一会儿。",
+  "intro": "我叫 Tingxu Chen，写故事时也用 Rainey Misty。桌上放着我做的东西，也留了几页空纸给你。",
+  "tips": [
+    [
+      "找一处想去的地方",
+      "翻过明信片，点有下划线的字。也可以直接点「书桌上的去处」里的地名。"
+    ],
+    [
+      "从一只鸟开始",
+      "打开机械鸟手稿，拖动书页。把叶子夹进去，下次就知道读到了哪儿。"
+    ],
+    [
+      "给自己腾块地方",
+      "点铅笔，在纸上写字。点空桌放下。移好物件后，在抽屉里选「保存布局」。"
+    ]
+  ],
+  "closing": "Tingxu Chen",
+  "directory": "书桌上的去处",
   "destinations": [
-    {"site": "profile", "title": "Profile", "object": "护照", "label": "个人档案"},
-    {"site": "museum", "title": "Museum", "object": "山城列车", "label": "私人馆藏"},
-    {"site": "world", "title": "World", "object": "雾中湖", "label": "万象之书"},
-    {"site": "guest", "title": "Guest", "object": "风车明信片", "label": "风车岛"},
-    {"site": "play", "title": "Play", "object": "车票", "label": "游戏室"},
-    {"site": "contact", "title": "Contact", "object": "名片", "label": "写一封信"}
+    {
+      "site": "profile",
+      "title": "个人档案",
+      "object": "护照",
+      "label": "从观察之眼看我的求学与项目经历"
+    },
+    {
+      "site": "museum",
+      "title": "私人馆藏",
+      "object": "山城列车",
+      "label": "馆内布展中，明信片上可先试 GameCoach"
+    },
+    {
+      "site": "world",
+      "title": "万象之书",
+      "object": "雾中湖",
+      "label": "用中文写下一步行动，故事就此展开"
+    },
+    {
+      "site": "guest",
+      "title": "风车岛",
+      "object": "风车明信片",
+      "label": "沿河走一圈，试试角色工作台"
+    },
+    {
+      "site": "play",
+      "title": "游戏室",
+      "object": "车票",
+      "label": "从游戏菜单里选一张卡带"
+    },
+    {
+      "site": "contact",
+      "title": "给我写信",
+      "object": "名片",
+      "label": "想聊聊某个作品，或是一起做点什么？"
+    }
   ]
 }

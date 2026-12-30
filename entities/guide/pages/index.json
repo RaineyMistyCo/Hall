@@ -5,8 +5,16 @@
     "layout": "itinerary",
     "width": 688,
     "height": 534,
-    "responsive": true,
     "source": "inside.json",
-    "style": "inside.css"
+    "style": "inside.css",
+    "responsive": true
+  },
+  {
+    "id": "guide.cover",
+    "title": "书桌导览 · 封面",
+    "layout": "cover",
+    "width": 172,
+    "height": 246,
+    "source": "cover.json"
   }
 ]

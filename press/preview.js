@@ -19,11 +19,11 @@
       box(shadow,'style','',proof.css);
     }
   }
-  function surface(frame,width,height,mode){
-    const canvas=box(frame,'canvas',mode);
-    canvas.width=width*PressPrinter.scale;canvas.height=height*PressPrinter.scale;
+  function surface(canvas,width,height,scale){
+    canvas.width=width*scale;canvas.height=height*scale;
     const c=canvas.getContext('2d');
-    c.scale(PressPrinter.scale,PressPrinter.scale);
+    c.scale(scale,scale);
+    c.imageSmoothingQuality='high';
     return c;
   }
   async function place(button,page,run){
@@ -45,10 +45,16 @@
     Object.assign(frame.style,{width:width+'px',height:height+'px'});
     if(trimToStock&&paper.straighten)frame.style.rotate=paper.straighten+'deg';
     let separate,active='';
+    // Avoid keeping three large book spreads and both charts at print
+    // resolution on the overview. Reading and comparison always use the plate.
+    const scale=!run.archived&&width>700?1:PressPrinter.scale;
     if(page.responsive)fold(frame,proof,'');
     else{
       if(!fragments.length)frame.style.background=Hall.stock.background('plain');
-      separate=await run.draw(surface(frame,width,height,'finished'),page.id,fragments);
+      separate=await run.draw(surface(box(frame,'canvas','finished'),width,height,scale),page.id,fragments);
+      if(scale!==PressPrinter.scale)button.detail=canvas=>{
+        separate(surface(canvas,width,height,PressPrinter.scale),active);
+      };
     }
     // Mount only the requested proof. Keep the complete face off the sheet
     // until the reader returns, and reuse its exact trim and page transform.
@@ -60,7 +66,7 @@
       if(page.responsive)fold(isolated,proof,mode);
       else{
         isolated.style.background='';
-        separate(surface(isolated,width,height,mode==='blank'?'bare':mode),mode);
+        separate(surface(box(isolated,'canvas',mode==='blank'?'bare':mode),width,height,scale),mode);
       }
       trim.replaceChildren(isolated);
     };
@@ -76,9 +82,10 @@
   }
   // Imposition is code too. New or unassigned pieces stay on the sheet.
   const columns=[
-    [['card.front'],['card.back']],
-    [['passport.visas','passport.identity'],['guide.inside']],
-    [['postcards.train.back','postcards.lake.back'],['postcards.mill.back',['ticket.front','ticket.back']]]
+    [['card.front'],['card.back'],['passport.visas','passport.identity'],['guide.cover']],
+    [['guide.inside'],['postcards.train.back','postcards.lake.back'],['postcards.mill.back',['ticket.front','ticket.back']],['note.front','note.back']],
+    [['map.front'],['map.back'],['ink.label']],
+    [['book.bird'],['book.lines'],['book.grid']]
   ];
   async function arrange(book,previous){
     const root=document.createDocumentFragment(),pending=[],errors=[];

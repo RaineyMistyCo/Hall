@@ -53,6 +53,7 @@ assert.equal(gear.angle,Math.PI*.54);
 
 // Observe the pickup before the book computes the turn and paints its layers.
 H.bookCover={w:458,h:610};H.bookPaper={local:()=>({y:0})};
+H.manuscript=[{print:()=>({assets:{}})}];
 require('../entities/book/bookmarks');
 require('../entities/book/book');
 const book=at(H.entities.get('book')),insert=piece('insert'),loose=piece('loose');

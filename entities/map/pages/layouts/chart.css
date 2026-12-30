@@ -1,0 +1,12 @@
+.plate .islands { color:#263e36;text-align:center; }
+.plate .islands a,.plate .islands header { position:absolute;width:102px;height:50px;padding-top:4px; }
+.plate .islands a b { display:block;font:bold 18px/23px var(--song);letter-spacing:.07em; }
+.plate .islands em { font:italic 15px/18px Georgia,serif;color:#88331e; }
+.plate .islands [data-to=profile] { left:146px;top:180px; }
+.plate .islands [data-to=museum] { left:410px;top:421px; }
+.plate .islands [data-to=world] { left:55px;top:98px; }
+.plate .islands [data-to=guest] { left:645px;top:176px; }
+.plate .islands [data-to=play] { left:54px;top:440px; }
+.plate .islands header { top:352px;left:580px;width:142px;height:64px; }
+.plate .islands h2 { font: bold 22px/32px var(--song);letter-spacing:.09em; }
+.plate .islands small { font:15px/20px var(--song);color:#863520;letter-spacing:.15em; }

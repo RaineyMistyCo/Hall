@@ -125,6 +125,13 @@
     await document.fonts.ready;
     await show(PressBook);
     await marks.load();
+    const fromLink=()=>{
+      const id=location.hash.slice(1);
+      if(book.pages.some(p=>p.id===id))review.open('read',id);
+      else if(!id)review.open('overview');
+    };
+    if(location.hash)fromLink();
+    addEventListener('hashchange',fromLink);
     if(local)refresh();
   }
   start().catch(error=>status(error.message));

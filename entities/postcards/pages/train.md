@@ -1,6 +1,8 @@
 # 山城来信
 
-铁轨越过山谷，\
-沿途的作品都收在馆里。
+火车还要过三座桥。\
+来，摆好双方阵容，\
+问问教练，第一波团战\
+该由谁先手？
 
-[进入馆藏](museum)
+[试试 GameCoach](https://raineymisty.github.io/GameCoach/)

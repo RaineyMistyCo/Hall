@@ -45,7 +45,7 @@ flowchart TD
     A["物品自己的原稿、HTML 模板与 CSS"] --> B["版面目录"]
     C["共享资料与基础样式"] --> B
     B --> D["浏览器排版与测量"]
-    D --> L["出版社 · 十个版面并排校样"]
+    D --> L["出版社 · 十九个版面并排校样"]
     L --> N["清样、对样、复校和定稿"]
     D --> M["命令行付印"]
     M --> E["固定纸面 · 透明印版与链接区域"]
@@ -66,7 +66,7 @@ flowchart TD
 
 - 各物品在 `pages/index.json` 声明稳定的版面 ID、尺寸、模板、版式和源文件。比如[明信片清单](entities/postcards/pages/index.json)里的 `postcards.lake.back` 标识一张印版。桌面仍按物品 ID `lake` 存放位置和关系，表面仍按正反面保存痕迹。
 - 每个物品的 `pages/layouts/` 维护自己的 HTML 模板和 CSS。比如[名片的联系方式](entities/card/pages/layouts/contacts.cjs)和[护照资料栏](entities/passport/pages/layouts/identity.cjs)分别定义内容结构。[共用文字工具](publishing/typeset.js)只提供转义、行内格式、链接和样式合并。[目录生成程序](publishing/build.cjs)先用本物品的模板，缺少时才查找跨物品共用的 `publishing/layouts/`。各物品可使用相同的版式名。
-- [排版程序](publishing/printer.js)在独立的 Shadow DOM 中排版，检查溢出，测量文字和链接。[出版社](press/)把十个版面并排铺在同一张未裁切的大印张上。拖动可平移印张，缩放可对照各版字距和留白，点击某一版可放大细看。四周的裁切线、套准标记和彩色色条只用于校样，均不进入桌面印版。
+- [排版程序](publishing/printer.js)在独立的 Shadow DOM 中排版，检查溢出，测量文字和链接。[出版社](press/)把十九个版面并排铺在同一张未裁切的大印张上。拖动可平移印张，缩放可对照各版字距和留白，点击某一版可放大细看。四周的裁切线、套准标记和彩色色条只用于校样，均不进入桌面印版。
 - `/press/` 只读展示原稿和版式。静态页读取上次生成的 `publishing/catalog.js`。运行 `node publishing/build.cjs --preview --port 48371` 可从本机源文件实时校样，原稿和样式改动后自动刷新。预览无需密钥。首页没有入口，知道地址的人仍能访问随站部署的内容。
 - 更新桌面印版须从命令行付印。只有 `--browser` 模式需要打开带临时密钥的一次性印刷地址。操作方法见[作者手册](publishing/README.md)。
 
@@ -87,13 +87,13 @@ Press 以同一轮廓、投影和裁切检查三种效果。「白样」保留�
 
 首页和[物件预览](previews/objects.html)加载 `publishing/imprints.js` 提供的 `Hall.printPages`。两者都不加载原稿目录或排版程序。印章图案另有自己的注册表 `Hall.imprints`。
 
-- 名片和车票的正反面、三张明信片的背面、护照的两张内页，共九张固定纸面。每张印版生成一张三倍分辨率的透明 PNG，文件名含内容摘要。链接矩形和朗读文本随版面交付。原始矩形使用版面局部坐标，分辨率放大三倍时坐标保持原值。
+- 名片、车票、便笺和群岛地图各有正反两版，另有三封明信片、两页护照、三跨页手稿、导览封面和墨水瓶贴，共十八个固定版面。每张印版生成一张三倍分辨率的透明 PNG，文件名含内容摘要。链接矩形和朗读文本随版面交付。原始矩形使用版面局部坐标，分辨率放大三倍时坐标保持原值。
 - [Page](core/page.js) 记录稳定 ID、版面尺寸、文字和链接。付印检查、校样和桌面共用这份坐标约定。桌面用 `Hall.page(id)` 获取已印好的版面，同一 ID 只实例化一次。
 - [Paper](core/print.js) 描述一个物品的一个纸面，包含尺寸、轮廓、底材、装饰和一组版面放置规则。物品用 `Hall.Paper.define` 声明，调用 `paper.print()` 生成绘制方法与命中区域。小写的 `Hall.paper` 仍是物理属性组合。
 - 每条放置规则把 `Page` 的 `source` 矩形映射到纸面的 `target` 矩形。底材只画一次，按声明顺序叠印，最后收边。裁切、缩放和平移同步作用于图像和链接，重叠链接优先命中上层。物品保留纸面轮廓、翻面和折叠的控制权。
-- [校样](press/proof.js)用本轮稿件替换成品，按放置规则逆向拼回版面。共享同一纸面的版面会一起更新，未分配纸面的新稿也能预览。校对标记仍按版面 ID 定位。
+- [校样](press/proof.js)用本轮稿件替换成品，按放置规则逆向拼回版面。共享同一纸面的版面会一起更新，未分配纸面的新稿也能预览。大幅地图和手稿在总览中按原尺寸绘制，打开单版或对样时按三倍分辨率重新合成。校对标记仍按版面 ID 定位。
 - [Surface](core/surface.js) 管理访客写下的字和盖下的章。它依附于物品，存档不引用作者版面。换稿或重排后，笔迹留在原纸面坐标。
-- 第十个版面 `guide.inside` 保留自适应 HTML 和 CSS。导览自行绘制封面，展开时把内页交给查看器，并按站点代号补全链接。
+- 导览内页 `guide.inside` 保留自适应 HTML 和 CSS。封面使用 `guide.cover` 印版，展开时把内页交给查看器，并按站点代号补全链接。
 
 ## 表面与痕迹
 
@@ -190,9 +190,9 @@ Hall.shapes.piece('memo','信纸',250,160,Hall.shapes.deckle(250,160),c=>{
 
 [墨水瓶](entities/ink/ink.js) 使用[原图](entities/ink/bottle.webp)的坐标绘制瓶身、[瓶盖](entities/ink/cap.js)和[纸签](entities/ink/label.js)。瓶盖有独立绘制和命中轮廓，目前保持拧紧。只有纸签能接受印章，印迹保存在 `state.pages.label`，与印章的余墨分开。
 
-[For Lin. 纸签](entities/ink/label.webp) 保留原稿的 1402 × 1122 分辨率。瓶身缓存只绘制玻璃和瓶盖。桌面、放大镜和抽屉通过 `drawRelief` 按各自的比例直接绘制纸签，再叠加印迹。绘制、点击和盖章共用同一条圆角轮廓。
+[瓶贴](entities/ink/paper.js) 从原图提取雨云图案，叠印 `ink.label` 的品名、品牌与 For Lin. 题赠。瓶身缓存只绘制玻璃和瓶盖。桌面、放大镜和抽屉通过 `drawRelief` 按各自的比例直接绘制纸签，再叠加印迹。绘制、点击和盖章共用同一条圆角轮廓。
 
-修改 [label.js](entities/ink/label.js) 顶部的 `site` 即可配置朋友的入口。`title` 和 `subtitle` 分别控制两行字，`null` 沿用原画，空字符串留白，均保留右下角的签名。`href` 留空时不跳转，填写完整的 HTTP 或 HTTPS 地址后可点纸签访问。拖动纸签仍可移动瓶子。
+修改 [label.js](entities/ink/label.js) 顶部的 `site` 即可配置朋友的入口。`title` 和 `subtitle` 分别控制两行字，`null` 沿用 Press 印版，空字符串留白，均保留右下角的签名。`href` 留空时不跳转，填写完整的 HTTP 或 HTTPS 地址后可点纸签访问。拖动纸签仍可移动瓶子。
 
 ## 印章
 

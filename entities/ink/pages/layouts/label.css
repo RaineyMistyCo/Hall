@@ -1,0 +1,6 @@
+.plate .bottle-label { text-align:center; color:#23374d; }
+.plate .bottle-label>* { position:absolute;left:19px;width:298px;white-space:pre; }
+.plate .bottle-label h2 { top:86px;font:italic bold 52px/60px Georgia,serif;color:#392616; }
+.plate .bottle-label small { top:149px;font:bold 14px/20px var(--serif);letter-spacing:1.4px; }
+.plate .bottle-label b { top:178px;font:18px/24px Georgia,serif;letter-spacing:2.4px; }
+.plate .bottle-label i { top:204px;text-align:right;padding-right:13px;font:italic 18px/26px 'Segoe Script',Georgia,serif; }

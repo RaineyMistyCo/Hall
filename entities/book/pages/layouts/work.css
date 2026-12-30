@@ -1,0 +1,6 @@
+.plate .work section { position:absolute;left:76px;top:32px;width:348px;height:495px; }
+.plate .work section+section { left:491px; }
+.plate .work h2 { font:bold 24px/32px var(--song);letter-spacing:.12em; }
+.plate .work p { margin-top:5px;font:17px/24px var(--song); }
+.plate .work small { position:absolute;right:0;top:0;font:italic 24px Georgia;color:#813520; }
+.plate .work footer { position:absolute;bottom:0;font:14px/21px var(--song);letter-spacing:.05em;color:#813520; }

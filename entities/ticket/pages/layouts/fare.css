@@ -1,15 +1,6 @@
 .plate .fare > * { position: absolute; left: 9px; width: 152px; }
-.plate .fare [data-role="series"] {
-  top: 9px; font: bold 11px/20px var(--serif); color: #77341d;
-}
-.plate .fare h2 { top: 28px; font: bold 25px/33px var(--serif); color: #432417; }
-.plate .fare a {
-  top: 59px; padding-block: 6px; color: var(--accent);
-  font: bold 21px/28px var(--song);
-}
-.plate .fare a span { text-decoration: underline 1.5px; text-underline-offset: 5px; }
-.plate .fare small {
-  left: 118px; top: 46px; width: 87px; color: var(--accent);
-  transform: translateX(20.5px) rotate(90deg);
-  font: 13px/16px var(--serif);
-}
+.plate .fare [data-role="series"] { top: 9px; font: bold 11px/19px var(--serif); color: #77341d; }
+.plate .fare h2 { top: 29px; font: bold 20px/27px var(--song); letter-spacing: -.03em; color: #432417; }
+.plate .fare a { top: 56px; padding-block: 5px; color: var(--accent); font: bold 19px/28px var(--song); }
+.plate .fare a span { text-decoration: underline 1.5px; text-underline-offset: 4px; }
+.plate .fare small { left: 118px; top: 46px; width: 87px; color: var(--accent); transform: translateX(20.5px) rotate(90deg); font: bold 13px/16px var(--serif); }

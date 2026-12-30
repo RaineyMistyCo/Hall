@@ -1,0 +1,10 @@
+[
+  {
+    "id": "ink.label",
+    "title": "墨水瓶 · 瓶贴",
+    "layout": "label",
+    "width": 336,
+    "height": 254,
+    "source": "label.json"
+  }
+]
