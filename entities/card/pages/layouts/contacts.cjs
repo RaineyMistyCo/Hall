@@ -13,7 +13,7 @@ module.exports=function contacts({content:c},{name,company,email,github,linkedin
     return anchor(link,`<span>${escape(link.label)}${suffix}</span>`);
   });
   const html=`<article class="contacts">
-      <div data-role="series" class="ruled" data-fit="">${upper(company)}</div>
+      <div data-role="series" class="ruled" data-anchor="" data-fit="">${upper(company)}</div>
       <h2 data-role="title" data-fit="">${escape(name)}</h2>
       <div class="address" data-fit="">${email?entries.shift():''}</div>
       <nav data-role="body" data-fit="">${entries.join('')}</nav>

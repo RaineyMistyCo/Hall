@@ -169,6 +169,9 @@ async function run(){
     put(letter+'first.md','# 入夜');
     put(letter+'first.css','@import "external.css"');
     assert.equal((await revision(book.revision)).status,400);
+    put(letter+'first.css','p{background-image:linear-gradient(red,blue)}');
+    assert.match((await (await revision(book.revision)).json()).error,/文字印版不能包含底图/);
+    assert.throws(()=>cli('--bundle-only'),/文字印版不能包含底图/);
     put(letter+'first.css','p{color:black}');
     put(letter+'first.md','# 晨光\n\n**第一封信**');
     put('publishing/shared/identity.json',{...book.shared,email:'letters@example.org',company:'Ink & Paper',name:'<Editor>'});

@@ -4,16 +4,24 @@
   'use strict';
   const SCALE=3;
   const fixed='.plate{position:relative;display:block;box-sizing:border-box;margin:0;padding:0;isolation:isolate}';
-  function checkCSS(css){
+  // Both the CLI catalogue and browser proofs enforce the same ink boundary.
+  function checkPlate({id,html,css},{archived=false}={}){
     const rules=css.replace(/\/\*[^]*?\*\//g,'');
     if(/url\s*\(|image-set\s*\(|@import|<\/?style\b|javascript:|\\[a-f\d]{1,6}/i.test(rules))
       throw Error('请使用本地排版样式。样式中不能引入外部文件。');
+    // Saved comparisons predate the separation of artwork from type.
+    if(archived)return;
+    const decoration=/(?:^|[;{])\s*(?:(?:background|border|mask|outline)(?:-[\w-]+)?|box-shadow|content)\s*:/i;
+    const artwork=/<\s*(?:img|svg|canvas|video|picture|object|embed|iframe|style)\b|<[^>]*\s(?:style|background|bgcolor)\s*=/i;
+    if(decoration.test(rules)||artwork.test(html))
+      throw Error(id+' · 文字印版不能包含底图，请在纸面中绘制。');
   }
+  if(typeof module!=='undefined'&&module.exports){module.exports=checkPlate;return;}
   const labels={title:'标题',subtitle:'副标题',series:'眉题',body:'正文',link:'链接',
     folio:'编号',signature:'落款',machine:'机读区',field:'资料栏'};
-  function layout(page){
+  function layout(page,{archived=false}={}){
     const {html,css,description,data}=page;
-    checkCSS(css);
+    checkPlate(page,{archived});
     const {width,height,responsive}=page;
     const size='width:'+width+'px;'+(responsive?'':'height:'+height+'px;');
     const host=document.createElement('div');
@@ -75,7 +83,21 @@
         }
       }
       if(!responsive&&exceeds(plate))issues.add('文字超出纸边');
-      const imprint={width,height,links,description:description||plate.innerText.trim(),data:data||{}};
+      const imprint={width,height,links,description:description||plate.innerText.trim(),data:{...data}};
+      // Measure the reference block without drawing its decoration into the ink.
+      const anchor=plate.querySelector('[data-anchor]');
+      if(anchor){
+        inkRange.selectNodeContents(anchor);
+        const style=getComputedStyle(anchor);
+        // Decorations are drawn in the paper's own axes, before desk rotation.
+        let left=0,top=0;
+        for(let node=anchor;node&&node!==plate;node=node.offsetParent){
+          left+=node.offsetLeft;top+=node.offsetTop;
+        }
+        imprint.data.anchor={left,top,width:anchor.offsetWidth,height:anchor.offsetHeight,
+          textWidth:Math.ceil(inkRange.getBoundingClientRect().width),
+          lineHeight:parseFloat(style.lineHeight)||0,rule:parseFloat(style.getPropertyValue('--ruler'))||0};
+      }
       if(responsive)Object.assign(imprint,{html,css});
       const previewHeight=responsive?Math.ceil(rect.height):height;
       return {imprint,issues:[...issues],regions,previewHeight,

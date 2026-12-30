@@ -57,7 +57,7 @@
       return {sample,label};
     }finally{if(file)URL.revokeObjectURL(file);}
   }
-  function artwork(id,blank){
+  function artwork(id,layer){
     const cover=id.startsWith('passport.');
     const card=Hall.postcardPapers.find(p=>p.letter===id);
     if(!card&&!cover)return;
@@ -69,7 +69,8 @@
     const c=canvas.getContext('2d');c.scale(3,3);
     if(cover){c.roundRect(0,0,width,height,14);c.clip();}
     else c.clip(card.back.path);
-    if(blank)Hall.stock.paint(c,cover?'card':card.back.stock,width,height);
+    if(layer==='type'){c.fillStyle='white';c.fillRect(0,0,width,height);}
+    else if(layer==='blank')Hall.stock.paint(c,cover?'card':card.back.stock,width,height);
     else Hall.loadArt(cover?{cover:'entities/passport/cover.webp'}:card.back.assets).then(art=>{
       if(cover)Hall.passportCover(c,art.cover);
       else card.front(c,art);

@@ -83,13 +83,46 @@ async function live(page){
     assert(await page.evaluate(()=>{
       const sample=id=>document.querySelector('[data-print="'+id+'"] .bare').getContext('2d')
         .getImageData(50,50,90,90).data.join(',');
-      return sample('card.front')===sample('postcards.lake.back')&&
-        sample('ticket.front')===sample('passport.visas')&&sample('card.front')!==sample('ticket.front');
+      const [r,,b]=document.querySelector('[data-print="passport.visas"] .bare').getContext('2d')
+        .getImageData(300,520,1,1).data;
+      return b>r+20&&sample('card.front')===sample('postcards.lake.back')&&
+        sample('ticket.front')===sample('ticket.back')&&sample('card.front')!==sample('ticket.front');
     }));
+    await click('#base');await shot('base');
+    assert.equal(await page.locator('#prints canvas.base:visible').count(),9);
+    assert(!await page.isVisible('.fold'));
+    await click('#type');await shot('type');
+    assert.equal(await page.locator('#prints canvas.type:visible').count(),9);
+    assert(await page.isVisible('.fold'));
+    assert(await page.evaluate(()=>{
+      const white=(id,x,y,w,h)=>{
+        const ctx=document.querySelector('[data-print="'+id+'"] .type').getContext('2d');
+        const s=PressPrinter.scale;
+        return ctx.getImageData(x*s,y*s,w*s,h*s).data.every(v=>v===255);
+      };
+      return white('card.front',120,45,400,125)&&!white('card.front',100,195,450,70)&&
+        white('passport.identity',30,100,90,140)&&white('ticket.front',40,12,120,20)&&
+        white('postcards.lake.back',190,40,40,40)&&
+        getComputedStyle(document.querySelector('.fold').parentNode).backgroundColor==='rgb(255, 255, 255)';
+    }));
+    assert(await page.evaluate(()=>{
+      const p=PressBook.pages.find(p=>p.id==='card.front');
+      return [{css:p.css+'.plate{background:red}'},{html:p.html+'<img>'}].every(change=>{
+        try{PressPrinter.layout({...p,...change});return false;}
+        catch(e){return e.message.includes('文字印版不能包含底图');}
+      });
+    }));
+    await click('#blank');
     await click('#prints [data-print="card.front"]');
     await shot('blankcard');
     assert.match(await text('figcaption'),/厚卡纸/);
-    await click('#blank');
+    await click('#base');await shot('basecard');
+    await click('#type');await shot('typecard');
+    await click('#turn');await shot('typeback');
+    await click('#base');await shot('baseback');
+    await select('ticket.front');await shot('baseticket');
+    await click('#base');await shot('ticket');
+    await select('card.front');
     await shot('card');
     await click('#overview');
     await click('#prints [data-print="card.front"]');
@@ -106,8 +139,15 @@ async function live(page){
     await select('passport.identity');
     assert.equal(await page.locator('.spread .piece').count(),2);
     await shot('passport');
+    await click('#blank');await shot('blankpassport');
+    assert.match(await text('figcaption'),/普通纸 · 浅蓝花纹/);
+    await click('#base');await shot('basepassport');
+    await click('#type');await shot('typepassport');
+    assert.equal(await page.locator('.spread .type').count(),2);
     await click('#turn');
     await page.waitForSelector('.mat canvas[aria-label="护照封面"]');
+    assert.match(await text('figcaption'),/无编辑文字/);
+    await click('#type');
     await click('#turn');
     await select('postcards.lake.back');
     await click('#turn');assert(await page.isVisible('.mat>canvas'));await click('#turn');

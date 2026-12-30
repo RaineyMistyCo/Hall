@@ -3,7 +3,7 @@
 (() => {
   'use strict';
   const H=window.Hall,w=305,h=405;
-  const {ready,paper,visas,record}=H.passportPrint;
+  const {ready,paper,border,visas,record}=H.passportPrint;
   const scale=3;
   const shape=left=>{
     const p=new Path2D();
@@ -31,7 +31,8 @@
     return H.Paper.define({
       width:w,height:h,pages,ready,path,stock:'plain',
       assets:{original:'art/original.webp'},
-      draw(c,a){paper(c,a,lining,w,h);draw(c,a);},
+      pattern:{name:'浅蓝花纹',draw:c=>paper(c,lining,w,h)},
+      draw(c,a){border(c,lining,w,h);draw(c,a);},
       finish:c=>seam(c,lining)
     });
   }

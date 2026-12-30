@@ -39,7 +39,10 @@
     interact(p,ctx){
       return {tap(){
         const {root}=ctx.show('foldout',pages);
-        root.querySelector('.plate').style.background=H.stock.background('plain');
+        const plate=root.querySelector('.plate');
+        plate.classList.add('fold-paper');
+        plate.style.position='relative';
+        plate.style.background=H.stock.background('plain');
         if(inside.css){
           const sheet=document.createElement('style');
           sheet.textContent=inside.css;

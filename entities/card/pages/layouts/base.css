@@ -1,7 +1,4 @@
-.plate .ruled { display: flex; align-items: center; justify-content: center; gap: 20px; }
-.plate .ruled::before, .plate .ruled::after {
-  content: ""; height: 1px; width: var(--ruler); background: currentColor;
-}
+.plate .ruled { display: flex; align-items: center; justify-content: center; }
 .plate article.calling, .plate article.contacts {
   /* Inset the plane far enough to turn the type with the cut of the card. */
   position: absolute; inset: 14px 12px; width: auto; height: auto;

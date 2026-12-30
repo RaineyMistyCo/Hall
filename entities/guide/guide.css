@@ -1,2 +1,8 @@
 #viewer.foldout { width:min(94vw,43rem); }
 #viewer.foldout #inside { background:transparent; }
+@media(min-width:571px){
+  .fold-paper::after{
+    content:'';position:absolute;inset:0;pointer-events:none;
+    background:linear-gradient(90deg,transparent calc(50% - 18px),#63330825 50%,#fff8 50%,transparent calc(50% + 10px));
+  }
+}

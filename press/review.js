@@ -33,7 +33,8 @@
   window.PressReview=({marks,reset,locate})=>{
     const stage=$('stage'),picker=$('page');
     let book,pieces,id,mode='overview',panel,layout='pair',note,reverse=false,showMarks=false;
-    let pending=0,old=false,blank=false;
+    const layers=['blank','base','type'];
+    let pending=0,old=false,layer='';
     const comparing=()=>mode==='compare'||mode==='recheck';
     const current=()=>pieces.get(id);
     function selectBook(next){
@@ -96,21 +97,22 @@
       const b=current();
       document.body.dataset.mode=mode;
       document.body.classList.toggle('reading',!overview);
-      document.body.classList.toggle('blank',blank);
-      if(blank)for(const piece of pieces.values())piece.showBlank?.();
-      pressed('blank',blank);
+      document.body.dataset.layer=layer;
+      for(const piece of pieces.values())piece.showLayer?.(layer);
+      for(const key of layers)pressed(key,layer===key);
       $('sheet').hidden=!overview;
       stage.hidden=$('pages').hidden=overview;
       stage.replaceChildren();
-      for(const key of ['overview','read','compare','recheck'])pressed(key,!blank&&mode===key);
+      for(const key of ['overview','read','compare','recheck'])pressed(key,!layer&&mode===key);
       picker.value=id;
       picker.disabled=$('prev').disabled=$('next').disabled=!!note;
       $('turn').hidden=mode!=='read'||!flip();
       $('turn').textContent=flip()||'';
       $('comparison').hidden=!pair;
-      $('source').disabled=$('grid').disabled=$('annotations').disabled=blank||reverse;
-      $('approve').disabled=blank;
-      $('pencil').disabled=blank||reverse||pair&&layout==='difference';
+      $('source').disabled=reverse||!!layer&&layer!=='type';
+      $('grid').disabled=$('annotations').disabled=!!layer||reverse;
+      $('approve').disabled=!!layer;
+      $('pencil').disabled=!!layer||reverse||pair&&layout==='difference';
       if($('pencil').disabled)marks.choose(null);
       $('blend').hidden=layout!=='overlay';
       $('swap').hidden=layout!=='alternate';
@@ -119,14 +121,17 @@
       correction();
       if(overview){inspect();marks.draw();reset();return;}
       const fresh=copy(b);
-      const title=b.getAttribute('aria-label')+(blank?' · '+b.dataset.stock:'');
+      const stock=[b.dataset.stock,b.dataset.pattern].filter(Boolean).join(' · ');
+      const suffix=layer?' · '+(layer==='type'?'白纸试印':stock):'';
+      const title=b.getAttribute('aria-label')+suffix;
       const label='当前稿 · '+PressEditions.short(book.revision);
       if(reverse){
         const cover=id.startsWith('passport.');
-        frame(cover?'护照 · 封面'+(blank?' · 厚卡纸':''):title+' · 画面',PressEditions.artwork(id,blank));
+        const side=cover?'护照 · 封面':b.getAttribute('aria-label')+' · 画面';
+        frame(side+(layer==='type'?' · 无编辑文字':layer?' · 厚卡纸':''),PressEditions.artwork(id,layer));
       }else if(spread){
         const leaves=['passport.visas','passport.identity'].map(k=>k===id?fresh:copy(pieces.get(k)));
-        frame('护照 · 签注页 / 资料页'+(blank?' · '+b.dataset.stock:''),...leaves).classList.add('spread');
+        frame('护照 · 签注页 / 资料页'+suffix,...leaves).classList.add('spread');
       }else if(!pair)frame(title+'　·　'+b.style.width.slice(0,-2)+' × '+b.style.height.slice(0,-2)+' px',fresh);
       else{
         frame(label,fresh);
@@ -158,7 +163,7 @@
     }
     function open(next,key=id,mark=null,reveal=false){
       if(!book||!pieces.has(key))return;
-      if(mark||reveal||next==='compare')blank=false;
+      if(mark||reveal||next==='compare')layer='';
       if(mode!==next){
         panel=null;marks.choose(null);
         showMarks=next==='recheck';
@@ -198,11 +203,11 @@
       panel=panel===next?null:next;
       inspect();reset();
     }
-    $('overview').onclick=()=>{blank=false;open('overview');};
-    $('read').onclick=()=>{blank=false;open('read');};
-    $('blank').onclick=()=>{
+    $('overview').onclick=()=>{layer='';open('overview');};
+    $('read').onclick=()=>{layer='';open('read');};
+    for(const key of layers)$(key).onclick=()=>{
       if(!book)return;
-      blank=!blank;
+      layer=layer===key?'':key;
       marks.choose(null);panel=null;
       if(comparing())return open('read');
       render();
@@ -232,7 +237,7 @@
       if(e.key==='Escape'){
         if(document.body.classList.contains('marking'))marks.choose(null);
         else if(panel)toggle(null);
-        else if(mode==='overview'&&blank)$('blank').click();
+        else if(mode==='overview'&&layer)$(layer).click();
         else open('overview');
       }else if(mode!=='overview'){
         if(e.key==='ArrowLeft')step(-1);

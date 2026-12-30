@@ -2,6 +2,7 @@
 'use strict';
 const fs=require('node:fs');
 const Page=require('../core/page.js');
+const checkPlate=require('./printer.js');
 const path=require('node:path');
 const {createHash,randomUUID}=require('node:crypto');
 const {parseArgs}=require('node:util');
@@ -93,6 +94,7 @@ function catalog(){
       const css=layoutFile(directory,p.layout,'css');
       const override=p.style?stylesheet(read(stylePath(p)),p.id):'';
       const result=compose({...p,content},shared,loadTemplate(template),[base,common,stylesheet(read(css),css),override]);
+      checkPlate({id:p.id,...result});
       pages.push({...p,...result});
     }
   }
@@ -166,6 +168,12 @@ function publish(book,output,version){
     const {png,links,description,width,height}=result;
     const {data,html,css}=p;
     const page={width,height,links,description,data};
+    if(result.data?.anchor){
+      const {anchor}=result.data;
+      expect(object(anchor)&&['left','top','width','height','textWidth','lineHeight','rule'].every(k=>Number.isFinite(anchor[k])),
+        p.id+' — invalid decoration bounds.');
+      page.data={...data,anchor};
+    }
     expect(Array.isArray(page.links) && typeof page.description==='string',p.id+' — missing page metadata.');
     for(const link of page.links){
       expect(!link.href || /^(https?:\/\/|mailto:|[\w.-]+\.vcf$)/i.test(link.href),

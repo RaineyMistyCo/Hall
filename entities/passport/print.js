@@ -26,15 +26,14 @@
     }
     c.stroke();c.restore();
   }
-  function paper(c,a,lining,w,h){
+  function paper(c,lining,w,h){
+    // Blue security paper, before borders, personal details, stamps or type.
     const wash=c.createLinearGradient(0,0,w,h);
-    wash.addColorStop(0,'#7bafa645');wash.addColorStop(.48,'#fffde91a');
-    wash.addColorStop(1,'#b1784838');
+    wash.addColorStop(0,'#a0d6ffd6');wash.addColorStop(.48,'#d1efffc7');
+    wash.addColorStop(1,'#acd8ffd1');
     c.fillStyle=wash;c.fillRect(0,0,w,h);
-    c.strokeStyle=ink;c.lineWidth=6;
-    c.beginPath();c.roundRect(lining?0:-20,0,w+20,h,13);c.stroke();
     c.save();c.beginPath();c.roundRect(9,9,w-18,h-18,7);c.clip();
-    c.strokeStyle='#217b792e';c.lineWidth=.48;
+    c.strokeStyle='#2876a343';c.lineWidth=.48;
     c.beginPath();
     for(let i=-4;i<126;i++){
       for(let x=0;x<=w+2;x+=3){
@@ -43,8 +42,12 @@
       }
     }
     c.stroke();
-    rosette(c,lining?153:201,lining?212:180,109,'#446d691f');
+    rosette(c,lining?153:201,lining?212:180,109,'#245e932e');
     c.restore();
+  }
+  function border(c,lining,w,h){
+    c.strokeStyle=ink;c.lineWidth=6;
+    c.beginPath();c.roundRect(lining?0:-20,0,w+20,h,13);c.stroke();
     for(const [inset,color,weight] of [[9,green,1.15],[12,'#ab7549',.65]]){
       c.strokeStyle=color;c.lineWidth=weight;
       c.beginPath();c.roundRect(inset,inset,w-2*inset,h-2*inset,7);c.stroke();
@@ -74,6 +77,7 @@
   }
   function record(c,a){
     rule(c,21,55,263);rule(c,21,58,263,umber,.6);
+    rule(c,22,314,112,'#765738');
     const x=23,y=92;
     c.fillStyle='#fff5dd';c.fillRect(x-2,y-2,121,160);
     c.strokeStyle='#776043';c.lineWidth=.8;c.strokeRect(x-2,y-2,121,160);
@@ -82,7 +86,7 @@
     c.save();c.translate(123,240);c.rotate(.23);
     c.globalAlpha=.85;c.strokeStyle='#ad402b';c.scale(.44,.44);Hall.rainCloud.draw(c);c.restore();
     rule(c,15,330,275,green,1);
-    rule(c,15,332,275,'#fff1cfad',58);
+    rule(c,15,332,275,'#e9f8ffad',58);
   }
-  Hall.passportPrint={ready:portrait.decode().catch(()=>{}),paper,visas,record};
+  Hall.passportPrint={ready:portrait.decode().catch(()=>{}),paper,border,visas,record};
 })();

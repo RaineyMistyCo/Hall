@@ -29,7 +29,7 @@ module.exports=function letter(page,shared,{anchor,escape,inline,paragraphs}){
       <header data-fit=""><small data-role="series">POSTCARD</small><em data-role="subtitle">${escape(page.site)}</em></header>
       <div class="message" data-fit="">
         ${title?'<h2 data-role="title">'+inline(title)+'</h2>':''}
-        <div class="letter-text" data-role="body">${verses}</div>
+        <div class="letter-text" data-role="body" data-anchor="">${verses}</div>
       </div>
       ${action}
     </article>`;

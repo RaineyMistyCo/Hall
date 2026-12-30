@@ -22,7 +22,14 @@
     const letter='postcards.'+id+'.back';
     const back=H.Paper.define({
       width:266,height:343,stock:'card',assets,path:deckle(266,343),pages:[letter],
-      draw:(c,a,resolve)=>stamp(c,a,x,resolve(letter).data.ink)
+      draw(c,a,resolve){
+        const {ink,anchor}=resolve(letter).data;
+        stamp(c,a,x,ink);
+        if(!anchor)return;
+        const {left,top,width,height,lineHeight:step}=anchor;
+        c.fillStyle='#92653b61';
+        if(step>=1)for(let y=step-3;y<height;y+=step)c.fillRect(left,top+y,width,1);
+      }
     });
     function front(c,a){
       H.stock.paint(c,back.stock,back.width,back.height);

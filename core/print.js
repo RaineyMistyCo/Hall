@@ -23,10 +23,10 @@
     return Object.freeze({page,source:source&&Object.freeze([...source]),target:target&&Object.freeze([...target])});
   }
   class Paper {
-    constructor({width,height,path,assets={},ready,stock,draw,finish,crop,straighten,pages=[]}){
+    constructor({width,height,path,assets={},ready,stock,pattern,draw,finish,crop,straighten,pages=[]}){
       if(![width,height].every(n=>Number.isFinite(n)&&n>0)||!path||typeof draw!=='function')
         throw Error('Invalid paper');
-      Object.assign(this,{width,height,path,ready,stock,draw,finish,crop,straighten});
+      Object.assign(this,{width,height,path,ready,stock,pattern,draw,finish,crop,straighten});
       this.assets=Object.freeze({...assets});
       this.pages=Object.freeze(pages.map(placement));
       Object.freeze(this);
@@ -42,6 +42,14 @@
     }
     static forPage(id){return Array.from(papers.get(id)??[]);}
 
+    blank(c){
+      if(this.stock)H.stock.paint(c,this.stock,this.width,this.height);
+      if(this.pattern){
+        c.save();
+        try{this.pattern.draw(c,this.width,this.height);}finally{c.restore();}
+      }
+    }
+
     print(resolve=H.page){
       const layers=this.pages.map(spec=>{
         const page=resolve(spec.page);
@@ -55,15 +63,21 @@
       // Paint back to front, hit-test front to back. Path clipping is owned by
       // the sprite (or proof) so irregular paper edges are only clipped once.
       const links=Object.freeze(layers.slice().reverse().flatMap(layer=>layer.links));
-      const paint=(c,art,ink=id=>art['page:'+id])=>{
-        if(this.stock)H.stock.paint(c,this.stock,this.width,this.height);
+      const background=(c,art)=>{
+        this.blank(c);
         c.save();
         try{this.draw(c,art,resolve);}finally{c.restore();}
+      };
+      const lettering=(c,ink)=>{
         for(const layer of layers)layer.draw(c,ink(layer.page.id));
+      };
+      const paint=(c,art,ink=id=>art['page:'+id])=>{
+        background(c,art);
+        lettering(c,ink);
         this.finish?.(c);
       };
       return {
-        path:this.path,crop:this.crop,straighten:this.straighten,assets,paint,layers:Object.freeze(layers),
+        path:this.path,crop:this.crop,straighten:this.straighten,assets,background,lettering,paint,layers:Object.freeze(layers),
         description:[...new Set(layers.map(l=>l.page.description).filter(Boolean))].join(' · '),
         links,linkAt:point=>H.linkAt(links,point)
       };

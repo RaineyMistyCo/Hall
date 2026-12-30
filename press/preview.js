@@ -9,21 +9,22 @@
     parent.append(el);
     return el;
   }
-  async function picture(page,proof,frame,run,fragments){
-    if(!fragments.length)frame.style.background=Hall.stock.background('plain');
-    if(page.responsive){
-      // The foldout remains live HTML, even when the other inks are rasterized.
+  function fold(frame,proof,mode){
+    frame.style.background=mode==='type'?'white':Hall.stock.background('plain');
+    frame.classList.toggle('fold-paper',mode==='base'||!mode);
+    if(!mode||mode==='type'){
       const host=box(frame,'div','fold');
       const shadow=host.attachShadow({mode:'open'});
       shadow.innerHTML=proof.markup;
       box(shadow,'style','',proof.css);
-      return;
     }
-    const canvas=box(frame,'canvas','');
-    canvas.width=page.width*PressPrinter.scale;canvas.height=page.height*PressPrinter.scale;
+  }
+  function surface(frame,width,height,mode){
+    const canvas=box(frame,'canvas',mode);
+    canvas.width=width*PressPrinter.scale;canvas.height=height*PressPrinter.scale;
     const c=canvas.getContext('2d');
     c.scale(PressPrinter.scale,PressPrinter.scale);
-    await run.draw(c,page.id,fragments);
+    return c;
   }
   async function place(button,page,run){
     const proof=run.proof(page.id);
@@ -32,18 +33,8 @@
     const width=page.width,height=proof.previewHeight;
     const types=fragments.length?fragments.map(f=>f.paper.stock||'plain'):['plain'];
     button.dataset.stock=[...new Set(types)].map(Hall.stock.name).join(' / ');
-    // White proof uses the same inverse placements and trim, without any
-    // illustration, plate, finishing, reader mark or dependency on the PNG.
-    button.showBlank=()=>{
-      if(!fragments.length||frame.querySelector('.bare'))return;
-      const canvas=box(frame,'canvas','bare');
-      canvas.width=width*2;canvas.height=height*2;
-      const c=canvas.getContext('2d');c.scale(2,2);
-      fragments.forEach((fragment,i)=>{
-        const {paper}=fragment;
-        ProofRun.project(c,fragment,fragments.length>1,()=>Hall.stock.paint(c,types[i],paper.width,paper.height));
-      });
-    };
+    const patterns=fragments.map(f=>f.paper.pattern?.name).filter(Boolean);
+    if(patterns.length)button.dataset.pattern=[...new Set(patterns)].join(' / ');
     const paper=fragments.length===1&&fragments[0].paper;
     const trimToStock=paper&&paper.width===width&&paper.height===height&&
       fragments[0].layer.target[2]===width&&fragments[0].layer.target[3]===height;
@@ -53,7 +44,26 @@
     const frame=box(trim,'div','face');
     Object.assign(frame.style,{width:width+'px',height:height+'px'});
     if(trimToStock&&paper.straighten)frame.style.rotate=paper.straighten+'deg';
-    await picture(page,proof,frame,run,fragments);
+    let separate,active='';
+    if(page.responsive)fold(frame,proof,'');
+    else{
+      if(!fragments.length)frame.style.background=Hall.stock.background('plain');
+      separate=await run.draw(surface(frame,width,height,'finished'),page.id,fragments);
+    }
+    // Mount only the requested proof. Keep the complete face off the sheet
+    // until the reader returns, and reuse its exact trim and page transform.
+    button.showLayer=mode=>{
+      if(mode===active)return;
+      active=mode;
+      if(!mode){trim.replaceChildren(frame);return;}
+      const isolated=frame.cloneNode(false);
+      if(page.responsive)fold(isolated,proof,mode);
+      else{
+        isolated.style.background='';
+        separate(surface(isolated,width,height,mode==='blank'?'bare':mode),mode);
+      }
+      trim.replaceChildren(isolated);
+    };
     const regions=fragments.length?fragments.flatMap(({layer})=>proof.regions.map(({rect,role})=>
       ({rect:layer.clip(rect),role}))):proof.regions;
     for(const {rect,role} of regions){
@@ -115,7 +125,10 @@
       const rest=box(root,'div','extras');
       for(const id of pages.keys())mount(rest,id);
     }
-    try{await Promise.all(pending);}finally{await run.dispose();}
+    await Promise.all(pending);
+    // The individual proofs now own their original transparent ink until
+    // replaced. Drop the run's cache without clearing those live canvases.
+    run.inks.clear();
     copies.forEach(copy=>copy());
     document.getElementById('prints').replaceChildren(root);
     document.getElementById('count').textContent='PRESS PROOF　·　'+n+' 版';
@@ -123,7 +136,7 @@
   }
   window.PressProof=arrange;
   window.PressSample=async(pages,id)=>{
-    const run=new ProofRun({pages});
+    const run=new ProofRun({pages},null,true);
     const sample=document.createElement('div');
     sample.className='sample';
     try{

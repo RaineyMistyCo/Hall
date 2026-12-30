@@ -10,11 +10,12 @@
 #modes button+button,#pages button:not(:first-child){border-left:1px solid #e4c5824a}
 #modes #approve{white-space:nowrap;color:#fff1cd;background:linear-gradient(#9b4129,#702513)}
 #modes #approve:hover{background:#a9472e}
-.bare,.blank .face>:not(.bare),.blank .mark,.blank #annotations,.blank #source{display:none}
-.blank .bare{display:block}
-.blank .trim{background:transparent;filter:drop-shadow(0 2px 2px #58351948)}
-.blank #prints .piece:after{content:attr(data-label) "　·　" attr(data-stock);letter-spacing:.5px}
-.blank #prints .piece{box-shadow:0 1px 5px #6136075c}
+#modes button{white-space:nowrap}
+body:is([data-layer=blank],[data-layer=base],[data-layer=type]) :is(.mark,#annotations,#source:disabled){display:none}
+.trim{background:transparent}
+#prints .trim{filter:drop-shadow(0 1px 2px #58351940)}
+body[data-layer=blank] #prints .piece:after{content:attr(data-label) "　·　" attr(data-stock);letter-spacing:.5px}
+body[data-layer=blank] #prints .piece[data-pattern]:after{content:attr(data-label) "　·　" attr(data-pattern)}
 #modes button[aria-pressed=true],#pages button[aria-pressed=true]{background:#f8dfa6;color:#352417;text-shadow:none}
 .reading:before{content:'';position:fixed;inset:0;background:radial-gradient(ellipse at center,#29150e94,#110a05d9)}
 .reading main{inset:var(--top) 3% 72px;overflow:hidden}
@@ -92,7 +93,7 @@ button:disabled{cursor:default;opacity:.55}
   .inspecting #inspector{top:calc(var(--top) + 40px)}
   [data-mode=recheck] #inspector{top:calc(var(--top) + 84px)}
 }
-@media(max-width:760px),(max-height:540px){
+@media(max-width:820px),(max-height:540px){
   :root{--edge:10px;--bar:10px;--top:58px}
   #modes button,#pages button,#page,#zoom button{font-size:14px;letter-spacing:0}
   #modes button,#pages button{min-width:34px;padding:0 7px}
@@ -108,12 +109,11 @@ button:disabled{cursor:default;opacity:.55}
   #blend{width:68px}
   figcaption{letter-spacing:0;font-size:12px;padding:0 6px}
 }
-@media(max-width:580px){
+@media(max-width:700px){
   :root{--top:103px}
   #zoom,#modes{right:auto;left:50%;translate:-50% 0}
   #zoom{top:55px}
-  #modes button{min-width:clamp(44px,13vw,52px);padding-inline:5px}
-  #modes #approve{min-width:60px}
+  #modes button{min-width:0;font-size:clamp(12px,3.6vw,14px);padding-inline:clamp(3px,1.2vw,7px)}
   #zoom button{width:36px}
   #tools{right:50%;translate:50% 0;top:98px;white-space:nowrap}
   body:not(.reading) main{top:108px}
@@ -130,7 +130,7 @@ button:disabled{cursor:default;opacity:.55}
   #detail{padding-top:5px}
   #notice{bottom:54px}
 }
-@media(max-height:480px) and (min-width:581px){
+@media(max-height:480px) and (min-width:701px){
   :root{--top:54px}
   #modes button,#zoom button,#pages button{height:27px}
   #comparison{left:2%;transform:none}

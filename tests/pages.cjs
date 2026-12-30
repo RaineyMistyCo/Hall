@@ -29,6 +29,7 @@ const book={pages:[
 const original=structuredClone(book);
 const context=()=>({
   events:[],clips:[],save(){},restore(){},beginPath(){},clip(){},translate(){},scale(){},clearRect(){},
+  fillRect(...args){this.events.push([this.fillStyle,...args]);},
   rect(...args){this.clips.push(args);},
   drawImage(image,...args){this.events.push([image.id,...args]);}
 });
@@ -44,12 +45,21 @@ async function proofs(){
   H.loadArt=async()=>({});
   const run=new ProofRun(book);
   const c=context();
-  await run.draw(c,'spread',run.fragments('spread'));
+  const separate=await run.draw(c,'spread',run.fragments('spread'));
   assert.deepEqual(c.clips,[[0,0,305,405],[305,0,305,405]]);
   assert.deepEqual(c.events,[
     'stock',['spread',0,0,915,1215,0,0,305,405],'seam',
     'stock',['spread',915,0,915,1215,0,0,305,405],['caption',5,20,50,40],'seam'
   ]);
+  const onlyInk=context(),onlyBackground=context();
+  separate(onlyInk,'type');
+  separate(onlyBackground,'base');
+  assert.deepEqual(onlyInk.clips,c.clips);
+  assert.deepEqual(onlyInk.events,[
+    ['#fff',0,0,305,405],['spread',0,0,915,1215,0,0,305,405],
+    ['#fff',0,0,305,405],['spread',915,0,915,1215,0,0,305,405],['caption',5,20,50,40]
+  ]);
+  assert.deepEqual(onlyBackground.events,['stock','stock']);
   await run.draw(context(),'caption',run.fragments('caption'));
   const unbound=context();
   await run.draw(unbound,'loose',run.fragments('loose'));
@@ -106,7 +116,7 @@ function desk(){
 function realPaper(){
   delete H.printPages;
   global.Path2D=class {addPath(){} roundRect(){}};
-  global.DOMMatrix=class {translate(){return this;}};
+  global.DOMMatrix=class {translate(){return this;} rotate(){return this;}};
   global.document={currentScript:{src:'file:///paper.js'}};
   H.shapes={deckle:()=>({})};
   H.passportPrint={};

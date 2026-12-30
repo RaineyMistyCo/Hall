@@ -4,7 +4,8 @@
   'use strict';
   const H=window.Hall;
   class ProofRun {
-    constructor(book,previous){
+    constructor(book,previous,archived=false){
+      this.archived=archived;
       this.previous=previous;
       this.pages=new Map(book.pages.map(p=>[p.id,p]));
       this.proofs=new Map();
@@ -29,7 +30,7 @@
         // A finished bitmap must never be re-typeset from the current copy.
         const proof=manuscript.file?
           {imprint:manuscript,previewHeight:manuscript.height,issues:[],regions:[]}:
-          PressPrinter.layout(manuscript);
+          PressPrinter.layout(manuscript,{archived:this.archived});
         this.proofs.set(id,{...proof,page:new H.Page(id,proof.imprint)});
       }
       return this.proofs.get(id);
@@ -79,17 +80,35 @@
       c.imageSmoothingQuality='high';
       if(!fragments.length){
         // An unbound manuscript is already proofable before it has a PNG or stock.
-        c.drawImage(await this.ink(id),0,0,page.width,page.height);
-        return;
+        const ink=await this.ink(id);
+        c.drawImage(ink,0,0,page.width,page.height);
+        return (ctx,mode)=>{
+          if(mode==='type'){
+            ctx.fillStyle='#fff';ctx.fillRect(0,0,page.width,page.height);
+            ctx.drawImage(ink,0,0,page.width,page.height);
+          }else H.stock.paint(ctx,'plain',page.width,page.height);
+        };
       }
       // Proofs and red marks stay in page space, even across a binding. Paint
       // each real face through the inverse placement, trimmed to its fragment.
-      for(const {paper,face,layer} of fragments){
+      const passes=[];
+      for(const fragment of fragments){
+        const {paper,face}=fragment;
         const [art,,images]=await Promise.all([H.loadArt(paper.assets),paper.ready,
           Promise.all(face.layers.map(async l=>[l.page.id,await this.ink(l.page.id)]))]);
         const inks=new Map(images);
-        ProofRun.project(c,{paper,layer},fragments.length>1,()=>face.paint(c,art,key=>inks.get(key)));
+        const project=(ctx,paint)=>ProofRun.project(ctx,fragment,fragments.length>1,paint);
+        project(c,()=>face.paint(c,art,key=>inks.get(key)));
+        passes.push((ctx,mode)=>project(ctx,()=>{
+          if(mode==='blank')return paper.blank(ctx);
+          if(mode==='base')return face.background(ctx,art);
+          // The same transparent ink as the finished proof. No stock,
+          // previously painted artwork, decoration or finishing pass.
+          ctx.fillStyle='#fff';ctx.fillRect(0,0,paper.width,paper.height);
+          face.lettering(ctx,key=>inks.get(key));
+        }));
       }
+      return (ctx,mode)=>passes.forEach(paint=>paint(ctx,mode));
     }
   }
   window.ProofRun=ProofRun;
