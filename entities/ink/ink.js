@@ -39,7 +39,7 @@
     interact(p,ctx){
       const surface=H.surfaceAt(item,p);
       if(label.href && surface===paperSurface){
-        return {cursor:'pointer',hint:'访问 '+label.title,tap:()=>location.assign(label.href)};
+        return {cursor:'pointer',hint:'访问 '+label.title,tap:()=>H.followLink({href:label.href})};
       }
       return {hint:surface===lid?'墨水瓶盖':null,tap:()=>ctx.edit(ctx.raise)};
     }

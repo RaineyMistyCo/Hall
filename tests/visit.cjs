@@ -6,7 +6,7 @@ const {layout}=require('./fixtures.cjs');
 (async()=>{
   const browser=await chromium.launch({channel:'msedge'});
   try{
-    const p=await browser.newPage({viewport:{width:1440,height:810}});
+    const p=await browser.newPage({viewport:{width:1440,height:810},hasTouch:true});
     const errors=[];
     p.on('pageerror',e=>{errors.push(e.message);console.error(e.message);});
     p.setDefaultTimeout(5000);
@@ -50,6 +50,16 @@ const {layout}=require('./fixtures.cjs');
     assert.deepEqual(await info(),expected);
     await p.setViewportSize({width:390,height:844});
     await p.waitForTimeout(300);await shot('visit-phone');
+    assert.deepEqual(await info(),expected);
+    const linkPoint=await p.evaluate(()=>{
+      const [x,y,w,h]=Hall.printPages['card.back'].links[1].rect;
+      const point=Hall.globalPoint(Hall.entities.get('card'),{x:x+w/2,y:y+h/2});
+      const k=Hall.composition(innerWidth,innerHeight).scale;
+      return [point.x*k,point.y*k];
+    });
+    await p.touchscreen.tap(...linkPoint);
+    await p.waitForSelector('#departure[open]');
+    await p.locator('#departure button:first-child').tap();
     assert.deepEqual(await info(),expected);
     await p.click('#inventory-toggle');await p.waitForTimeout(230);await shot('visit-drawer');
     await p.emulateMedia({reducedMotion:'reduce'});

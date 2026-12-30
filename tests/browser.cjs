@@ -57,6 +57,9 @@ const folder=process.argv[2];
       if(type==='atlas') {
         const destinations=await page.locator('dialog figure a').evaluateAll(links=>links.map(a=>a.hostname.split('.')[0]));
         assert.deepEqual(destinations.sort(),['guest','museum','play','profile','world']);
+        await page.locator('#viewer figure a').first().evaluate(a=>a.click());
+        await page.locator('#departure button:first-child').click();
+        assert(await page.locator('#viewer').isVisible());
       }
       await capture(type);
       await page.keyboard.press('Escape');
@@ -165,6 +168,9 @@ const folder=process.argv[2];
       await page.evaluate(ids=>ids.map(id=>document.querySelector('#sites [data-id="'+id+'"]').href),
         require('../entities/guide/pages/inside.json').destinations.map(d=>d.site)));
     await capture('guide');
+    await page.locator('.itinerary a').first().click();
+    await page.keyboard.press('Escape');
+    assert(await page.locator('#viewer').isVisible());
     await page.locator('#close').click();
     await page.waitForFunction(()=>!Hall.entities.get('guide').lifted);
     await fx.store(page,'guide');
@@ -252,6 +258,12 @@ const folder=process.argv[2];
     const printed=await page.evaluate(()=>Hall.printPages);
     const center=({rect:[x,y,w,h]})=>[x+w/2,y+h/2];
     await page.mouse.click(...await spot(page,...center(printed['passport.identity'].links[0])));
+    assert.deepEqual(await page.evaluate(()=>visits),[]);
+    await page.keyboard.press('Escape');
+    assert.deepEqual(await page.evaluate(()=>visits),[]);
+    await page.mouse.click(...await spot(page,...center(printed['passport.identity'].links[0])));
+    const confirm=()=>page.locator('#departure button:last-child').click();
+    await confirm();
     assert.deepEqual(await page.evaluate(()=>visits.splice(0)),['https://profile.raineymisty.com/']);
     await page.mouse.click(176,236);await folded(page,'closed');
     const point=async(id,x,y)=>page.evaluate(([id,x,y])=>{
@@ -263,6 +275,7 @@ const folder=process.argv[2];
     const expected=[];
     for(const link of contacts){
       await page.mouse.click(...await point('card',...center(link)));
+      await confirm();
       expected.push(link.href);
     }
     const email=await point('card',...center(contacts[0]));
@@ -273,6 +286,7 @@ const folder=process.argv[2];
       const plate=printed[id==='ticket'?'ticket.back':'postcards.'+id+'.back'];
       for(const link of plate.links){
         await page.mouse.click(...await point(id,...center(link)));
+        await confirm();
         expected.push(link.href||await page.evaluate(site=>document.querySelector('#sites [data-id="'+site+'"]').href,link.to));
       }
     }

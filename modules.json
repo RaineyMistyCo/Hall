@@ -79,10 +79,10 @@
   },
   "core/view": {
     "status": "preserve",
-    "version": "2.10.0",
+    "version": "2.15.0",
     "files": {
-      "core/view.css": "0eb7535e65f14dbfb0ec1ebef3a82b55cc60402ef4bae40bcf09e90fb65d2525",
-      "core/view.js": "8d596584bffb6e101ef5341b8e145abd358de2fd053351ca597c45a0415251bc"
+      "core/view.css": "019549fa4cae6a4b2e8a506f2cf47cba08d329b3c9fb13dc5056a44ea3883f3a",
+      "core/view.js": "0faa0fec33e61e85385afb4a95c97752d745d9d8272f3adb0de261b0b435700e"
     }
   },
   "desktop/desktop": {
@@ -169,11 +169,11 @@
   },
   "entities/ink": {
     "status": "locked",
-    "version": "2.13.1",
+    "version": "2.15.0",
     "files": {
       "entities/ink/bottle.webp": "bdfbab3e43af2023b244a705f70fc44e7bf2187e8b9c5225790bcb88afa25289",
       "entities/ink/cap.js": "cf54f574e4f54954ed86bb7ae94bb75bf82b89f1585d118a4284fe0cdef53335",
-      "entities/ink/ink.js": "9bfa6dd7460bb9864e8f46db8724bdb195d1063f574c7bc3d608819d554f07d6",
+      "entities/ink/ink.js": "568263cbd9c843458e4d72a6fc5c38f489e8e349f9c66c2719913b117c0d2c56",
       "entities/ink/label.js": "215ae812fc11b705312638c4d3cdf569f2926021417583ec0937edbac32f15ce",
       "entities/ink/label.webp": "c026885ed01e01960b46c7c681b4aecef81953e0eed48d45f47f590f85e9f270"
     }
@@ -286,9 +286,9 @@
   },
   "index.html": {
     "status": "preserve",
-    "version": "2.14.1",
+    "version": "2.15.0",
     "files": {
-      "index.html": "34dcab44adbd427e7affe642245ea8a46094c82a475d24113f1849889994dcf9"
+      "index.html": "23ed22a42b25e2134b2e127fefecb60d2d6589cdb6d427bb2f80bbaa654ab921"
     }
   },
   "inventory/groups": {
@@ -317,9 +317,9 @@
   },
   "previews": {
     "status": "editable",
-    "version": "2.14.0",
+    "version": "2.15.0",
     "files": {
-      "previews/objects.html": "bcd8e00a25055b17247f6f1123133804e3ed739c19471edff68555bebbe285d6"
+      "previews/objects.html": "7d17cc511c25cf7c2fff6d84aa41f9a2a71d3c45e01a7dde7fdbba8ec82ce1b2"
     }
   },
   "properties/erasable": {
@@ -387,7 +387,7 @@
   },
   "tests": {
     "status": "preserve",
-    "version": "2.14.1",
+    "version": "2.15.0",
     "files": {
       "tests/assets.cjs": "9938c03d03ca967520c067a78b1c7c5ac7c3692e9b14c09fe3985b3c2be32a2b",
       "tests/behaviors.cjs": "50889a281f161b45090e49fab7065dd4561450faeb1c320fb4aed9a553eaf343",
@@ -395,7 +395,7 @@
       "tests/book.cjs": "1c301d6f6bc564cd7351c3fdc7ca14c0e50feb4abeb669bc7e7fb482e0d6f736",
       "tests/bookmarks.cjs": "e3bad8237149beb374162df0f4941df04a50c93a42fbe80f705778f74d63c309",
       "tests/boundaries.cjs": "6c19178661dc34d60951d0a244fd5b2cbd1c85807469867a6a8f6dbb29bafad0",
-      "tests/browser.cjs": "bb631054b6b6f4b94bfd9626ed76bba9f0f719fa92ab890969626d71c978668a",
+      "tests/browser.cjs": "6651edb4ac27a4eba0ba2ba91e9666d0eeb8f49e54a0a3d131aeedb5cc5c50e7",
       "tests/cache.cjs": "a131700eeb5fb7567992975ba09435ba229e269fa7115e947a0db3506be89d4e",
       "tests/clip.cjs": "8cc03b99a57c9828818574d0c345a81fad70c5e3924e3d2e31f51fe59ae32205",
       "tests/coins.cjs": "58397810169180c2bb4df96963edc28bb794bf2f24459ec1ed8a6b8dd1da91af",
@@ -419,7 +419,7 @@
       "tests/surfaces.cjs": "865bf8098699d74230c70e9ddcc7b691eb302949fd6cd51d1162ff3953aab1f2",
       "tests/textures.cjs": "cdf49787c121d68989fe0b5ba3595449ce428858b515d17975043194403376f4",
       "tests/tools.cjs": "74bc42e4901899ef7972da8e3c710e1fd806c3d7e73559e36df7d28a14e6a055",
-      "tests/visit.cjs": "d4f5c7dafda2f2b7df9673788b9ecd98ab097fc09905e606b0d41b82a15c0f28"
+      "tests/visit.cjs": "d15f5edbda73664afaa45dd7aeec6c1e7f4eef43d5cd8e35fbfff0ee99d647c5"
     }
   },
   "core/relations": {

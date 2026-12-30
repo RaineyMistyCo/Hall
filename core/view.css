@@ -1,3 +1,21 @@
+#departure {
+  box-sizing:border-box; width:min(22rem,92vw); max-height:90dvh; margin:auto;
+  padding:1.65rem 1.5rem 1.4rem; text-align:center; color:#462513;
+  background:#fbe9ca url('../art/stationery.webp') center/cover;
+  border:1px solid #814d2c; outline:3px double #a47a52; outline-offset:-8px;
+  box-shadow:0 14px 40px #1e0d0477; font:16px/1.5 var(--book,serif);
+}
+#departure::backdrop { background:#1b0d056b; }
+#departure h2 { margin:0; font-size:1.2rem; overflow-wrap:anywhere; }
+#departure p { margin:.35rem 0 1.3rem; color:#6a4632; font-size:.94rem; overflow-wrap:anywhere; }
+#departure div { display:flex; gap:1rem; }
+#departure button {
+  flex:1; min-height:44px; border:1px solid #966749; border-radius:2px;
+  color:#542d1a; font:inherit; background:transparent; cursor:pointer;
+}
+#departure button:last-child { background:#873322; color:#fff4dc; border-color:#873322; }
+#departure button:hover { box-shadow:inset 0 0 0 2px #dfb687; }
+#departure button:focus-visible { outline:2px solid #703523; outline-offset:3px; }
 #viewer {
   max-width:min(95vw,74rem); max-height:94dvh;
   margin:auto; padding:0; border:0; background:transparent; color:var(--ink);
