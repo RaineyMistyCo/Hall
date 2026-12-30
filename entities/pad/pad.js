@@ -2,7 +2,7 @@
   'use strict';
   const H=window.Hall;
   const body=H.padCase,{w,h,gap}=body;
-  const ink={inkwell:true},base=body.panel(h+gap),compact=body.panel(gap);
+  const ink={supply:'stamp-ink',name:'朱砂印泥'},base=body.panel(h+gap),compact=body.panel(gap);
   let fold=1,frame;
   const box=H.shapes.piece('pad','朱砂印泥 · 开合盒盖',w,2*h+gap,body.outline(true),()=>{},{
     ready:body.ready,properties:H.portable,state:{open:true},
@@ -14,26 +14,19 @@
     },
     drawRelief(c,angle){body.paint(c,box,angle,fold,inside,outside);},
     onStored(){setOpen(false);},
-    activationPoint(tool,shift){
-      const dip=tool?!shift:shift;
-      return {x:w/2,y:box.state.open && !dip?h/2:box.h-h/2};
-    },
     interact(p,ctx){
       const section=H.surfaceAt(box,p);
-      if(section===ink)return {hint:'朱砂印泥 · 蘸印',tap(){
-        const tool=ctx.tools().find(t=>t.refill);
-        if(tool)ctx.edit(()=>tool.refill(ctx));
-        else ctx.say('先从抽屉中取出印章');
-      }};
+      if(section===ink)return {hint:'朱砂印泥 · 用印章蘸取'};
       if(section===inside || section===outside)return {
         hint:box.state.open?'合上印泥盒':'打开印泥盒',
         tap:()=>ctx.edit(()=>{ctx.raise();setOpen(!box.state.open,ctx);})
       };
     }
   });
-  const brass={kind:'metal'};
-  const inside=H.page(box,'inside',{stampable:brass,wetInk:{recessArea:w*h}});
-  const outside=H.page(box,'outside',{stampable:brass,wetInk:true});
+  const inside=H.surface(box,'inside',{material:'brass',bounds:{x:0,y:0,w,h},
+    properties:{stampable:true,wetInk:{recessArea:w*h}}});
+  const outside=H.surface(box,'outside',{material:'brass',bounds:{x:0,y:gap,w,h},
+    properties:{stampable:true,wetInk:true}});
   function shape(open){
     box.h=(open?2:1)*h+gap;
     box.path=body.outline(open);

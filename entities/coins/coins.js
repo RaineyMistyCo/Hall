@@ -18,7 +18,7 @@
       c.restore();
     };
   }
-  // Keep the original desk IDs so stored coins, poses and undo still work.
+  // Keep the original desk IDs so stored coins, and poses still work.
   for(const spec of [
     {id:'copper',name:'日神金币',title:'Dea Solis',motto:'Tibi ardeo',x:434,
       tones:['#391804','#9d5115','#e9a748','#fff0b4']},
@@ -48,12 +48,11 @@
       refine(action,point,ctx){
         if(airborne())return {grab:settle};
         return {...action,grab:settle,hint:action.hint+' · 双击抛起',
-          // The first tap already raised the coin and recorded the undo point.
-          doubleTap(){throwCoin(ctx);ctx.save();},
-          secondary(){ctx.edit(()=>{ctx.raise();throwCoin(ctx);});}
+          // The first tap already raised the coin.
+          doubleTap(){throwCoin(ctx);ctx.save();}
         };
       },
-      // A plain flip can reverse smoothly on undo. Cancel a toss outright.
+      // Stop any in-flight toss when loading saved data.
       beforeReset(){if(airborne())settle();}
     });
     coin.onStored=settle;

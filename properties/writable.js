@@ -1,17 +1,13 @@
 (() => {
   'use strict';
-  Hall.registerMark(m=>Array.isArray(m.points) && m.points.length>0 && !(m.points.length%2) &&
-      m.points.every(Number.isFinite) && Number.isFinite(m.width) &&
-      (m.cuts===undefined || (Array.isArray(m.cuts) && m.cuts.every(cut=>
-        Array.isArray(cut) && cut.length===4 && cut.every(Number.isFinite)))) &&
-      (m.pressure===undefined || (Array.isArray(m.pressure) && m.pressure.length===m.points.length/2 &&
-        m.pressure.every(p=>Number.isFinite(p) && p>=0 && p<=1))));
   Hall.properties.writable=(surface,options)=>{
+    Hall.markSurface(surface);
     // A stroke can leave the surface and re-enter without joining across a gap.
     surface.write=(width)=>{
       let line,last,x,y,time,pressure;
       const size=options.width??width;
       function append(px,py){
+        const first=!line.points.length;
         const a=line.points;
         px=Math.round(px*10)/10;py=Math.round(py*10)/10;
         const force=Math.round(pressure*1000)/1000;
@@ -22,7 +18,8 @@
         }else{
           a.push(px,py);line.pressure.push(force);
         }
-        surface.invalidate();
+        if(first)surface.addMark(line);
+        else surface.invalidate();
       }
       return (point,sample)=>{
         if(!point){
@@ -35,8 +32,7 @@
         }
         const now=sample?.time??performance.now();
         if(!line){
-          line={points:[],pressure:[],width:size,back:!!surface.state?.reverse,pen:sample?.pressure!==undefined};
-          surface.marks.push(line);
+          line={type:'graphite',points:[],pressure:[],width:size,pen:sample?.pressure!==undefined};
           pressure=sample?.pressure??.5;
           last=point;time=now;x=point.x;y=point.y;
           append(x,y);

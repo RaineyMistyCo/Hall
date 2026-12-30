@@ -11,7 +11,7 @@
             y:item.y+dy*Math.cos(item.angle)+dx*Math.sin(item.angle)};
   };
   // Authored pieces can overhang an edge, especially in portrait. Use the
-  // same permitted centre range for dragging, undo and reloading.
+  // same permitted centre range for dragging, rearranging and reloading.
   Hall.positionBounds=(item,{width,height,base})=>{
     const margin=Math.min(38,Math.min(item.w,item.h)*item.size*.28);
     const home=base[item.id];

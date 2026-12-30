@@ -102,7 +102,7 @@
     }
   }
   // A gesture holds one end and one receiver until release, even across gaps.
-  function begin({point,hit,self,secondary,sample},ctx){
+  function begin({point,hit,target,self,secondary,sample},ctx){
     if(self){ctx.putDown();return;}
     if(secondary || !this.accepts(hit)){
       ctx.edit(()=>{
@@ -111,12 +111,13 @@
       });
       return;
     }
-    ctx.remember();
+    // Only this receiving entity can change during a captured stroke.
+    const before=structuredClone(target.snapshot());
     const update=this.apply(hit,ctx,sample);
     return {
       update,
       end(){update(null);ctx.save();},
-      cancel(){ctx.rollback();}
+      cancel(){target.restore(before);}
     };
   }
   const pencil={
@@ -142,5 +143,4 @@
       };
     }
   };
-  item.tools=[pencil,eraser];
 })();

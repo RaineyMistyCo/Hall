@@ -7,7 +7,7 @@
     window.Hall.seal(c,{x:76,y:83,angle:.19,size:1.08,ink:.84});
   },{
     assets:{stationery:'art/stationery.webp'},
-    properties:H.sheet,state:{reverse:false},
+    properties:{...H.sheet,twoSided:true},state:{reverse:false},
     drawSide(c){
       if(!this.state.reverse)return false;
       c.save(); c.clip(this.path);

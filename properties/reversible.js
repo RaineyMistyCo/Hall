@@ -36,17 +36,23 @@
     });
     enter.onfinish=()=>{rim?.remove();turning.delete(face);};
   }
+  // Maps and notes have their own flipping gesture, but the same saved side.
+  H.properties.twoSided=item=>item.addBehavior({
+    serialize(state,record){
+      if(typeof state.reverse==='boolean')record.reverse=state.reverse;
+      delete state.reverse;
+    },
+    deserialize(state,record){
+      const side=record.reverse ?? state.reverse;
+      if(typeof side==='boolean')state.reverse=side;
+      else delete state.reverse;
+    }
+  });
   H.properties.reversible=(item,{paint,links=[],description,flip:transition=flip})=>{
+    H.properties.twoSided(item);
     item.paintBack=paint;
-    item.controls={
-      links,
-      get pressed(){return !!item.state.reverse;},
-      get linksVisible(){return this.pressed;},
-      label(ctx){
-        const side=this.pressed?description:item.name;
-        return side+' · '+(item.under?'打开夹放处':ctx.joined()?'已夹住':this.pressed?'翻回正面':'翻面');
-      }
-    };
+    item.faceLabel=()=>item.state.reverse && description || item.name;
+    item.controls={get pressed(){return !!item.state.reverse;}};
     item.flip=transition;
     item.setSide=back=>{
       item.state.reverse=back;
@@ -57,12 +63,9 @@
         const back=item.state.reverse;
         const link=intent==='pointer' && back && links.find(({rect:[x,y,w,h]})=>
           p.x>=x && p.x<=x+w && p.y>=y && p.y<=y+h);
-        if(link)return {cursor:'pointer',hint:link.label,tap:()=>link.anchor.click()};
+        if(link)return {cursor:'pointer',hint:link.label,tap:()=>H.followLink(link,ctx)};
         const joined=ctx.joined();
         const turn=side=>ctx.edit(()=>{ctx.raise();item.setSide(side);});
-        if(intent==='reveal')return {
-          reveal:()=>joined && !back?ctx.say('先点回形针松开，再翻面查看'):turn(true)
-        };
         if(joined)return {hint:'已夹住 · 拖动整叠'};
         return {
           hint:item.name.split(' · ')[0]+(back?' · 翻回正面':' · 翻面'),

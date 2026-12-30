@@ -1,17 +1,17 @@
 {
   "core/tool-cursor": {
     "status": "preserve",
-    "version": "2.1.0",
+    "version": "2.6.0",
     "files": {
       "core/tool-cursor.css": "15d90d389503bec90d5ef5029c7760edb4dfadba1b9a6f602fa435dadff8bc59",
-      "core/tool-cursor.js": "febae2e24dd488f8002c0a8d0944f85f9f4b0caa89710635870d759016a43d7d"
+      "core/tool-cursor.js": "f41a8fb0477c56663745f6fe2fd1fbd0c443eef67dae462d2486cbd9ab9701a6"
     }
   },
   "app.js": {
     "status": "editable",
-    "version": "2.1.0",
+    "version": "2.6.0",
     "files": {
-      "app.js": "1346eadc3ce959675f00bb969e90145dd3d05f8bc533ad1accd552357dae92d2"
+      "app.js": "6b6e37eb496554a1ad067d44d21d3d51e7e516e465e56949b4e22734c3fd7793"
     }
   },
   "art/mark": {
@@ -44,23 +44,23 @@
   },
   "core/art": {
     "status": "locked",
-    "version": "2.1.0",
+    "version": "2.6.0",
     "files": {
-      "core/art.js": "e3b1c9a0f24fc1a91ee51c0b8f2477ea6e24689d5efe45b74aac1555c16ca26f"
+      "core/art.js": "c29b953bca40a487f31b1374e9220985fac3f2fb5df82bc33b050d4858eaa3cc"
     }
   },
   "core/entity": {
     "status": "preserve",
-    "version": "2.1.0",
+    "version": "2.6.0",
     "files": {
-      "core/entity.js": "d33c4c055f966a9aef251fb96c7aa8cedfd630d0e927bf217d7ce939c4021190"
+      "core/entity.js": "4a6c950c65b8b907edb527a9d4724e32e7f37533f9df44e241a9e9fbec6117bc"
     }
   },
-  "core/history": {
+  "core/persistence": {
     "status": "preserve",
-    "version": "2.1.0",
+    "version": "2.2.0",
     "files": {
-      "core/history.js": "23f3e5921ffb806da137880dd21468693b90c98011b24792d2fbc6d752b9f05c"
+      "core/persistence.js": "d19b23fc2f3dbe1f5e4270edc5751dc5253c8c25600b9049eb04b1beffc420ac"
     }
   },
   "core/properties": {
@@ -72,73 +72,66 @@
   },
   "core/view": {
     "status": "preserve",
-    "version": "2.0.51",
+    "version": "2.6.0",
     "files": {
-      "core/view.css": "c0cea569be59e7ac691a9ae0ae0c29d2e09cf8486a55c5437dde0f526f13ac06",
-      "core/view.js": "5122b0446f3fc79cd524c848f68f98fe9cc8b4dea4baa2223f8a7fbb2edfada5"
+      "core/view.css": "25c8338d859263a4aaac20ca77955a5d55085656239e008847f273d635b95296",
+      "core/view.js": "8d596584bffb6e101ef5341b8e145abd358de2fd053351ca597c45a0415251bc"
     }
   },
   "desktop/desktop": {
     "status": "preserve",
-    "version": "2.1.0",
+    "version": "2.6.0",
     "files": {
-      "desktop/desktop.js": "2e73137f1f9fbdf95eddc0b4a6867c22116a92bfb1c2bb1d409cd92fbb3b4649"
+      "desktop/desktop.js": "34013810e266df1d84c340bf9ef06e71d5c60b239b54f91f22080015f371d0be"
     }
   },
   "desktop/interaction": {
     "status": "preserve",
-    "version": "2.1.0",
+    "version": "2.6.0",
     "files": {
-      "desktop/interaction.js": "41b57a12d0e06d20bf7d2809043aa9520cd29490a6aa858715f1c695a8452ee2"
-    }
-  },
-  "desktop/keyboard": {
-    "status": "preserve",
-    "version": "2.1.0",
-    "files": {
-      "desktop/keyboard.js": "59b5136c0714c5758e6da2c47c509b2254bd75e8385be3a72a3ffaa87cf29ceb"
+      "desktop/interaction.js": "c3f099c3d223d39c8fe0725fdc6578a51d7f8752637a7f68ae04ce04ab7cddf3"
     }
   },
   "desktop/placement": {
     "status": "preserve",
-    "version": "2.1.0",
+    "version": "2.5.0",
     "files": {
-      "desktop/placement.js": "140125357bd64b81a64fdfed9a1e9071667e3cdeed84ca60045334cd57f94845"
+      "desktop/placement.js": "23c3a51b5c31801394f882d4db05005d7680f4024a663239e8ae725e7fc32511"
     }
   },
   "desktop/renderer": {
     "status": "locked",
-    "version": "2.1.0",
+    "version": "2.6.0",
     "files": {
-      "desktop/renderer.js": "a33af48546cef137a8836a3bb18217d12312302cf9633c36b0b90fe3be96e6d4"
+      "desktop/renderer.js": "eeee4aed3260425388e554877ae2d4ee7dceb22f6e0ba990be0f1d00542fa302"
     }
   },
   "desktop/spatial": {
     "status": "preserve",
-    "version": "2.0.52",
+    "version": "2.2.0",
     "files": {
-      "desktop/spatial.js": "12e2900016acacb2b51ea951f6ffac38cff79345ff6708af3873a0663b9dd834"
+      "desktop/spatial.js": "c2feac765f891e967ae590e469302e1ce8b54818a77fd75e4aadaa5f3bf5efe2"
     }
   },
   "entities/book": {
     "status": "locked",
-    "version": "2.1.0",
+    "version": "2.6.0",
     "files": {
       "entities/book/binding.webp": "eb3081a88379c8d4055fa353c1831e293b0cb26d45b0dca092dc33361b4953c1",
       "entities/book/book.css": "553abcb6a3df3d75c31056efaa5ffbf93372c00e6e919fae08e5a3b75bb9def5",
-      "entities/book/book.js": "06c137b39fa0a426368bcba774315322b117eb1b60d447386812f581270da917",
+      "entities/book/book.js": "df174091548ec36395f1e4bcef5658274cb0f26d227502db52d711825365add4",
       "entities/book/book.webp": "f228db9ce6885657f110abf86eec136bc36ca2e498da98f3eaba0ee39219697b",
-      "entities/book/bookmarks.js": "eda7c2b737d5d290f3596d401d087e27f67484efa340ffe26827692da8f8452c",
+      "entities/book/bookmarks.js": "9aea079dbbf2b3be35848e5591b6068728631be2c1dc67f52a8fad46b3f57a76",
       "entities/book/cover.js": "add81af60a726472c4b6aae2849b2ea819c6fdba18ddf258ca2e542e30a74857",
-      "entities/book/leaf-motion.js": "673b259e1bf6720fe28dcba91253ceb13222b64ce4da096244c9fa5be6144284",
+      "entities/book/leaf-motion.js": "e10153564af0c361d603bcb2d7a773745c9cee1e3dacf83b1f2e490415574475",
       "entities/book/paper.js": "f96fab974f2a9bf186344fbb5fa5e04c1741c8676359eb96a47e6cf545f37d70"
     }
   },
   "entities/card": {
     "status": "locked",
-    "version": "2.1.0",
+    "version": "2.6.0",
     "files": {
-      "entities/card/card.js": "0d5230f8ac2333526223db9ac121699e4341bd99099f4928025f6e201c10e239",
+      "entities/card/card.js": "31d7e5bb0b7356f3bd5fc3971ad1ef0d0e919b7a2a96498341f52bca0694a15b",
       "entities/card/content.js": "fee83e63666d5b1b6b13468e4281acb276612fd9f4c0e2338de4b2a4d328f8d7"
     }
   },
@@ -151,9 +144,9 @@
   },
   "entities/coins": {
     "status": "locked",
-    "version": "2.1.0",
+    "version": "2.6.0",
     "files": {
-      "entities/coins/coins.js": "3abbb2d672785ddb5575ba7dd6f1d27638d4ae1ae49b8c0bb2367043e093b125",
+      "entities/coins/coins.js": "7adb89b5f3867554ee90b4065815701063165d2b7049bf49fee6733d1045930e",
       "entities/coins/emblems.webp": "9b7ced5e9f69c3f494173338fe9d337526822114cb6a3d27345648e56d283127",
       "entities/coins/metal.js": "e9b60b6dfa0ffaefbcce3f485e67050e5fff9dc457a0f12b33d1a4d7ec5fe767",
       "entities/coins/portraits.webp": "282c3451b39f11aacaaa7d1ab5dde316d243629ffe4ee3c5350368cfb91d66ee"
@@ -161,30 +154,30 @@
   },
   "entities/gear": {
     "status": "locked",
-    "version": "2.0.41",
+    "version": "2.5.0",
     "files": {
       "entities/gear/brass.webp": "ba26873e85e17a95cd2a2657da7d6847cc376b56139bb2bdb827e93abd8c07db",
-      "entities/gear/gear.js": "f478f3805dc2d6e67b9021173b610b7682bcd3503102b68a0f6af2afa9516bac"
+      "entities/gear/gear.js": "68db8a41a2968865eb3072e4d53c92c3c3703380b4a4e8c8ed1d53b8ab1b7dd7"
     }
   },
   "entities/ink": {
     "status": "locked",
-    "version": "2.0.46",
+    "version": "2.3.0",
     "files": {
       "entities/ink/bottle.webp": "bdfbab3e43af2023b244a705f70fc44e7bf2187e8b9c5225790bcb88afa25289",
       "entities/ink/cap.js": "cf54f574e4f54954ed86bb7ae94bb75bf82b89f1585d118a4284fe0cdef53335",
-      "entities/ink/ink.js": "a15fdf88d5e61fb300b4b4f4530502ac72bf4498351f9190e93f4150663d32e7",
+      "entities/ink/ink.js": "9bfa6dd7460bb9864e8f46db8724bdb195d1063f574c7bc3d608819d554f07d6",
       "entities/ink/label.js": "b13fbd05a3f406f67c96fc1517a8fd6eb419c50d2958b7779a25fea373466de4",
       "entities/ink/label.webp": "c026885ed01e01960b46c7c681b4aecef81953e0eed48d45f47f590f85e9f270"
     }
   },
   "entities/leaf": {
     "status": "locked",
-    "version": "2.1.0",
+    "version": "2.5.0",
     "files": {
       "entities/leaf/ginkgo.js": "4b05f7f85221d5e2452481b83ea948e66155049fda3a1b423ac449db0a2848b1",
       "entities/leaf/ginkgo.webp": "07e674461cb5fdf6c7b7f030fb4b57a026e0af90fc8a54483c874a8beed59b9b",
-      "entities/leaf/leaf.js": "3b123e0e0816f29a27084a5f0fe1f5fe1b2cfd7e9284192cde4790e40980ba68",
+      "entities/leaf/leaf.js": "ee0c9e770a12c99a83df14ff94e53440ec127db6ff23b4231b18af136f7355c6",
       "entities/leaf/maple.js": "7360a859b6b2bab57ece60a3c62516f8152e396079d150a209871662240efae9",
       "entities/leaf/maple.webp": "a3cc5eeb5d48aded40d090f51a1799fefcd72ec3dc00618c9e33b2a031cdf5cf",
       "entities/leaf/outlines.js": "9b8cca4ea501ac9217c776d11f285fba09cba7fe651859ae0b34fff206522cf9"
@@ -192,59 +185,59 @@
   },
   "entities/lens": {
     "status": "locked",
-    "version": "2.1.0",
+    "version": "2.6.0",
     "files": {
       "entities/lens/frame.js": "1ff940f69439d921b191db7e1b4ca6a8446255ed57797f54a69f0b4d695a5482",
-      "entities/lens/lens.js": "bc74e45ac50a519a676b40671374b28c636c8cba3bf604a08abd63adeb45175e",
+      "entities/lens/lens.js": "004c9d4e8853158e4fdde1bba6e10d4c391a887dcb39f09cb3326e31bae625b3",
       "entities/lens/materials.webp": "c04a1c92f77fcdff502d5af9d24bcf87bf01462f8e18ddbd839516139469dc6b"
     }
   },
   "entities/map": {
     "status": "locked",
-    "version": "2.1.0",
+    "version": "2.6.0",
     "files": {
       "entities/map/folds.js": "5bddfa7e412dde35123cf89a199e3824525d5b01a33912a798a2d4093dfb01cb",
       "entities/map/map.css": "20da07be9d1a91c65a41b2665641bb84c9854e52390dd5d03dff80641717468c",
-      "entities/map/map.js": "78d699fb6f187f51492437f354da600efa2b85ab58fc315aa63e42cc6b47e864",
+      "entities/map/map.js": "10da26f8153a16099cf426d49f9f4ec10e972403af5991a1eff2ff96f70db956",
       "entities/map/map.webp": "0e5c8b5abd8520317de05431212512f6d43473301de059f7f88056aa7d3a211d",
-      "entities/map/paper.js": "b21848c0e4d657c411d90db03f5e11a7f598ce8e7f094533a1b49be44abfd58a",
+      "entities/map/paper.js": "0eb215e0fc136e13c80d48e58200d12b986f93da63652a6776dcdc0d25d0b261",
       "entities/map/turn.js": "1167fd162af22021eb770ee70dd3fdad51ea74bca864258aecc828ea6d51c405"
     }
   },
   "entities/note": {
     "status": "locked",
-    "version": "2.1.0",
+    "version": "2.2.0",
     "files": {
-      "entities/note/note.js": "197ca2e560f0f00d41df9f8131db304e1ae467e458e2f28691bb432ffd00ff3b"
+      "entities/note/note.js": "7cb3e662705db811f3b7ded33f6e595c2b1d7ef569e215e481f703b1cf7cb993"
     }
   },
   "entities/pad": {
     "status": "locked",
-    "version": "2.1.0",
+    "version": "2.6.0",
     "files": {
-      "entities/pad/case.js": "aa13995b7856b39b76a2165abc512cba01f407b4e05c096c9d0c0a88f0c2ce5c",
+      "entities/pad/case.js": "748f6eac1eeb31d5984dcab76df4dea763b263d4dfe4906337aa97c4f6ae1778",
       "entities/pad/materials.webp": "2379496f8a5d2d6d55828c86177bb2c737e2e59614656dbea744de2d55320229",
-      "entities/pad/pad.js": "6299e7d2c8638491ac114c6a14da4ee86e7d5f418a6e7d534c925544ff08b379"
+      "entities/pad/pad.js": "7434aa4786ec3ac9c319375bc2b06c3a5d6c1a2e5d345aae622134cadc34f3c4"
     }
   },
   "entities/passport": {
     "status": "locked",
-    "version": "2.1.0",
+    "version": "2.6.0",
     "files": {
       "entities/passport/content.js": "5b2c4a3f53c8f56b1bb6ceaa59a05ca28e378acd896f9c19ba777e092301fcc2",
       "entities/passport/cover.webp": "2bbdd028456e5edf26f73b6decc8878e1e70db31fceb5f7d9be659758c399ea1",
       "entities/passport/paper.js": "ca5e863a3cf2f6d8da0d63f4072894898484afae0d730297f15df0c129e6c020",
-      "entities/passport/passport.js": "5e191ef871e08a86a223c87b8a525f8f1064c4b7b2372837860e10ab48b2669d",
+      "entities/passport/passport.js": "c4dd776930c84c17d47e16acb80554212ff081de279258ce8309226d99d84856",
       "entities/passport/print.js": "6b9db18e74f249ff6c6bdcbbb1dc887c3846b2a6f7cdbd153362ee1091953735",
       "entities/passport/traveler.webp": "5da46de835d4994cf3e23856098f237481437359eb4db36d1f20eb2d7ff50cc0"
     }
   },
   "entities/pencil": {
     "status": "locked",
-    "version": "2.1.0",
+    "version": "2.6.0",
     "files": {
       "entities/pencil/body.js": "ea192616e18135195d0c91bce276afeb9dcfa2612f1cd160b8821c8776f3abbf",
-      "entities/pencil/pencil.js": "d433d076b82b18e5faf497b743efd3eb83397f5819a3d7eab3d35874ff3681d2",
+      "entities/pencil/pencil.js": "07057825bc812e3b91c20b72ca1f9ab502defcc0b90a75cb1a4d2d619c668b6e",
       "entities/pencil/pencil.webp": "88eb485f608c3e5397ddaafc1d35473b7ff6a743efebdb2aaa04f36171763978"
     }
   },
@@ -259,14 +252,14 @@
   },
   "entities/stamp": {
     "status": "locked",
-    "version": "2.1.0",
+    "version": "2.6.0",
     "files": {
       "entities/stamp/brass-tray.webp": "5c953872476662fef3942859fad725f730463c48c5f82065088239ae41df25d2",
-      "entities/stamp/press.js": "3ee2d3d9f6dcb037fbdfa279c7b87f5036d43b04da4540196a36beafebf5da3e",
+      "entities/stamp/press.js": "9ba64a1c2571ec66cbe64ce0ad32aaa93c02a5aa67ef435c40fa801d3872b63d",
       "entities/stamp/rain-cloud.js": "a988a8eb01c684e51e4f946fed07ffc4d1144e7f6d236d186b1bb0fd42ce9096",
       "entities/stamp/round-wood.js": "b6d5d077d0a7d18d403adb77002b22f9d2bfdecb1dbc5dafd5e1adb6e7871a02",
       "entities/stamp/round-wood.webp": "a8a5825b713a843ffe4a5d4d6ba14a10666500f44ff0b67422557947c4ecbd38",
-      "entities/stamp/stamp.js": "96f736fd2e7598e3e5833bb9e901e664928195311b9688591814b31e08a5f762",
+      "entities/stamp/stamp.js": "a967befaf7d47a388c0804d22b4a5b38da0269d4c5044caaeca7e95bfa7fb315",
       "entities/stamp/wood-parts.webp": "cbd338278e1aaba66f73612d9c3e12961b76745cf71351f6931201ff68c066e5"
     }
   },
@@ -279,16 +272,16 @@
   },
   "hall.css": {
     "status": "editable",
-    "version": "2.1.0",
+    "version": "2.6.0",
     "files": {
-      "hall.css": "944f7dad0168d217a75ebf03476ef0704334166f93073181bd8659f32e07e8c7"
+      "hall.css": "75f06b0b3a566a8faedd5611d084ed8d7978151edbef234b01854ecbecb415fe"
     }
   },
   "index.html": {
     "status": "preserve",
-    "version": "2.1.0",
+    "version": "2.6.1",
     "files": {
-      "index.html": "be7ea2aa2d03adc2cf66a9657355e6f62c642d911c05967b731574fcbdfd92a6"
+      "index.html": "350276898f6490e62de5cfd6469406c8e4eaba0331a844df2835fd30f161ac07"
     }
   },
   "inventory/groups": {
@@ -300,31 +293,32 @@
   },
   "inventory/inventory": {
     "status": "preserve",
-    "version": "2.1.0",
+    "version": "2.6.0",
     "files": {
-      "inventory/inventory.css": "ed18781a14e1a2288b7f55d63156e7578cc38dc14b941507dd8acd024eb4d0a3",
-      "inventory/inventory.js": "09739025175ea197cd394026fe5543b747c5c8ad589681663e903d572784530e"
+      "inventory/inventory.css": "e835b8de2acf52d3494a084b2365d0519ef5af415af34f1ec693882814a1a690",
+      "inventory/inventory.js": "15ce27d6555bedcf4c765065015eb50b10b582d70957f824a5bfdee436bb1328"
     }
   },
   "layout": {
     "status": "locked",
-    "version": "2.0.41",
+    "version": "2.2.0",
     "files": {
+      "layout/arrangement.js": "d5fe7747b42552ddd201a1b970271486f4eeaeee1278f05a2a60e99979b51848",
       "layout/composition.js": "b81554f2d31764c27d5eb3ba7b6857d79380c4fba76f446341f6da744ecd6250"
     }
   },
   "previews": {
     "status": "editable",
-    "version": "2.1.0",
+    "version": "2.6.1",
     "files": {
-      "previews/objects.html": "9c594a1157cd188fccd26b3ff9ef134927fc58ed01656088a3a692052fbdbdcd"
+      "previews/objects.html": "c55f7e82386cd510609e18aebeb16520211c13975941b8a66c8c49270a2653cb"
     }
   },
   "properties/erasable": {
     "status": "preserve",
-    "version": "2.0.35",
+    "version": "2.3.0",
     "files": {
-      "properties/erasable.js": "2d49a7094f4928b261dc2f827ddadd2dfae1a124787f65d22a0a539924d1e9bc"
+      "properties/erasable.js": "b475b8f4ee5f0704c65ca19c96d7af660f43b5bfae8a92cb296c6af2cc356c12"
     }
   },
   "properties/flat": {
@@ -334,25 +328,11 @@
       "properties/flat.js": "b33c44877c8781ead7241403f68da83c7cf36069154948853ee3bff4c768e4af"
     }
   },
-  "properties/graphite": {
-    "status": "preserve",
-    "version": "2.0.32",
-    "files": {
-      "properties/graphite.js": "73ada34585df68aded5d36973312bab64f3285cc052f05bf4efc697ac49a46fe"
-    }
-  },
   "properties/ink": {
     "status": "preserve",
-    "version": "2.0.21",
+    "version": "2.3.0",
     "files": {
-      "properties/ink.js": "e9817bd063a5b81def0ce1275ab978a46c1cb0c1eb06f643afb743dcea8315ec"
-    }
-  },
-  "properties/marks": {
-    "status": "preserve",
-    "version": "2.1.0",
-    "files": {
-      "properties/marks.js": "aa7d12602fc736cea1d02a4d8977f9c162162c08b9630ab9cf32a00c3d4d0ba6"
+      "properties/ink.js": "4f1876756d6ea39eebf7135cd78ada31cd5059f5a6a4adc3d4bc841583ab4abc"
     }
   },
   "properties/movable": {
@@ -362,18 +342,11 @@
       "properties/movable.js": "93fa938d2daecc3c3818c91d42a7b372c4a26d373107b4cd125f8f3b23a769e0"
     }
   },
-  "properties/oil": {
-    "status": "preserve",
-    "version": "2.0.19",
-    "files": {
-      "properties/oil.js": "18d2bba40248c80de07e7bd00c52fe6759de3b6aee28aac0a9565abd62d4fc48"
-    }
-  },
   "properties/reversible": {
     "status": "preserve",
-    "version": "2.1.0",
+    "version": "2.6.0",
     "files": {
-      "properties/reversible.js": "00d43b159d9f9d2d1edcd80cfa008a20e540a50afb0f2450a8cc562edce79c37"
+      "properties/reversible.js": "166b1ccd6791adbe7f9d66978ccb502f68fb511e8f5b079aa7dc777d42b13a39"
     }
   },
   "properties/rotatable": {
@@ -385,9 +358,9 @@
   },
   "properties/stampable": {
     "status": "preserve",
-    "version": "2.1.0",
+    "version": "2.3.0",
     "files": {
-      "properties/stampable.js": "73a02287390d359e35ec6a919da051302c7567eee856df8d8b69264cfb5a67b9"
+      "properties/stampable.js": "20a42b497ce21864db770d35b13d7274df2d32e0dde6e488694209fbb841e460"
     }
   },
   "properties/storable": {
@@ -399,36 +372,40 @@
   },
   "properties/writable": {
     "status": "preserve",
-    "version": "2.1.0",
+    "version": "2.3.0",
     "files": {
-      "properties/writable.js": "7b911d7e197654b52dd95266f04df912ec24b34a97d2464d0419e420f675882d"
+      "properties/writable.js": "3b2e8445f80872ba9c1c90431916e83609bee232d3e1b94a6b0e0dfabea01cab"
     }
   },
   "tests": {
     "status": "preserve",
-    "version": "2.1.0",
+    "version": "2.6.1",
     "files": {
       "tests/assets.cjs": "9938c03d03ca967520c067a78b1c7c5ac7c3692e9b14c09fe3985b3c2be32a2b",
-      "tests/behaviors.cjs": "90f6096f3c9c45799721806c93947e6be3bed07d806f3453a1acf22c1dd2acdf",
-      "tests/blot.cjs": "34bcad78b9348964b95f76a135cf72b017358286ba065efdcbbda1ce9c1e6bb6",
-      "tests/book.cjs": "ea66156f6dbbf9404340567b884b5545105ea8639b9f896d0c49035bf716c5e4",
-      "tests/bookmarks.cjs": "b24eb70095c20e98c51d6f37402d3be1c4e7b472a99a4d6e7b535879e4a8a571",
-      "tests/boundaries.cjs": "109028eb892d1ca7d037eeb5863cdc67b05fb26fc9f3c4bf32f058071296cda7",
-      "tests/browser.cjs": "b231168f2ff8aa7863d379c5e89f6854cd9017b5feb4562b8edf34bab6d29133",
-      "tests/cache.cjs": "a02bde8a9fb88c9e4027c04e516edd8bd48a9d18ce202cf9e43b3a6673d1058a",
-      "tests/clip.cjs": "243e3811a6ddd5d48c94a56545c48344ad840295c118fa6ec551cf2525f092c9",
-      "tests/coins.cjs": "76a2a634382e69a1ad541812958547841967a376236503cafa77047eefe8be3b",
-      "tests/gestures.cjs": "c217e092418d7b4e60148232ae0781fcf12b294ff6dd8afbabdacd4fafd81a40",
-      "tests/ink.cjs": "b13b8fb6646315174b69033798d77484079de54292cb8f130bc4bb069e4ed88d",
-      "tests/inventory.cjs": "1eeeda154a33a6e26558ae92749ce378ff0c79f6a61c10e2284a78f12a0dd881",
-      "tests/leaves.cjs": "a3188b4f598888a8afb72af8a065e55a705a0cea690c7654d6b9815e18fa4493",
-      "tests/map.cjs": "979742561c17ed18702df002fd84141021d5e9a15fcbccffc09763e630350bd4",
-      "tests/pad.cjs": "bd94d071d82c0cfbc3b67c52aefed422a0897605eefbd446f7114c36a2398b9b",
-      "tests/pencil.cjs": "ca4749d7e1bdf397a685bd05121df48f506fd8b16abdca1496f7f6abb917c535",
-      "tests/press.cjs": "1125b8c0dcd88e5308894a3f88203e7a39dd5b9682cf63de407f38aacc706ddc",
-      "tests/relations.cjs": "02be646823fe657df30cb6f285e29607beed5d5ecfee3dd1e5c31598bbab4e2f",
-      "tests/stamp.cjs": "cb4d1a37bd5cf60364f04b878bf55e41059c0f87d3e741f1fbd12a500382ad39",
-      "tests/tools.cjs": "2cf3ff0e880c548269c11bfceea151a73604ee321e1e367b7d59183043d46a24"
+      "tests/behaviors.cjs": "43ac6d56715cb0c33ab08a2b1581358d066346cf7a0960395587a941c30b4ce4",
+      "tests/blot.cjs": "ae63429989af52e58732e995f5cd0c3be26d6aa271be979ae8f68a3974f19130",
+      "tests/book.cjs": "e33793265b922c42051605c78f5b84e8e249d36c90884dc97b32bf0cd83211c8",
+      "tests/bookmarks.cjs": "e3bad8237149beb374162df0f4941df04a50c93a42fbe80f705778f74d63c309",
+      "tests/boundaries.cjs": "6c19178661dc34d60951d0a244fd5b2cbd1c85807469867a6a8f6dbb29bafad0",
+      "tests/browser.cjs": "8c675e2910984b40f0239a74626257e5b5d71a43bb74f5a26038d18af606777e",
+      "tests/cache.cjs": "a78e9d0427c83f2bb31122242602668033ac333b8513866c8600efd8fa0b7ead",
+      "tests/clip.cjs": "8cc03b99a57c9828818574d0c345a81fad70c5e3924e3d2e31f51fe59ae32205",
+      "tests/coins.cjs": "c86072a138a04813d8035753a95c96eb0f7f0b75b9068d3d58d0b026ca646bf4",
+      "tests/context.cjs": "67364fe21859730c69c64a422a1472684f228055a1ade78d7c639700fa6751fd",
+      "tests/fixtures.cjs": "2d26a4073260caccd225b3c5bc1bf12c9a7196598942249ef4898ec5a13ecef7",
+      "tests/gestures.cjs": "4b6aa2bd334a765a50efac6f59c42a8f3eafd3914fe02906f5ab6d57d8275f06",
+      "tests/ink.cjs": "041f18b41e878de96309c666feddede64cf17a84fc9bc72cc438c7326b254b2c",
+      "tests/inventory.cjs": "a395e3367993f33a8ceb67768383eb4f0b6fe9fc946cf82d29aaca139d9cb937",
+      "tests/layout.cjs": "68b4b778a4aa8c13eb800ee1b07b5a00f2eb86b04ac9a040ecd1296edea80470",
+      "tests/leaves.cjs": "c96c6a8709a9b517f30121f6bac8e9b7fc3b860510a44ead6f556fba61964858",
+      "tests/map.cjs": "fc1a92ad54033b864b86274e10af150fad45331ffa58514c44e121ee610e15d0",
+      "tests/pad.cjs": "9b3aac7c64d4cab615bd562b988d28ca9b652b095b2b05e58ef11dad397b627f",
+      "tests/pencil.cjs": "0c5a5a8ed0bf24f0878c850fd72f260a598ffa0a8a7e9e0153326fd877832398",
+      "tests/press.cjs": "6985a5bdf0dbd9b50afa7556e7d3642c1417423d1024afa24f8f98046764d68c",
+      "tests/relations.cjs": "840497ee4fc18fc6265637d1e461849c64634f0a94f1c89ad73ce56dd8e1fdec",
+      "tests/stamp.cjs": "37cf50a46604967d4384e99d86216aa8276c7d83ecd0fb12307cf474e5e8519b",
+      "tests/surfaces.cjs": "865bf8098699d74230c70e9ddcc7b691eb302949fd6cd51d1162ff3953aab1f2",
+      "tests/tools.cjs": "74bc42e4901899ef7972da8e3c710e1fd806c3d7e73559e36df7d28a14e6a055"
     }
   },
   "Tingxu-Chen.vcf": {
@@ -443,6 +420,91 @@
     "version": "2.1.0",
     "files": {
       "core/relations.js": "bb099b5e74b1afbef625b413fabb92f17cb30ce56ee445751043e7b865201ca2"
+    }
+  },
+  "core/mark": {
+    "status": "preserve",
+    "version": "2.4.0",
+    "files": {
+      "core/mark.js": "e0643bd2f9e33f7c949f9526587d7c9e62b86bf5191c7a9fff20f58751b26ba1"
+    }
+  },
+  "core/material": {
+    "status": "preserve",
+    "version": "2.3.0",
+    "files": {
+      "core/material.js": "92c158c6328511ad4fa65cb59efd4ca57ee1075c6d54ffd890ebefab38cb8eff"
+    }
+  },
+  "core/surface": {
+    "status": "preserve",
+    "version": "2.4.0",
+    "files": {
+      "core/surface.js": "b4b258d5851a413a7e29a34fd4b785c59754400f0dd26f1bed554f8cec84af72"
+    }
+  },
+  "marks/blot": {
+    "status": "preserve",
+    "version": "2.4.0",
+    "files": {
+      "marks/blot.js": "d47c415813de769ab524e356637130356c1661f022099c9cc162a74b512563fd"
+    }
+  },
+  "marks/graphite": {
+    "status": "preserve",
+    "version": "2.3.0",
+    "files": {
+      "marks/graphite.js": "864d29be0054090d9c85188fd11592fc7198420abcd723b18b5ec8dead03ae7a"
+    }
+  },
+  "marks/oil": {
+    "status": "preserve",
+    "version": "2.4.0",
+    "files": {
+      "marks/oil.js": "d042dfcc47f071147ca0dae561aa8215ef638cb7a23683a2fd834c27ae9a86bc"
+    }
+  },
+  "marks/stamp": {
+    "status": "preserve",
+    "version": "2.3.0",
+    "files": {
+      "marks/stamp.js": "593db470ed7a157dd08d0dc9cbd239996052b3c58efe94c3f60e102fa9e76052"
+    }
+  },
+  "marks/wet-ink": {
+    "status": "preserve",
+    "version": "2.4.0",
+    "files": {
+      "marks/wet-ink.js": "e98d1eb2831ae715d9d5b8080b6c6678aad49b5d48dced20c9aa57983629b5a8"
+    }
+  },
+  "materials/brass": {
+    "status": "preserve",
+    "version": "2.3.0",
+    "files": {
+      "materials/brass.js": "5628b2681c21c291775b83dc03353c4e9469f100352eeaee836a8c4e6bcb7a4b"
+    }
+  },
+  "materials/paper": {
+    "status": "preserve",
+    "version": "2.3.0",
+    "files": {
+      "materials/paper.js": "1fabf17c8160c92282635f623d3650e2bb361b966004b8dc291a8021956336d3"
+    }
+  },
+  "core/mark-cache": {
+    "status": "preserve",
+    "version": "2.4.0",
+    "files": {
+      "core/mark-cache.js": "dfb6e649d5399fb37169e159623c1974cf80bef171cc982805e42e3f8fd6f5e7"
+    }
+  },
+  "entities/guide": {
+    "status": "locked",
+    "version": "2.6.1",
+    "files": {
+      "entities/guide/guide.css": "27d118ec73cdc5629a0d521a26b652f8f139fcbcd7f645e6d4da34577bc4cf71",
+      "entities/guide/guide.js": "53c08ef6d076f5cbf45823b461aaa958b8b1bead11ee97d80a81ff389bea3315"
     }
   }
 }

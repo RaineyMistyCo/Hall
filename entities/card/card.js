@@ -32,7 +32,6 @@
     {
       assets:{original:'art/original.webp',stationery:'art/stationery.webp'},
       properties:{...H.sheet,reversible:{paint,links,description:name+' · 联系方式'}},
-      state:{reverse:false},straighten:-1.8,crop:[644,370],detail:1.65,priority:1,
-      shortcut:'contact'
+      state:{reverse:false},straighten:-1.8,crop:[644,370],detail:1.65
     });
 })();

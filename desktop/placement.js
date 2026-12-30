@@ -31,23 +31,29 @@
       return changed;
     }
     function pickup(item){
+      if(!desk.items.includes(item))return [];
       collect(item);
       return group(item);
     }
     function raise(item,set=pickup(item)){
+      // Reordering never transfers ownership. Only place() adds desk items.
+      if(!set.includes(item) || !set.every(i=>desk.items.includes(i)))return [];
       const ordered=stack(set);
       if(!ordered.every((i,n)=>i===desk.items[desk.items.length-ordered.length+n]))
         desk.items=[...desk.items.filter(i=>!set.includes(i)),...ordered];
       return set;
     }
     function join(item,others){
+      if(!desk.items.includes(item))return 0;
       const members=desk.relations.join(item,others);
       raise(item,members);
       return members.length-1;
     }
-    function move(item,x,y,members=group(item)){item.move?.(x,y,members,desk.layout);}
+    function move(item,x,y,members=group(item)){
+      if(desk.items.includes(item))item.move?.(x,y,members,desk.layout);
+    }
     function turn(item,radians,members=group(item)){
-      if(item.under)return;
+      if(item.under || !desk.items.includes(item))return;
       item.turn?.(radians,members);
       item.onTurn?.();
     }
@@ -69,7 +75,6 @@
         const item=members[0];
         if(item.onLand)settle(item,desk.items.indexOf(item));
       }
-      if(!members.some(m=>m.absorb))return;
       const items=desk.items;
       for(let i=0;i<items.length;i++){
         const source=items[i];
@@ -84,12 +89,13 @@
               if(receiver.lifted || !H.covers(receiver,point))continue;
               return members.includes(receiver)?receiver:null;
             }
-          });
+          },members);
         }
       }
     }
     function top(point,except,extra=0){
-      return desk.items.findLast(i=>i!==except && !i.lifted && H.contains(i,point,extra));
+      // extra is in desk units. Each contour is tested in its own local units.
+      return desk.items.findLast(i=>i!==except && !i.lifted && H.contains(i,point,extra/i.size));
     }
     function contact(item,point,surface){
       if(!item)return null;

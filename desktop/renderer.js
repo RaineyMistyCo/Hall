@@ -93,12 +93,6 @@
         ctx.save();
         ctx.lineWidth=3/factor;ctx.strokeStyle='#42261d';ctx.stroke(path);
         ctx.lineWidth=1.65/factor;ctx.strokeStyle='#fff2a9';ctx.setLineDash([7,4]);ctx.stroke(path);
-        if(item.focusRegion){
-          ctx.setLineDash([]);ctx.strokeStyle='#9b3117';
-          ctx.lineWidth=2/factor;
-          if(item.focusRegion instanceof Path2D)ctx.stroke(item.focusRegion);
-          else ctx.strokeRect(...item.focusRegion);
-        }
         ctx.restore();
       }
       if(item.visibleMask)ctx.restore();
@@ -108,7 +102,7 @@
       const active=grab?grab.tool:tool,p=grab?grab.item:pointer;
       const size=active?.held?active.owner.size:(layout.portrait ? .8 : 1);
       const {scale}=layout;
-      preview(active,p && {x:p.x*scale,y:p.y*scale,printed:p.printed},size*scale);
+      preview(active,p && {x:p.x*scale,y:p.y*scale},size*scale);
     }
     let order,full=false;
     const pending=new Set(),changed=new Set(),underlays=new Set();
@@ -131,7 +125,7 @@
       const layer=layers.get(item);
       if(item.lifted)return;
       const {x,y,r,covers,draw}=item.underlay;
-      const held=!!layer.grip || desk.tool?.owner===item;
+      const held=!!layer.grip;
       // Picking up or setting down can change the view without moving its centre.
       if(layer.glassHeld!==held){
         layer.glassHeld=held;
@@ -171,7 +165,7 @@
         const held=desk.grab?.item===item || (item.support && desk.grab?.item===item.support) ||
           (liftingGroup && liftingGroup.includes(item));
         const grip=held?desk.grab:null;
-        const outline=desk.focus===item || desk.target===item || desk.tool?.owner===item;
+        const outline=desk.target===item;
         const hidden=item.lifted || desk.grab?.tool?.owner===item;
         if(hidden){
           if(!layer.hidden)changed.add(item);
@@ -205,7 +199,7 @@
         if(item.nextFlip)item.nextFlip=null;
         if(flip && !resized && !layer.hidden && !desk.reduced.matches)
           flip.call(item,layer.face,layer.shadow,reverse,factor,layer.reverse);
-        if(repaint && !H.appendStroke(layer.face.getContext('2d'),item,!rebuild))
+        if(repaint && !H.appendMark(layer.face.getContext('2d'),item,!rebuild && !outline && !item.visibleMask))
           face(layer,item,outline,factor,resolution);
         if(moved){
           node.hidden=false;

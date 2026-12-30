@@ -12,7 +12,7 @@
   const rim=new Path2D();
   rim.rect(-w,-h,4*w,3*h);
   rim.addPath(H.bookPaper.sheets);
-  const inserts=members=>members.filter(i=>i.insert && i.state.bookmark);
+  const inserts=(book,members)=>members.filter(i=>i.insert && i.state.bookmark?.host===book.id);
   function pose(item,book){
     return {...item.state.bookmark,reverse:item.state.reverse,scale:item.size/book.size};
   }
@@ -80,14 +80,14 @@
       return true;
     }
     function restore(item){
-      const {page,x,y,angle}=item.state.bookmark;
-      if(!Number.isInteger(page) || !pages[page] || ![x,y,angle].every(Number.isFinite) ||
+      const {host,page,x,y,angle}=item.state.bookmark;
+      if(host!==book.id || !Number.isInteger(page) || !pages[page] || ![x,y,angle].every(Number.isFinite) ||
          Math.abs(x)>2*w || y< -h || y>2*h)return false;
       align(item);
       return true;
     }
     // A physical turn has its own contact history. Jumps and storage have no gesture.
-    function prepare(members,target,changes=plan(book,inserts(members),target)){
+    function prepare(members,target,changes=plan(book,inserts(book,members),target)){
       return ()=>{
         for(const {item,to} of changes){
           const {x,y,angle,reverse}=to;
@@ -111,7 +111,7 @@
     c.restore();
   }
   H.bookInserts=(book,figure,members)=>{
-    const items=inserts(members);
+    const items=inserts(book,members);
     for(const item of items)item.lifted=true;
     const pad=220,layer=document.createElement('div');
     const grid=H.bookPaper.overlay(figure,pad);
@@ -208,7 +208,9 @@
       return nearby;
     }
     function grab(item,p,ctx,e){
-      const from=pose(item,book),placement=ctx.forItem(item);
+      const placement=ctx.placementOf(item);
+      if(!placement)return;
+      const from=pose(item,book);
       const grip={x:p.x-offset(book.state.cover),y:p.y};
       const incoming=!items.includes(item);
       if(incoming){
@@ -222,6 +224,8 @@
       const dx=grip.x-from.x,dy=grip.y-from.y;
       let carried;
       function move(p,inside){
+        const origin=placement.origin();
+        if(!origin)return;
         if(!carried){
           if(incoming){item.lifted=true;placement.redraw();}
           else still(item);
@@ -239,9 +243,11 @@
         if(inside && !book.state.cover)carried.style.zIndex='';
         carried.style.left=(50+50*p.x/w)+'%';
         carried.style.top=100*p.y/h+'%';
-        carried.style.width=inside?50*from.scale*item.w/w+'%':placement.origin().scale*item.w+'px';
+        carried.style.width=inside?50*from.scale*item.w/w+'%':origin.scale*item.w+'px';
       }
       function drop(p,inside,e){
+        const origin=placement.origin();
+        if(!origin || !carried)return cancel();
         carried.remove();
         if(!inside || !book.state.cover)ctx.edit(()=>{
           if(!incoming)items.splice(items.indexOf(item),1);
@@ -253,7 +259,7 @@
             item.lifted=false;
             item.angle=from.angle;
             // Convert both the pointer and the original grip to desktop units.
-            const {x,y,scale}=placement.origin();
+            const {x,y,scale}=origin;
             placement.moveBy(item.size*((e.clientX-x)/scale-dx/from.scale),
               item.size*((e.clientY-y)/scale-dy/from.scale));
           }

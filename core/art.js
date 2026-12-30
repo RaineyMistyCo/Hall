@@ -81,7 +81,7 @@
     H.drawMarks(ctx,item.surface,item.path,angle);
   };
   H.drawOverlay=(ctx,item)=>{
-    if(item.surface.marks.length)H.drawFace(ctx,item);
+    if(item.surface.marks?.length)H.drawFace(ctx,item);
     else{
       item.drawSide?.(ctx);
       item.drawRelief?.(ctx,item.angle);
@@ -102,7 +102,7 @@
     ctx.translate(-item.w/2,-item.h/2);
     H.drawFace(ctx,item,angle);
     canvas.setAttribute('role','img');
-    canvas.setAttribute('aria-label',item.name);
+    canvas.setAttribute('aria-label',item.faceLabel?.() || item.name);
     return canvas;
   };
 })();

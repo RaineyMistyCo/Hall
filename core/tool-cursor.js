@@ -4,14 +4,13 @@
   Hall.wheelAngle=e=>Hall.clamp(Hall.wheelPixels(e)*.0009,-.15,.15);
   // The guide rotates over the contact point. The held illustration has its
   // own screen-space offset and never participates in picking or placement.
-  Hall.toolCursor=(parent,signal)=>{
+  Hall.toolCursor=parent=>{
     function layer(name){
       const node=document.createElement('canvas');
       node.className=name;
       node.hidden=true;
       node.setAttribute('aria-hidden','true');
       parent.append(node);
-      signal?.addEventListener('abort',()=>node.remove());
       return node;
     }
     const guide=layer('tool-guide'),held=layer('tool-held');
@@ -49,7 +48,7 @@
       guide.hidden=!tool.cursor;
       if(tool.cursor){
         show(guide,p.x-r,p.y-r,scale,angle);
-        guide.style.opacity=p.printed?0:(tool.opacity??1);
+        guide.style.opacity=tool.opacity??1;
       }
       held.hidden=!side;
       if(!side)return;

@@ -5,11 +5,11 @@ const assert=require('node:assert/strict');
   const browser=await chromium.launch({channel:'msedge'});
   try{
     const page=await browser.newPage({viewport:{width:1280,height:850},hasTouch:true});
+    const fx=require('./fixtures.cjs');
     page.setDefaultTimeout(9000);
     const errors=[];
     page.on('pageerror',e=>errors.push(e.message));
     const ready=()=>page.waitForSelector('body.ready');
-    const button=page.locator('#objects [data-id=map]');
     const fig=page.locator('dialog.atlas figure');
     const pose=()=>page.evaluate(()=>{
       const i=Hall.entities.get('map');
@@ -18,7 +18,7 @@ const assert=require('node:assert/strict');
     const wait=()=>page.waitForFunction(()=>!document.querySelector('figure[data-turn]'));
     const frame=()=>page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
     const open=async()=>{
-      await button.press('Enter');await fig.waitFor();
+      await fx.use(page,'map');await fig.waitFor();
       await page.locator('dialog').evaluate(el=>Promise.all(el.getAnimations().map(a=>a.finished)));
       assert(await page.locator('#close').isHidden());
       assert.equal(await fig.locator('button').count(),0);
@@ -34,6 +34,7 @@ const assert=require('node:assert/strict');
       if(!hold){await page.mouse.up();await wait();}
     };
     const tap=async(x,y)=>{await page.mouse.click(...xy(x,y));await wait();};
+    await fx.setup(page);
     await page.goto(path.resolve('index.html'));await ready();
     const full=[798,598,false,[]];
     await open();box=await fig.boundingBox();
@@ -84,7 +85,7 @@ const assert=require('node:assert/strict');
     const packed=await pose();
     assert.deepEqual(packed,[266,299,true,['left','right','bottom']]);
     await tap(112,99);await fig.waitFor({state:'hidden'});await frame();
-    await button.press('s');await page.reload();await ready();
+    await fx.store(page,'map');await page.reload();await ready();
     await page.locator('#inventory-toggle').click();await page.locator('[data-take=map]').click();
     await page.locator('#shelf-close').click();assert.deepEqual(await pose(),packed);
     await page.emulateMedia({reducedMotion:'reduce'});
@@ -95,9 +96,10 @@ const assert=require('node:assert/strict');
     assert.deepEqual(await pose(),[798,598,true,[]]);
     await tap(411,315);assert.deepEqual(await pose(),full);
     await pull(6,10,25,471);assert.deepEqual(await pose(),[798,299,false,['top']]);
+    const topFold=await require('./fixtures.cjs').fixture(page);
     await pull(790,260,16,265);
     assert.deepEqual(await pose(),[266,299,false,['top','right','left']]);
-    await close();await page.keyboard.press('Control+z');await frame();
+    await close();await topFold();await frame();
     assert.deepEqual(await pose(),[798,299,false,['top']]);
     // Ink and graphite land on the exposed material and stay there.
     const ink=await page.evaluate(()=>{
@@ -111,7 +113,7 @@ const assert=require('node:assert/strict');
       return [result,pieces.some(([,v])=>v.some(m=>m.cuts))];
     });
     assert.deepEqual(ink,[[['b0',1],['b1',2]],true]);
-    await open();await page.keyboard.press('Backspace');await wait();await close();
+    await open();box=await fig.boundingBox();await pull(395,441,395,10);await close();
     assert.deepEqual(await pose(),full);
     await page.setViewportSize({width:390,height:844});await frame();await open();
     box=await fig.boundingBox();
@@ -127,6 +129,6 @@ const assert=require('node:assert/strict');
     await pull(9,280,420,280);
     await page.touchscreen.tap(...xy(45,250));await fig.waitFor({state:'hidden'});
     assert.deepEqual(errors,[]);
-    console.log('Map OK: six panels, corners, centre, links, cancellation, reverse, drawer, reload, undo, graphite, ink and touch.');
+    console.log('Map OK: six panels, corners, centre, links, cancellation, reverse, drawer, reload, graphite, ink and touch.');
   }finally{await browser.close();}
 })();

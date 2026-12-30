@@ -58,7 +58,7 @@
         const travel=(outer+3)*fraction;
         if(travel<=shift)continue;
         const kick=Math.max(outer*.15,shape.gap-10);
-        const rate=speed??2.4; // tapped and keyboard turns
+        const rate=speed??2.4; // tapped turns
         if(entry.moving && rate>=turnoverSpeed && travel>=kick && shift<outer*.72){
           const pivot=side*(shape.gap-Math.max(shift,kick));
           const duration=H.clamp(248-27*rate,142,216);

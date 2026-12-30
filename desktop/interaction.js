@@ -13,7 +13,7 @@
     const {top,redraw,point,context,interact}=desk;
     const label=document.getElementById('hover');
     // Exactly one operation owns the active pointer(s), or null while idle.
-    let active,tipTimer,holdTimer,lastTap;
+    let active,tipTimer,lastTap;
     function hideTip(){
       clearTimeout(tipTimer);label.hidden=true;delete label.dataset.item;
       label.style.transform='';
@@ -36,7 +36,6 @@
       },550);
     }
     function clear(){
-      clearTimeout(holdTimer);
       hideTip();
       if(!desk.tool)canvas.style.cursor='';
       if(active?.resize)requestAnimationFrame(active.resize);
@@ -47,7 +46,7 @@
     function cancel(){
       if(active?.mode==='custom')active.action.drag.cancel?.();
       else if(active?.mode==='stroke')active.stroke.cancel();
-      else if(active && active.mode!=='pressed' && active.mode!=='toolTap')desk.rollback();
+      else if(active?.layout)desk.arrangement.apply(active.layout);
       clear();
     }
     // A phone's browser chrome can resize the viewport just as a stroke starts.
@@ -63,9 +62,8 @@
       stroke.end();
     }
     function begin(g,mode){
-      clearTimeout(holdTimer);
       lastTap=null;
-      desk.remember();
+      g.layout=desk.arrangement.capture();
       g.action.grab?.();
       g.members=desk.raise(g.item);
       // Keep the grip on the pressed member, but use the anchor's drop behavior.
@@ -88,13 +86,12 @@
       g.dy=p.y-g.item.y;
     }
     function useTool(e,p){
-      if(desk.tool.held){desk.pointer=p;redraw([]);}
       const item=top(p),stroke=desk.applyTool(item,p,e.button===2,sample(e));
       if(stroke)active={mode:'stroke',id:e.pointerId,item,stroke,p};
     }
     function down(e){
       if(e.button!==0 && e.button!==2)return;
-      hideTip();desk.focus=null;
+      hideTip();
       const p=point(e);
       if(active){
         const g=active;
@@ -111,6 +108,7 @@
         return;
       }
       if(!e.isPrimary || transfer.busy())return;
+      desk.flush();
       canvas.setPointerCapture(e.pointerId);
       const touch=e.pointerType==='touch';
       if(desk.tool){
@@ -124,9 +122,8 @@
       const item=top(p) || (touch && top(p,null,8/desk.layout.scale));
       if(!item){lastTap=null;transfer.close();return;}
       const action=interact(item,p);
-      active={mode:'pressed',item,action,touch,rotate:e.shiftKey||e.button===2};
+      active={mode:'pressed',item,action,touch,rotate:e.button===2};
       grip(active,e.pointerId,p);
-      if(action.hold)holdTimer=setTimeout(()=>{clear();action.hold();},500);
     }
     function owns(e){
       return active && (active.id===e.pointerId || active.second?.id===e.pointerId);
@@ -208,7 +205,6 @@
           g.mode='drag';
           desk.grab={item,dx:g.dx,dy:g.dy,tool:action.carry};
         }else{
-          clearTimeout(holdTimer);
           if(!g.rotate && action.drag && e.type==='pointermove' &&
              action.drag.start?.(H.localPoint(item,p),e)!==false){
             // A local view may take over pointer capture during start().
@@ -229,11 +225,12 @@
         if(owns(e))advance(active,e,p);
         return;
       }
-      if(desk.tool){
-        if(desk.tool.hover){
-          desk.tool.hover(p,context(desk.tool.owner));
-          redraw([desk.tool.owner]);
-        }else{desk.pointer=p;redraw([]);}
+      const tool=desk.tool;
+      if(tool){
+        const followsPointer=tool.held || !tool.hover;
+        if(followsPointer)desk.pointer=p;
+        tool.hover?.(p,context(tool.owner));
+        redraw(followsPointer?[]:[tool.owner]);
       }
       hover(e,p);
     }
@@ -294,13 +291,12 @@
     }
     const forgetTap=()=>{lastTap=null;};
     document.addEventListener('pointerdown',e=>{if(e.target!==canvas)forgetTap();},true);
-    document.addEventListener('keydown',forgetTap);
     canvas.addEventListener('pointerdown',down);
     canvas.addEventListener('pointermove',motion);
     canvas.addEventListener('pointerup',end);
     for(const type of ['pointercancel','lostpointercapture'])canvas.addEventListener(type,e=>{
       if(!owns(e))return;
-      // Only an explicit cancel (Esc) should discard a stroke already on paper.
+      // Capture loss must not discard a stroke already on paper.
       if(active.mode==='stroke')finishStroke();
       else cancel();
     });

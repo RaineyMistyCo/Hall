@@ -44,7 +44,7 @@
       return {hint:surface===lid?'墨水瓶盖':null,tap:()=>ctx.edit(ctx.raise)};
     }
   });
-  const paperSurface=H.page(item,'label',{stampable:true});
+  const paperSurface=H.surface(item,'label',{properties:{stampable:true}});
   const lid={};
   item.regions=[{path:paper,surface:paperSurface},{path:local(cap.outline),surface:lid}];
 })();

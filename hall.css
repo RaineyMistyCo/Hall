@@ -32,8 +32,9 @@ body:not(.ready) { background:center / 100% 100% no-repeat url('art/wood.webp');
 .ready .desk-pieces { visibility:visible; }
 .ready { overflow:hidden; overscroll-behavior:none; }
 .ready #desk { visibility:visible; }
-.loading main>#directory { display:none; }
-main>#directory:not([hidden]) { position:relative; width:min(94vw,30rem); margin:5vh auto; background:#fbeacc; padding:1.8rem; }
+.loading main>#sites { display:none; }
+main>#sites:not([hidden]) { position:relative; width:min(94vw,30rem); margin:5vh auto; background:#fbeacc; padding:1.8rem; display:grid; gap:1rem; }
+#sites span { margin-right:.75rem; font-style:italic; }
 #hover,#notice {
   position:fixed; pointer-events:none; border-radius:3px;
   background:#302014f5; color:#ffefd1;

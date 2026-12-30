@@ -12,7 +12,7 @@
     .translate(width/2,height/2).rotate(-tilt).translate(-w/2,-h/2);
   const closed=pageMatrix(compact),opened=pageMatrix(spread);
   const toCover=closed.inverse(),toRecord=opened.inverse();
-  const profile={to:'profile',label:H.passportContent.profile.label,rect:paper.go};
+  const profile={to:'profile',label:H.passportContent.profile.label};
   const blank={bitmap:document.createElement('canvas')},binding={marks:[]};
   let art,turn,frame;
   const front=new Path2D(),cover=new Path2D();
@@ -32,13 +32,9 @@
     {
       assets:{original:'art/original.webp',stationery:'art/stationery.webp'},
       ready:Promise.all([paper.ready,leather.decode().catch(()=>{})]),
-      properties:{...H.portable,...H.paper},priority:3,detail:1.65,
+      properties:{...H.portable,...H.paper},detail:1.65,
       state:{open:false},straighten:tilt,crop:[w,h],
-      controls:{
-        links:[profile],
-        get expanded(){return item.state.open;},
-        get linksVisible(){return this.expanded;}
-      },
+      controls:{get expanded(){return item.state.open;}},
       shadow:{
         rest:{height:.66,blur:6,color:'#2409009c'},raised:{height:2,blur:16,color:'#24090080'},
         draw(c){c.fill(item.path);}
@@ -57,22 +53,13 @@
         c.restore();
         return true;
       },
-      activationPoint(tool,shift){
-        if(!item.state.open)return {x:item.w/2,y:item.h/2};
-        return opened.transformPoint({x:tool && !shift?-w/2:w/2,y:h/2});
-      },
       onStored(){finish();setOpen(false);},
-      dismiss(ctx){
-        if(!item.state.open)return false;
-        toggle(ctx,false);
-        return true;
-      },
       interact
     });
-  const lining=H.page(item,'lining',H.paper);
-  const identity=H.page(item,'identity',H.paper);
+  const lining=H.surface(item,'lining',{properties:H.paper});
+  const identity=H.surface(item,'identity',{properties:H.paper});
   // Split a single gesture at the spine. Both halves keep page coordinates
-  // and the same pressure samples, and the whole gesture undoes in one step.
+  // and the same pressure samples, and commit both halves together.
   function acrossPages(width){
     const writers=[lining,identity].map(page=>page.write(width));
     let previous,side;
@@ -105,7 +92,7 @@
     const path=new Path2D();path.addPath(outline,matrix);
     const inverse=matrix.inverse();
     const surface={
-      imprintKind:page.imprintKind,write:acrossPages,erase,
+      stampAmount:page.stampAmount,write:acrossPages,erase,
       stamp(p,mark){
         const {x,y}=inverse.transformPoint(p);
         page.stamp({x,y},{...mark,angle:mark.angle+r});
@@ -116,8 +103,6 @@
   const regions=[region(lining,paper.left,opened.translate(-w,0)),region(identity,paper.right,opened)];
   const outline=new Path2D();
   for(const region of regions)outline.addPath(region.path);
-  const linkPath=new Path2D();linkPath.rect(...paper.go);
-  profile.path=new Path2D();profile.path.addPath(linkPath,opened);
 
   function fold(t){
     turn.t=t;
@@ -181,7 +166,7 @@
     const local=(item.composite?toRecord:toCover).transformPoint(point);
     const [x,y,width,height]=paper.go;
     if(open && local.x>=x && local.x<=x+width && local.y>=y && local.y<=y+height)
-      return {hint:profile.label,cursor:'pointer',tap:()=>profile.anchor.click()};
+      return {hint:profile.label,cursor:'pointer',tap:()=>H.followLink(profile,ctx)};
     const edge=open?local.x<-w*.78:local.x>w*.78;
     const direction=open?1:-1;
     const grip=Math.min(w,Math.abs(local.x));

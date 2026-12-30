@@ -42,8 +42,7 @@
   const item=piece('lens','放大镜 · 拖动观察',324,378,path,paint,{
     ready,drawRelief:light,
     underlay:{...lens,covers,draw:magnify},hit:circle(x,y,101),
-    detail:1.65,properties:H.portable,
-    interact(p,ctx){return {tap:()=>ctx.activate(observe)};}
+    detail:1.65,properties:H.portable
   });
   // Sharpen just the small optical canvas. Keep the darker edge of each
   // ink line without adding a white halo or reading pixels back on every move.
@@ -55,17 +54,4 @@
         <feBlend in="SourceGraphic" in2="detail" mode="darken"/>
       </filter>
     </svg>`);
-  const observe={
-    owner:item,
-    pickup(ctx){ctx.remember();ctx.raise();},
-    beforeUndo(ctx){ctx.activate(null);},
-    begin({point},ctx){
-      this.hover(point,ctx);
-      ctx.putDown();
-    },
-    hover(point,ctx){
-      const center=H.globalPoint(item,lens);
-      ctx.moveBy(point.x-center.x,point.y-center.y);
-    }
-  };
 })();

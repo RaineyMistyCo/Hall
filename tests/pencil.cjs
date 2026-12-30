@@ -6,6 +6,7 @@ const path=require('node:path');
   const browser=await chromium.launch({channel:'msedge'});
   try{
     const page=await browser.newPage({viewport:{width:1672,height:941},hasTouch:true});
+    const fx=require('./fixtures.cjs');
     const errors=[];
     page.on('pageerror',e=>errors.push(e.message));
     page.setDefaultTimeout(5000);
@@ -47,6 +48,7 @@ const path=require('node:path');
       return end;
     }
     const roll=async pixels=>{await mouse.wheel(0,pixels);await page.waitForTimeout(380);};
+    await fx.setup(page);
     await page.goto(path.resolve('index.html'));await page.waitForSelector('body.ready');
     const original=await pose();
     assert(await page.evaluate(()=>{
@@ -115,15 +117,14 @@ const path=require('node:path');
     await checkInk(probes,[before[0],0,before[2]],'Erase only the middle of a stroke');
     assert.deepEqual((await lines())[0].points,points);
     await roll(-360);await checkEnd(765,555);
-    await page.keyboard.press('Control+z');
-    await checkInk(probes,before,'Undo restores the original line');
-    assert.deepEqual((await lines())[0].points,points,'Flipping is not an undo step');
+    await checkInk(probes,[before[0],0,before[2]],'Flipping preserves erasures');
+    assert.deepEqual((await lines())[0].points,points,'Flipping preserves stroke coordinates');
     await mouse.move(1667,10);await checkEnd(1667,10);
     await mouse.move(820,570);await mouse.wheel(0,-1480);await mouse.click(820,570);
-    await checkInk(probes,[before[0],before[1],0],'Immediate contact uses the new end');
+    await checkInk(probes,[before[0],0,0],'Immediate contact uses the new end');
     await mouse.down();await mouse.move(710,540);await mouse.up();
     assert.equal((await lines()).length,0,'A full sweep can erase the entire line');
-    await mouse.wheel(0,360);await page.keyboard.press('Escape');await page.waitForTimeout(380);
+    await mouse.wheel(0,360);await fx.putDown(page);await page.waitForTimeout(380);
     assert(await resting.isVisible() && await held.isHidden());
     assert.deepEqual(await pose(),original);
     const blank=()=>page.evaluate(()=>{
@@ -150,8 +151,7 @@ const path=require('node:path');
     await mouse.click(placed.x,placed.y);await roll(360);
     await mouse.click(820,570,{button:'right'});await checkDrop(820,570,true);
     assert.equal((await lines()).length,0);
-    await page.keyboard.press('Control+z');await checkDrop(...wood);
-    await page.keyboard.press('Control+z');assert.deepEqual(await pose(),original);
+    await require('./fixtures.cjs').layout(page);assert.deepEqual(await pose(),original);
     const cd=await page.context().newCDPSession(page);
     const pen=(type,x,force)=>cd.send('Input.dispatchMouseEvent',{
       type,x,y:440,force,pointerType:'pen',button:'left',buttons:type==='mouseReleased'?0:1,clickCount:1
@@ -207,8 +207,9 @@ const path=require('node:path');
       }
       return [visible(false),visible(true),line.cuts.length];
     }),[[true,false,true],[true,true,true],2],'Overlapping rubs on old strokes leave the reverse intact');
-    await page.keyboard.press('Escape');
-    await page.locator('#drawer').click();await page.locator('#reset').click();
+    await fx.putDown(page);
+    const fresh=()=>require('./fixtures.cjs').start(page);
+    await fresh();
     await page.setViewportSize({width:390,height:844});await frames();
     const [x,y]=await page.evaluate(()=>{
       const i=Hall.entities.get('pencil'),scale=Hall.composition(innerWidth,innerHeight).scale;
@@ -231,7 +232,7 @@ const path=require('node:path');
       return [p.x*s,p.y*s];
     },first.points);
     assert(Math.hypot(end[0]-225,end[1]-396.5)<.1);
-    await page.keyboard.press('Control+z');
+    await fresh();await page.touchscreen.tap(x,y);
     assert.deepEqual(await lines(),[]);
     // The free end is over the same writable card. Its tap must not mark it.
     await page.touchscreen.tap(96,388);
@@ -263,7 +264,7 @@ const path=require('node:path');
     await finger('touchStart',...freeEnd);
     await finger('touchMove',159,470);await finger('touchEnd');
     assert((await lines())[0].points.length>=4,'A swipe under the free end still draws');
-    await page.keyboard.press('Control+z');
+    await fresh();await page.touchscreen.tap(x,y);
     assert.deepEqual(await lines(),[]);
     await page.touchscreen.tap(174,468);
     const lastTip=await checkEnd(174,468);
@@ -282,6 +283,6 @@ const path=require('node:path');
     });
     await page.touchscreen.tap(...rubber);await checkEnd(...rubber,true);
     assert.deepEqual(errors,[]);
-    console.log('Pencil OK: both ends, pivot, continuous turns, reversal, rebound, first touch, smoothing, drop, undo and reload.');
+    console.log('Pencil OK: both ends, pivot, continuous turns, reversal, rebound, first touch, smoothing, drop, layout and reload.');
   }finally{await browser.close();}
 })();

@@ -7,7 +7,7 @@
   const inside=(e,r,pad=0)=>{
     return e.clientX>=r.left-pad && e.clientX<=r.right+pad && e.clientY>=r.top-pad && e.clientY<=r.bottom+pad;
   };
-  H.createInventory=({available,store,place,undo})=>{
+  H.createInventory=({available,store,place})=>{
     const inventory={items:[]};
     const panel=el('inventory'),toggle=el('inventory-toggle'),body=el('pockets');
     const back=el('pocket-back'),info=el('shelf-hint');
@@ -232,20 +232,28 @@
       inventory.items=inventory.items.filter(i=>!members.includes(i));
       return members;
     }
-    function escape(){
+    function backToShelf(){
       if(drag){finish();render();}
       else if(detail)select(group);
       else if(group)select(null);
       else close();
     }
+    function bindLayouts(actions,blocked){
+      for(const [id,run] of Object.entries(actions)){
+        el(id).onclick=()=>{
+          if(drag || blocked())return;
+          close();
+          run();
+        };
+      }
+    }
     toggle.onclick=()=>panel.hidden?show():close();
     el('shelf-tab').onclick=()=>show();
     el('table-tab').onclick=el('pick-items').onclick=()=>show(true);
-    el('shelf-undo').onclick=undo;
-    back.onclick=escape;
+    back.onclick=backToShelf;
     el('shelf-close').onclick=close;
     window.addEventListener('resize',finish);
-    return Object.assign(inventory,{add,remove,repack,describe,render,show,close,escape,highlight,dropZone,
-      busy:()=>!!drag,opened:()=>!panel.hidden});
+    return Object.assign(inventory,{add,remove,repack,describe,render,close,bindLayouts,highlight,dropZone,
+      busy:()=>!!drag});
   };
 })();

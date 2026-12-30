@@ -21,13 +21,13 @@ for(const page of ['index.html','previews/objects.html']){
     }
   }
 }
-const files = fs.globSync(['core/**/*','desktop/**/*','entities/**/*','properties/**/*','inventory/**/*',
+const files = fs.globSync(['core/**/*','desktop/**/*','entities/**/*','properties/**/*','marks/**/*','materials/**/*','inventory/**/*',
   'layout/**/*','art/**/*','*.css','app.js','index.html','*.vcf','previews/**/*','tests/**/*'])
   .filter(f => fs.statSync(f).isFile()).map(f => f.replaceAll('\\','/')).sort();
 const snapshot = {};
 for (const f of files) {
   const group = f.startsWith('entities/') ? f.split('/').slice(0,2).join('/') :
-    /^(core|desktop|inventory|properties)\//.test(f) ? f.replace(/\.(js|css)$/, '') :
+    /^(core|desktop|inventory|properties|marks|materials)\//.test(f) ? f.replace(/\.(js|css)$/, '') :
     f.startsWith('art/') ? f.replace(/\.(webp|svg)$/, '') : f.split('/')[0];
   const data = /\.(css|js|cjs|html|json|svg|vcf)$/.test(f) ? read(f) : fs.readFileSync(f);
   (snapshot[group] ??= {})[f] = hash(data);
@@ -36,7 +36,7 @@ if (init) {
   const modules = {};
   for (const [name, files] of Object.entries(snapshot)) {
     const status = /^(art\/|entities\/|desktop\/renderer|core\/art|layout$)/.test(name) ? 'locked' :
-      /^(core\/|desktop\/|inventory\/|properties\/|index.html|Tingxu-Chen.vcf|tests)/.test(name) ? 'preserve' : 'editable';
+      /^(core\/|desktop\/|inventory\/|properties\/|marks\/|materials\/|index.html|Tingxu-Chen.vcf|tests)/.test(name) ? 'preserve' : 'editable';
     modules[name] = { status, version: '1.0.0', files };
   }
   fs.writeFileSync(manifest, JSON.stringify(modules, null, 2)+'\n', {flag:'wx'});

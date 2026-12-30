@@ -3,6 +3,13 @@
 (() => {
   'use strict';
   const H=window.Hall;
+  // A sheet's printed links work independently of keyboard focus and storage.
+  H.followLink=({to,href,download},ctx)=>{
+    const a=document.createElement('a');
+    a.href=to?ctx.link(to):href;
+    if(download)a.download='';
+    a.click();
+  };
   H.createView=viewer=>{
     const panel=viewer.querySelector('#inside');
     const closer=viewer.querySelector('#close');
@@ -32,7 +39,7 @@
       }
       viewer.scrollTop=0;
     }
-    function show(item,type,html,{dismissFace=false,redraw=()=>{}}={}){
+    function show(item,type,html,{redraw=()=>{}}={}){
       const {element,face}=item;
       const parent=element.parentNode;
       const events=new AbortController();
@@ -45,10 +52,7 @@
       item.lifted=true;
       element.replaceChildren(...item.content);
       const figure=element.querySelector('figure');
-      if(figure){
-        figure.append(H.picture(item,face));
-        if(dismissFace)face.addEventListener('click',()=>close(),{signal});
-      }
+      if(figure)figure.append(H.picture(item,face));
       open(type,element,()=>{
         events.abort();
         item.lifted=false;
@@ -60,16 +64,6 @@
       redraw();
       return {viewer,root:element,signal,onClose(fn){close=fn;}};
     }
-    function directory(section){
-      const parent=section.parentNode;
-      section.hidden=false;
-      section.querySelector('h2').id='title';
-      open('directory',section,()=>{
-        section.hidden=true;
-        section.querySelector('h2').removeAttribute('id');
-        parent.append(section);
-      });
-    }
-    return {show,directory,get open(){return viewer.open;}};
+    return {show};
   };
 })();

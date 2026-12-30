@@ -114,7 +114,7 @@
     g.addColorStop(.45,'#ffeaaa24');g.addColorStop(1,'#ffefb800');
     c.fillStyle=g;c.fillRect(0,0,w,h);
     if(!inside)c.translate(0,-gap);
-    H.drawOil(c,surface,angle);
+    H.drawMarks(c,surface,null,angle);
     c.restore();
   }
   function barrels(c,y,l){

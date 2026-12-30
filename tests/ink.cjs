@@ -7,13 +7,14 @@ const assert=require('node:assert/strict');
   const browser=await chromium.launch({channel:'msedge'});
   try{
     const page=await browser.newPage({viewport:{width:1672,height:941},hasTouch:true});
+    const fx=require('./fixtures.cjs');
     const errors=[];
     page.on('pageerror',e=>errors.push(e.message));
     page.setDefaultTimeout(4000);
     const home=path.resolve('index.html');
     const ready=()=>page.waitForSelector('body.ready');
-    const button=id=>page.locator('#objects button[data-id="'+id+'"]');
-    const press=id=>button(id).press('Enter');
+    const button=id=>page.locator('[data-entity="'+id+'"] > canvas').first();
+    const press=id=>fx.use(page,id);
     const point=(x,y)=>page.evaluate(([x,y])=>{
       const i=Hall.entities.get('ink'),scale=Hall.composition(innerWidth,innerHeight).scale;
       const p=Hall.globalPoint(i,x==null?i.activationPoint():{x,y});
@@ -35,6 +36,7 @@ const assert=require('node:assert/strict');
         return draw.call(this,image,...args);
       };
     });
+    await fx.setup(page);
     await page.goto(home);await ready();
     assert.deepEqual(await page.evaluate(()=>{
       const ink=Hall.entities.get('ink');
@@ -58,28 +60,28 @@ const assert=require('node:assert/strict');
     assert(partial.area>0 && partial.area<.5);
     await page.mouse.click(...await point(68,16));
     assert.deepEqual(await marks(),[partial],'The cap cannot receive a paper stamp');
-    if(await page.locator('#desk.using-tool').count())await page.keyboard.press('Escape');
-    await press('stamp');await press('ink');
+    if(await page.locator('#desk.using-tool').count())await fx.putDown(page);
+    await press('stamp');await page.mouse.click(...await point());
     const both=await marks();
     assert.equal(both.length,2);
     assert(both[1].area>partial.area && both[1].area<1);
-    await page.keyboard.press('Escape');
-    await drag();await button('ink').press(']');
+    await fx.putDown(page);
+    await drag();await fx.rotate(page,'ink');
     const pose=await point();
-    await button('ink').press('s');assert(await button('ink').isHidden());
+    await fx.store(page,'ink');assert(await button('ink').isHidden());
     await page.locator('#inventory-toggle').click();
     await page.locator('[data-take=ink]').click();await page.locator('#shelf-close').click();
     await page.reload();await ready();
     assert.deepEqual(await marks(),both);
     const [x,y]=await point();assert(Math.hypot(x-pose[0],y-pose[1])<.01);
-    assert(await page.evaluate(()=>Hall.entities.get('ink').marks.length===0));
-    await press('lens');await page.mouse.move(x,y);
+    assert(await page.evaluate(()=>Hall.entities.get('ink').marks===undefined));
+    await page.mouse.move(381,753);await page.mouse.down();await page.mouse.move(x,y,{steps:6});
     const lensSource=await page.waitForFunction(()=>{
       const glass=Hall.entities.get('lens').element.previousElementSibling;
       return labelSources.get(glass);
     });
     assert.deepEqual(await lensSource.jsonValue(),[1402,1122],'The lens samples the original after stamping and rotating');
-    await page.mouse.click(381,753);
+    await page.mouse.up();
     // The test fixture supplies its own site. No request reaches an external site.
     const url='https://ink.example.test/profile';
     const label=fs.readFileSync('entities/ink/label.js','utf8')
@@ -92,7 +94,7 @@ const assert=require('node:assert/strict');
     await page.mouse.click(...await point(68,16));await drag();
     assert.equal(page.url(),homeUrl);
     await page.touchscreen.tap(...await point(102,141));await page.waitForURL(url);
-    await page.goto(home);await ready();await press('ink');await page.waitForURL(url);
+    await page.goto(home);await ready();await page.mouse.click(...await point());await page.waitForURL(url);
     assert.deepEqual(errors,[]);
     console.log('Ink OK: full-resolution label on desk and under lens, silhouette, separate closed cap, partial label prints, movement, drawer, persistence and optional link.');
   }finally{await browser.close();}

@@ -24,14 +24,16 @@
       onStored(members){change(members,0,'front');},
       onPlaced(){setCover('front');},
       legacy:(_,record)=>record.stored?{cover:'front'}:{},
-      interact(p,ctx){return {tap:()=>read(ctx)};},
-      openAt(ctx,page){
-        jump(ctx,page);
-        read(ctx);
+      interact(p,ctx){
+        return {tap:()=>read(ctx),openAt(page){
+          if(!Number.isInteger(page) || !pages[page])return;
+          jump(ctx,page);
+          read(ctx);
+        }};
       }
     });
-  const pages=[book,H.page(book,'lines',H.paper),H.page(book,'grid',H.paper)];
-  const boards={front:H.page(book,'front',H.paper),back:H.page(book,'back',H.paper)};
+  const pages=[book,H.surface(book,'lines',{properties:H.paper}),H.surface(book,'grid',{properties:H.paper})];
+  const boards={front:H.surface(book,'front',{properties:H.paper}),back:H.surface(book,'back',{properties:H.paper})};
   const openPath=book.path;
   book.binding=H.bookBinding(book,pages);
   function change(members,page,name=null,changes){
@@ -42,7 +44,8 @@
   }
   function jump(ctx,page){
     ctx.edit(()=>{
-      change(ctx.members(),page);
+      // A loose insert meets the old spread before the jump changes it.
+      change(ctx.pickup(),page);
       ctx.raise();
     });
   }
@@ -110,7 +113,7 @@
   }
   function read(ctx){
     const {root,signal,viewer,onClose}=ctx.show('sketch','<h2 id="title" class="sr">机械鸟手稿</h2>'+
-      '<figure aria-label="点按或拖动书封打开，左右拖动或按方向键翻页。点书外空白处或按 Esc 放回桌面。"></figure>'+
+      '<figure aria-label="点按或拖动书封打开，左右拖动翻页。点书外空白处放回桌面。"></figure>'+
       '<span class="sr" aria-live="polite"></span>');
     const figure=root.querySelector('figure');
     const inserts=H.bookInserts(book,figure,ctx.members());
@@ -124,7 +127,7 @@
     function announce(){
       if(book.state.cover){
         const front=book.state.cover==='front';
-        status.textContent=(front?'封面朝上，向左':'封底朝上，向右')+'翻开，点空白处或按 Esc 放回桌面';
+        status.textContent=(front?'封面朝上，向左':'封底朝上，向右')+'翻开，点空白处放回桌面';
         figure.dataset.cover=book.state.cover;
         delete figure.dataset.page;
         return;
@@ -280,10 +283,12 @@
       const p=position(e),inside=onBook(p);
       const item=insertAt(e,p,inside);
       if(!item)return;
+      const insert=inserts.grab(item,insertPoint(p),ctx,e);
+      if(!insert)return;
       e.preventDefault();e.stopPropagation();
       figure.setPointerCapture(e.pointerId);
       drag={id:e.pointerId,pressX:e.clientX,pressY:e.clientY,threshold:e.pointerType==='touch'?7:4,
-        insert:inserts.grab(item,insertPoint(p),ctx,e),bookmark:item.under?item.state.bookmark.page:null};
+        insert,bookmark:item.under?item.state.bookmark.page:null};
       figure.style.cursor='grabbing';
     },{...options,capture:true});
     viewer.addEventListener('pointerdown',e=>{
@@ -338,12 +343,6 @@
         settle(false,true);
       },options);
     }
-    viewer.addEventListener('keydown',e=>{
-      const side=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0;
-      if(!side || drag || leaf || flight || (book.state.cover && side!==openingSide()))return;
-      e.preventDefault();
-      start(side,205);settle(true);
-    },options);
     onClose(putBack);
     signal.addEventListener('abort',()=>{drag?.insert?.cancel();finish(false);inserts.release();});
     announce();

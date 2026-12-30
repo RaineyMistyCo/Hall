@@ -32,24 +32,22 @@
     c.fillStyle=rim;c.fillRect(0,0,W,height);
   }
   function bind(item){
-    const imprint=item.stamp,eraseOld=item.erase,whole=item.path;
-    const pages=new Map();
+    const whole=item.path;
     function page(p){
       const key=(F.back(p)?'b':'f')+p.id;
-      if(!pages.has(key))pages.set(key,H.page(item,key,H.paper));
-      return pages.get(key);
+      return H.surface(item,key,{properties:H.paper});
     }
     // Existing marks and unbroken whole-sheet stamps retain their original
     // coordinates. On a folded sheet ink touches only the exposed faces.
-    function stamp(point,mark){
-      if(!item.state.folds.length)return imprint(point,mark);
+    function routePrint(mark){
+      if(!item.state.folds.length)return item.addMark(mark);
       const underside=mark.back!==undefined && mark.back!==item.state.reverse;
       const grid=underside?F.flip(item.grid):item.grid;
       const r=H.printDiameter*mark.size/2;
       for(const cell of grid.cells){
-        const local=F.material(cell,point),p=cell.stack.at(-1);
+        const local=F.material(cell,mark),p=cell.stack.at(-1);
         if(local.x< -r || local.y< -r || local.x>w+r || local.y>h+r)continue;
-        page(p).stamp(local,{...mark,angle:mark.angle+(p.y<0?Math.PI:0),back:false});
+        page(p).addMark({...mark,...local,angle:mark.angle+(p.y<0?Math.PI:0),back:false});
       }
     }
     // Divide a stroke at every crossed crease, even when one fast pointer
@@ -91,9 +89,9 @@
       segments(previous,point,(cell,a,b)=>{
         const p=cell.stack.at(-1);
         page(p).erase(b,a);
-        if(item.marks.some(m=>m.points) && F.back(p)===item.state.reverse){
+        if(item.marks.length && F.back(p)===item.state.reverse){
           const origin=F.source(p);
-          eraseOld({x:b.x+origin.x,y:b.y+origin.y},{x:a.x+origin.x,y:a.y+origin.y});
+          item.erase({x:b.x+origin.x,y:b.y+origin.y},{x:a.x+origin.x,y:a.y+origin.y});
         }
       });
     }
@@ -105,7 +103,7 @@
       c.drawImage(back?item.backBitmap:item.bitmap,x*2,y*2,w*2,h*2,0,0,w,h);
       if(item.marks.length){
         c.translate(-x,-y);
-        H.drawMarks(c,{marks:item.marks,state:{reverse:back}},whole,item.angle);
+        H.drawMarks(c,item,whole,item.angle,back);
         c.translate(x,y);
       }
       const key=(back?'b':'f')+p.id;
@@ -126,11 +124,11 @@
         return cache.get(key);
       };
     }
-    const visible={marks:[],stamp,write,erase,imprintKind:item.imprintKind};
-    item.stamp=stamp;
+    const visible={marks:[],stamp:item.stamp,write,erase,stampAmount:item.stampAmount};
+    item.routePrint=routePrint;
     item.page=()=>visible;
-    item.needsRelight=()=>item.marks.some(m=>m.kind==='metal') ||
-      Object.values(item.state.pages||{}).some(marks=>marks.some(m=>m.kind==='metal'));
+    item.needsRelight=()=>H.marksNeedLight(item.marks) ||
+      Object.values(item.state.pages||{}).some(marks=>H.marksNeedLight(marks));
     return {paint,sprites};
   }
   H.mapPaper={verso,bind};

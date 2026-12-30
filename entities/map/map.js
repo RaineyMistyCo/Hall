@@ -12,7 +12,7 @@
   const item=H.shapes.piece('map','群岛地图',W,height,whole,
     (c,a)=>{chart=a.map;c.drawImage(chart,5,5,1438,1076,0,0,W,height);},{
       assets:{map:new URL('map.webp',document.currentScript.src)},
-      properties:H.sheet,priority:2,state:{folds:[],reverse:false},
+      properties:{...H.sheet,twoSided:true,markPages:true},state:{folds:[],reverse:false},
       composite:{bitmap:transparent},
       drawSide(c){
         c.save();c.clip(item.path);H.mapTurn.flat(c,item.grid,paper.paint);c.restore();
@@ -209,17 +209,6 @@
       else drag=null;
     }
     for(const type of ['pointercancel','lostpointercapture'])figure.addEventListener(type,cancel,opts);
-    viewer.addEventListener('keydown',e=>{
-      if(locked || settling || drag || e.repeat || e.ctrlKey || e.metaKey || e.altKey)return;
-      if(e.key===' ' || e.key.toLowerCase()==='f'){e.preventDefault();flip();return;}
-      const undo=e.key==='Backspace';
-      const edge=undo?state.folds.at(-1)?.edge:
-        {ArrowRight:'left',ArrowLeft:'right',ArrowUp:'bottom',ArrowDown:'top'}[e.key];
-      if(!edge)return;
-      e.preventDefault();
-      const task=action(edge,undo||e.shiftKey);
-      if(task)finish(task,0,1);
-    },opts);
     signal.addEventListener('abort',()=>cancelAnimationFrame(frame));
     still();
     viewer.focus({preventScroll:true});

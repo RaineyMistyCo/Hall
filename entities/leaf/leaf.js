@@ -22,12 +22,25 @@
       paint(c,reverse){
         c.drawImage(reverse?leaf.backBitmap:leaf.bitmap,0,0,w,h);
         c.shadowColor='transparent';
-        H.drawMarks(c,{marks:leaf.marks,state:{reverse}},reverse?back:front);
+        H.drawMarks(c,leaf,reverse?back:front,0,reverse);
       }
     };
     leaf.releaseSupport=()=>{
       leaf.support=null;leaf.under=false;leaf.visibleMask=null;
       delete leaf.state.bookmark;
+    };
+    // A bookmark identifies one specific volume and spread, even if another
+    // volume has the same page number. Coordinates are relative to the spine.
+    function bookmarkPose(mark){
+      if(!mark?.host)return;
+      const {host,page,x,y,angle}=mark;
+      return {host,page,x,y,angle};
+    }
+    leaf.capturePlacement=()=>bookmarkPose(leaf.state.bookmark);
+    leaf.applyPlacement=mark=>{
+      leaf.releaseSupport();
+      const pose=bookmarkPose(mark);
+      if(pose)leaf.state.bookmark=pose;
     };
     leaf.restoreSupport=items=>{
       const host=items.find(i=>i.id===leaf.state.bookmark?.host);
@@ -56,7 +69,7 @@
         if(!leaf.under)return {...action,grab:leaf.releaseSupport};
         return {
           hint:leaf.name+' · 点按翻到夹页，拖动抽出',grab:leaf.releaseSupport,
-          tap:()=>host.openAt(ctx.forItem(host),leaf.state.bookmark.page)
+          tap:()=>ctx.requestHost('openAt',leaf.state.bookmark?.page)
         };
       }
     });

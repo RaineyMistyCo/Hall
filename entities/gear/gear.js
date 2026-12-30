@@ -87,6 +87,8 @@
   }
   H.shapes.piece('gear','铜齿轮 · 转动',118,118,body,paint,{
     ready:brass.decode(),artScale:5,detail:2,drawRelief,properties:H.portable,
-    interact(p,ctx){return {tap:()=>ctx.rotate(Math.PI*.54)};}
+    interact(p,ctx){
+      return {tap:()=>ctx.edit(()=>{ctx.raise();ctx.rotate(Math.PI*.54);})};
+    }
   });
 })();
