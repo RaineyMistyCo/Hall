@@ -133,7 +133,8 @@
       const stock=[b.dataset.stock,b.dataset.pattern].filter(Boolean).join(' · ');
       const suffix=layer?' · '+(layer==='type'?'白纸试印':stock):'';
       const title=b.getAttribute('aria-label')+suffix;
-      const label=note?'当前稿 · '+PressEditions.short(book.revision):'新样 · 当前稿';
+      const label=note?'当前稿 · '+PressEditions.short(book.revision):
+        book.revision===window.PressBaseline?.revision?'当前版 · 未改稿':'新样 · 当前稿';
       if(reverse){
         const cover=id.startsWith('passport.');
         const side=cover?'护照 · 封面':b.getAttribute('aria-label')+' · 画面';

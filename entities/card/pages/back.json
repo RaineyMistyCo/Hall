@@ -1,13 +1,6 @@
 {
   "githubLabel": "GitHub",
   "linkedinLabel": "LinkedIn",
-  "downloadLabel": "保存名片",
-  "additionalLinks": [],
-  "mailLabel": "来信请寄",
-  "interests": "一起聊聊机器人、游戏，或是你正在写的故事。",
-  "captions": [
-    "看代码",
-    "职业经历",
-    "通讯录 · vCard"
-  ]
+  "downloadLabel": "保存联系人",
+  "additionalLinks": []
 }

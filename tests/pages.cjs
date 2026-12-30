@@ -116,15 +116,11 @@ function desk(){
 function realPaper(){
   delete H.printPages;
   global.Path2D=class {addPath(){} roundRect(){}};
-  global.DOMMatrix=class {translate(){return this;} rotate(){return this;} scale(){return this;}};
-  global.document={currentScript:{src:'file:///paper.js'},createElement:()=>({
-    getContext:()=>({scale(){},translate(){},fill(){}})
-  })};
+  global.DOMMatrix=class {translate(){return this;} rotate(){return this;}};
+  global.document={currentScript:{src:'file:///paper.js'}};
   H.shapes={deckle:()=>({})};
   H.passportPrint={};
   for(const entity of ['card','ticket','postcards','passport'])require('../entities/'+entity+'/paper');
-  for(const module of ['map/folds','map/print','book/paper','book/print','note/paper','ink/paper','guide/paper'])
-    require('../entities/'+module);
   require('../publishing/imprints');
   for(const [id,imprint] of Object.entries(H.printPages)){
     const papers=H.Paper.forPage(id);

@@ -37,6 +37,7 @@
   async function reference(book,id,note,desk=false){
     let pages,file,label;
     if(note){
+      if(note.revision===window.PressDecision?.rejected)throw Error('该稿已销毁');
       label='批注时 · '+short(note.revision);
       if(note.revision===book.revision)pages=book.pages;
       else if(local){

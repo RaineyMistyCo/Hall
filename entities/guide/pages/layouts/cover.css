@@ -1,6 +1,0 @@
-.plate .compass { text-align:center; color:#153e37; }
-.plate .compass>* { position:absolute;left:14px;width:144px; }
-.plate .compass small { top:25px;font:bold 12px Georgia; }
-.plate .compass h2 { top:145px;font:bold 26px/34px var(--song);letter-spacing:3px; }
-.plate .compass i { top:180px;font:italic 16px Georgia; }
-.plate .compass b { top:209px;font:11px var(--mono);letter-spacing:1.4px;color:#913d27; }

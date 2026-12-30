@@ -58,8 +58,11 @@ async function turnPage(page,side){
 }
 async function cancelDrag(page){
   await page.evaluate(()=>{
-    const el=document.querySelector('#desk');
+    const el=[...document.querySelectorAll('#desk,[data-take],[data-store]')].find(node=>node.hasPointerCapture(1));
+    if(!el)throw Error('No active drag to cancel');
     el.dispatchEvent(new PointerEvent('pointercancel',{pointerId:1,pointerType:'mouse',isPrimary:true}));
+    // A synthetic cancellation does not release the browser's real capture.
+    if(el.hasPointerCapture(1))el.releasePointerCapture(1);
   });
 }
 module.exports={start,fixture,layout,setup,use,store,rotate,putDown,turnPage,cancelDrag};

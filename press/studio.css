@@ -23,7 +23,7 @@ footer{bottom:24px;justify-content:space-between;font-size:19px}
 .register:after,.register:before{content:"";position:absolute;inset:7px;border:1.8px solid;border-radius:50%}
 .register:after{inset:15px}
 .tl,.tr{top:19px}.bl,.br{bottom:19px}.tl,.bl{left:23px}.tr,.br{right:23px}
-#prints{display:grid;grid-template-columns:repeat(4,max-content);gap:64px 54px}
+#prints{display:grid;grid-template-columns:repeat(3,max-content);gap:64px 54px}
 .column,.stack{display:flex;flex-direction:column;align-items:center;justify-content:space-around;gap:52px}
 .line,.extras{display:flex;align-items:center;justify-content:center;gap:40px}
 .stack{width:266px;gap:64px}

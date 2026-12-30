@@ -35,10 +35,24 @@
         angle:degrees*Math.PI/180, size:k*stretch
       };
     }
-    // Keep the original pose as the anchor for saved offsets. On first
-    // unpacking, leave the solar portrait clear of the lunar coin.
-    base.penny.initial={stored:true,dx:(portrait?39:5)/width,dy:(portrait?-6:50)/height,
-      turn:(portrait?-15:5)*Math.PI/180};
+    // Keep the historical anchors for placements saved by visitors.
+    // Only the opening arrangement gets these small offsets.
+    function place(id,x,y,turn=0){
+      base[id].initial={dx:x/width,dy:y/height,turn:turn*Math.PI/180};
+    }
+    if(portrait){
+      place('copper',-17,2);
+      place('penny',39,-15,-15);
+      place('lake',-6,6);
+      place('mill',-4,12,-2);
+      place('maple',-6,-4,-3);
+    }else{
+      place('copper',-14,-11);
+      place('penny',3,42,5);
+      place('gear',12,-6);
+      place('maple',-9,7,-4);
+      place('mill',8,4);
+    }
     // Preserve the small still life around the lighthouse as the viewport changes.
     base.lens.x=base.map.x+107*base.map.size;
     base.lens.y=base.map.y+62*base.map.size;

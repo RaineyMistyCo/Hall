@@ -1,7 +1,0 @@
-.plate .memo { color:#39382c; }
-.plate .memo>* { position:absolute; }
-.plate .welcome h2 { top:21px;left:14px;letter-spacing:.08em;color:#933620;font: bold 17px/24px var(--song); }
-.plate .welcome p { top:59px;left:17px;width:130px;text-align:center;font: bold 19px/27px var(--song); }
-.plate .welcome small { bottom:17px;left:0;width:100%;text-align:center;color:#863a21;font:14px/17px var(--song); }
-.plate .ruled h2 { top:10px;left:13px;font: bold 15px/19px var(--song);color:#7e3324; }
-.plate .ruled small { top:14px;right:12px;font:10.5px/14px var(--song); }

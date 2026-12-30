@@ -82,10 +82,9 @@
   }
   // Imposition is code too. New or unassigned pieces stay on the sheet.
   const columns=[
-    [['card.front'],['card.back'],['passport.visas','passport.identity'],['guide.cover']],
-    [['guide.inside'],['postcards.train.back','postcards.lake.back'],['postcards.mill.back',['ticket.front','ticket.back']],['note.front','note.back']],
-    [['map.front'],['map.back'],['ink.label']],
-    [['book.bird'],['book.lines'],['book.grid']]
+    [['card.front'],['card.back']],
+    [['passport.visas','passport.identity'],['guide.inside']],
+    [['postcards.train.back','postcards.lake.back'],['postcards.mill.back',['ticket.front','ticket.back']]]
   ];
   async function arrange(book,previous){
     const root=document.createDocumentFragment(),pending=[],errors=[];

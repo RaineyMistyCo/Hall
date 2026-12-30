@@ -8,9 +8,7 @@
     "source": "train.md",
     "style": "train.css",
     "ink": "#903920",
-    "site": "Museum",
-    "folio": "01",
-    "hall": "museum"
+    "site": "Museum"
   },
   {
     "id": "postcards.lake.back",
@@ -21,8 +19,7 @@
     "source": "lake.md",
     "style": "lake.css",
     "ink": "#25556a",
-    "site": "World",
-    "folio": "02"
+    "site": "World"
   },
   {
     "id": "postcards.mill.back",
@@ -33,7 +30,6 @@
     "source": "mill.md",
     "style": "mill.css",
     "ink": "#385c40",
-    "site": "Guest",
-    "folio": "03"
+    "site": "Guest"
   }
 ]

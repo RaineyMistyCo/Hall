@@ -56,6 +56,7 @@ function archive(revision){
   return source;
 }
 function baseline(revision){
+  if(revision===decision?.rejected)return null;
   if(!read().notes.some(note=>note.revision===revision))return null;
   return archive(revision)?.pages||null;
 }

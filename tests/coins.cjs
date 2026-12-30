@@ -32,9 +32,8 @@ const key='rm.hall.desk.1';
     };
     await fx.setup(page);
     await page.goto(path.resolve('index.html'));await ready();
-    assert(await obj('copper').isVisible() && await obj('penny').isHidden());
+    assert(await obj('copper').isVisible() && await obj('penny').isVisible());
     assert.deepEqual(await sides(),[false,false]);
-    await unpack();
     assert(await page.evaluate(()=>{
       const a=Hall.entities.get('copper'),b=Hall.entities.get('penny');
       return Math.hypot(a.x-b.x,a.y-b.y)>a.w*.95 && [a,b].every(i=>
@@ -105,7 +104,7 @@ const key='rm.hall.desk.1';
     assert.deepEqual(await sides(),[false,true]);
     const {layout}=require('./fixtures.cjs');
     await layout(page,'save-layout');await layout(page,'default-layout');
-    assert(await obj('penny').isHidden() && await obj('copper').isVisible());
+    assert(await obj('penny').isVisible() && await obj('copper').isVisible());
     assert.deepEqual(await sides(),[false,true]);
     await layout(page);
     assert(await obj('penny').isVisible());
@@ -123,7 +122,7 @@ const key='rm.hall.desk.1';
     assert(await obj('penny').isVisible());
     assert.equal(await page.evaluate(()=>Hall.entities.get('penny').x),787+1672*.1);
     await legacy(0);
-    assert(await obj('penny').isHidden());
+    assert(await obj('penny').isVisible());
     assert.deepEqual(errors,[]);
     console.log('Hall coins OK: single flip, both toss outcomes, touch, reduced motion, interruptions, layout, drawer and older saves.');
   }finally{await browser.close();}

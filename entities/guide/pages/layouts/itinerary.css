@@ -1,19 +1,24 @@
 .plate .itinerary {
-  display:grid;grid-template-columns:1fr 1fr;width:auto;height:auto;
-  color:#233e36;overflow-wrap:anywhere;font:15px/1.65 var(--serif);
+  width: auto; height: auto;
+  display: grid; grid-template-columns: 1fr 1fr; color: #28473e;
+  overflow-wrap: anywhere;
 }
-.plate .itinerary section,.plate .itinerary nav { min-width:0; padding:32px 29px 26px; }
-.plate .itinerary small { color:var(--accent);font:bold 12px/20px Georgia,serif;letter-spacing:.1em; }
-.plate .itinerary h2 { margin:9px 0 15px;font:normal 29px/1.28 var(--song);letter-spacing:.065em; }
-.plate .itinerary h3 { margin:16px 0 3px;color:var(--accent);font:bold 16px/1.55 var(--song); }
-.plate .itinerary i { display:block;margin-top:14px;text-align:right;font:italic 21px/1.5 Georgia; }
-.plate .itinerary a { display:grid;grid-template-columns:25px 1fr auto;align-items:baseline;padding:4px 0 9px; }
-.plate .itinerary a small { font:italic 14px Georgia; }
-.plate .itinerary a strong { font-size:18px;letter-spacing:.07em; }
-.plate .itinerary a span { grid-column:2/4;font:13.5px/1.55 var(--serif);color:#4f4432; }
-.plate .itinerary a em { color:var(--accent);font:14px/1.4 var(--song); }
-.plate .itinerary a:hover strong,.plate .itinerary a:focus-visible strong { text-decoration:underline;text-underline-offset:4px; }
-@media(max-width:570px) {
-  .plate .itinerary { grid-template-columns:1fr; }
-  .plate .itinerary section,.plate .itinerary nav { padding:24px 22px; }
+.plate .itinerary section, .plate .itinerary nav {
+  min-width: 0; padding: 40px clamp(22px,4vw,32px) 32px;
+}
+.plate .itinerary small { font: 12px Georgia,serif; letter-spacing: .13em; color: var(--accent); }
+.plate .itinerary h2 { margin: 10px 0 16px; font-size: 32px; font-weight: normal; letter-spacing: .12em; }
+.plate .itinerary p { margin: 14px 0; line-height: 1.8; font-size: 15.4px; }
+.plate .itinerary i { color: var(--accent); }
+.plate .itinerary a {
+  display: grid; grid-template-columns: 1fr auto; align-items: baseline; column-gap: 8px;
+  padding: 8px 0 9px;
+}
+.plate .itinerary a em { font-size: 20px; }
+.plate .itinerary a span { grid-column: 1; font-size: 13.4px; }
+.plate .itinerary a small { grid-area: 1/2/3/3; align-self: center; letter-spacing: .03em; }
+@media (max-width: 570px) {
+  .plate .itinerary { grid-template-columns: 1fr; }
+  .plate .itinerary section { padding: 26px 22px 19px; }
+  .plate .itinerary nav { padding-top: 21px; }
 }

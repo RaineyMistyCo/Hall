@@ -25,9 +25,8 @@ module.exports=function letter(page,shared,{anchor,escape,inline,paragraphs}){
     return `<p${sign?' data-role="signature"':''}>${inline(p)}</p>`;
   }).join('');
   const data={name:page.title,site:page.site,ink:page.ink,title,go};
-  const address=page.hall?anchor({to:page.hall,label:page.site},`<em>${escape(page.site)} ↗</em>`):`<em>${escape(page.site)}</em>`;
   const html=`<article class="letter">
-      <header data-fit=""><small data-role="series">POSTCARD　${escape(page.folio)}</small><div data-role="subtitle">${address}</div></header>
+      <header data-fit=""><small data-role="series">POSTCARD</small><em data-role="subtitle">${escape(page.site)}</em></header>
       <div class="message" data-fit="">
         ${title?'<h2 data-role="title">'+inline(title)+'</h2>':''}
         <div class="letter-text" data-role="body" data-anchor="">${verses}</div>
