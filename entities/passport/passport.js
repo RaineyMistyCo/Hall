@@ -12,7 +12,6 @@
     .translate(width/2,height/2).rotate(-tilt).translate(-w/2,-h/2);
   const closed=pageMatrix(compact),opened=pageMatrix(spread);
   const toCover=closed.inverse(),toRecord=opened.inverse();
-  const profile={to:'profile',label:H.passportContent.profile.label};
   const blank={bitmap:document.createElement('canvas')},binding={marks:[]};
   let art,turn,frame;
   const front=new Path2D(),cover=new Path2D();
@@ -30,7 +29,7 @@
       art={left:paper.print(a,true),right:paper.print(a,false)};
     },
     {
-      assets:{original:'art/original.webp',stationery:'art/stationery.webp'},
+      assets:paper.assets,
       ready:Promise.all([paper.ready,leather.decode().catch(()=>{})]),
       properties:{...H.portable,...H.paper},detail:1.65,
       state:{open:false},straighten:tilt,crop:[w,h],
@@ -164,9 +163,8 @@
   function interact(point,ctx){
     const open=item.state.open;
     const local=(item.composite?toRecord:toCover).transformPoint(point);
-    const [x,y,width,height]=paper.go;
-    if(open && local.x>=x && local.x<=x+width && local.y>=y && local.y<=y+height)
-      return {hint:profile.label,cursor:'pointer',tap:()=>H.followLink(profile,ctx)};
+    const link=open && paper.linkAt(local);
+    if(link)return {hint:link.label,cursor:'pointer',tap:()=>H.followLink(link,ctx)};
     const edge=open?local.x<-w*.78:local.x>w*.78;
     const direction=open?1:-1;
     const grip=Math.min(w,Math.abs(local.x));

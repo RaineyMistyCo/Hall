@@ -48,10 +48,10 @@
       else delete state.reverse;
     }
   });
-  H.properties.reversible=(item,{paint,links=[],description,flip:transition=flip})=>{
+  H.properties.reversible=(item,{paint,links=[],description,front,flip:transition=flip})=>{
     H.properties.twoSided(item);
     item.paintBack=paint;
-    item.faceLabel=()=>item.state.reverse && description || item.name;
+    item.faceLabel=()=>(item.state.reverse?description:front?.description) || item.name;
     item.controls={get pressed(){return !!item.state.reverse;}};
     item.flip=transition;
     item.setSide=back=>{
@@ -61,7 +61,8 @@
     item.addBehavior({
       interact(p,ctx,intent){
         const back=item.state.reverse;
-        const link=intent==='pointer' && back && links.find(({rect:[x,y,w,h]})=>
+        const sideLinks=back?links:front?.links;
+        const link=intent==='pointer' && sideLinks?.find(({rect:[x,y,w,h]})=>
           p.x>=x && p.x<=x+w && p.y>=y && p.y<=y+h);
         if(link)return {cursor:'pointer',hint:link.label,tap:()=>H.followLink(link,ctx)};
         const joined=ctx.joined();

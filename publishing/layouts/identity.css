@@ -1,0 +1,42 @@
+.plate .identity > * { position: absolute; }
+.plate .identity header {
+  left: 22px; top: 23px; width: 262px; height: 29px; display: flex; align-items: baseline;
+  color: var(--green); font: bold 17px/26px var(--serif);
+}
+.plate .identity header b {
+  color: #173937; margin-left: 9px; font-size: 19px; letter-spacing: 1.8px;
+}
+.plate .identity header small {
+  color: var(--accent); margin-left: auto; font: bold 13px/24px var(--mono); letter-spacing: .4px;
+}
+.plate .identity .issuer {
+  top: 63px; left: 23px; width: 260px; height: 22px; color: var(--green);
+  font: bold 12px/20px var(--serif); letter-spacing: 1.8px;
+}
+.plate .issuer b { font: bold 14px var(--mono); }
+.plate .fields { left: 151px; top: 90px; width: 134px; }
+.plate .fields div { height: 54px; }
+.plate .identity small {
+  display: block; font-size: 11px; color: var(--green); letter-spacing: .15px; line-height: 18px;
+}
+.plate .fields b { display: block; font-size: 18px; letter-spacing: .55px; line-height: 26px; }
+.plate .identity .autograph {
+  left: 22px; top: 264px; width: 112px; height: 51px; border-bottom: .8px solid #765738;
+}
+.plate .autograph small { font-size: 10px; }
+.plate .autograph em {
+  display: block; margin-top: 6px;
+  color: #203859; transform: rotate(-4deg);
+  font: italic 15px/20px "Segoe Script", "Snell Roundhand", var(--serif);
+}
+.plate .identity .profile { top: 262px; left: 140px; width: 151px; height: 63px; color: var(--accent); }
+.plate .profile a { padding: 3px 11px 7px; display: block; }
+.plate .profile small { color: inherit; font-size: 12px; letter-spacing: 1.2px; }
+.plate .profile em {
+  display: block; width: max-content; min-width: 112px; letter-spacing: .4px;
+  font: bold italic 23px/30px var(--serif); border-bottom: 1px solid;
+}
+.plate .machine {
+  left: 21px; top: 337px; width: 264px; height: 51px;
+  font: bold 16px/24px var(--mono); letter-spacing: 1.25px;
+}

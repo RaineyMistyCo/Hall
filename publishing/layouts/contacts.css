@@ -1,0 +1,11 @@
+.plate .contacts { color: var(--accent); }
+.plate .contacts .ruled { top: 45px; font: bold 19px/31px var(--serif); letter-spacing: 3px; }
+.plate .contacts h2 { top: 87px; font: 68px/86px var(--serif); color: #382218; }
+.plate .contacts .address { top: 176px; font: italic 34px/57px var(--serif); }
+.plate .contacts nav {
+  top: 242px; height: 67px;
+  display: flex; align-items: center; justify-content: space-evenly;
+  flex-wrap: wrap; font: 26px/46px var(--serif);
+}
+.plate .contacts a { display: inline-block; padding: 0 10px; }
+.plate .contacts a span { border-bottom: 1.3px solid; padding-bottom: 3px; }

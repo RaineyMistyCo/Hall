@@ -88,7 +88,7 @@
       c.strokeStyle='#8e5f345e';c.lineWidth=.85;c.stroke();
       c.scale(side,1);c.fillStyle='#80552d';c.font='italic 18px Georgia, serif';
       c.textAlign=side<0?'left':'right';
-      c.fillText(side<0?'RaineyMisty & Co.':'No. 0'+(index+1),side*380,-230);
+      c.fillText(side<0?H.publisher:'No. 0'+(index+1),side*380,-230,348);
       c.restore();
     }
   }

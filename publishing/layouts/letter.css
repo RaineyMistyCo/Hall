@@ -1,0 +1,34 @@
+/* The upper right is reserved for the real stamp and cancellation. */
+.plate .letter {
+  --leading: 33px;
+  --ruling: #92653b61;
+  font-family: var(--song);
+  overflow-wrap: anywhere;
+}
+.plate .letter header {
+  position: absolute; top: 26px; left: 24px; width: 144px; height: 68px;
+  font-family: var(--serif); color: var(--accent); white-space: nowrap;
+}
+.plate .letter header small {
+  display: block; font-size: 14px; font-weight: bold; letter-spacing: 2px; line-height: 20px;
+}
+.plate .letter header em { display: block; font-size: 30px; line-height: 39px; }
+.plate .message {
+  position: absolute; inset: 110px 23px 79px;
+  display: flex; flex-direction: column;
+}
+.plate .message h2 { font: bold 30px/42px var(--song); }
+.plate .letter-text {
+  flex: 1; margin-top: 7px;
+  color: #493126; font-size: 20px; line-height: var(--leading);
+  background: repeating-linear-gradient(transparent 0 calc(var(--leading) - 3px),
+    var(--ruling) calc(var(--leading) - 3px) calc(var(--leading) - 2px),
+    transparent calc(var(--leading) - 2px) var(--leading));
+}
+.plate .letter-text p + p { text-indent: 1em; }
+.plate .letter-text p[data-role="signature"] { text-align: right; text-indent: 0; }
+.plate .letter a {
+  position: absolute; left: 9px; bottom: 20px; padding: 10px 14px;
+  color: var(--accent); font: bold 23px/31px var(--song); white-space: nowrap;
+}
+.plate .letter a span { border-bottom: 1.6px solid; padding-bottom: 3px; }

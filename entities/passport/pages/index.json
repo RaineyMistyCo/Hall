@@ -1,0 +1,20 @@
+[
+  {
+    "id": "passport.identity",
+    "title": "护照 · 资料页",
+    "layout": "identity",
+    "width": 305,
+    "height": 405,
+    "source": "identity.json",
+    "style": "identity.css"
+  },
+  {
+    "id": "passport.visas",
+    "title": "护照 · 签注页",
+    "layout": "visas",
+    "width": 305,
+    "height": 405,
+    "source": "visas.json",
+    "style": "visas.css"
+  }
+]

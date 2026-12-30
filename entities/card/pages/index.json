@@ -1,0 +1,20 @@
+[
+  {
+    "id": "card.front",
+    "title": "名片 · 正面",
+    "layout": "calling",
+    "width": 652,
+    "height": 384,
+    "source": "front.json",
+    "style": "front.css"
+  },
+  {
+    "id": "card.back",
+    "title": "名片 · 背面",
+    "layout": "contacts",
+    "width": 652,
+    "height": 384,
+    "source": "back.json",
+    "style": "back.css"
+  }
+]

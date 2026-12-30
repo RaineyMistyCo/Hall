@@ -1,0 +1,12 @@
+/* Keep the upper 196 px free for the engraved cloud and mountain. */
+.plate .calling h2 {
+  top: 177px; color: #372116; font: normal 68px/80px "Times New Roman", var(--serif);
+  letter-spacing: -.45px;
+}
+.plate .calling h2::first-letter { font-style: italic; }
+.plate .calling .ruled {
+  top: 266px; font: 29px/44px var(--serif); letter-spacing: 9px;
+}
+.plate .calling [data-role="body"] {
+  top: 308px; font: 18px/23px var(--serif); height: 24px; color: var(--accent);
+}

@@ -1,0 +1,8 @@
+.plate .express h2 {
+  position: absolute; top: 49px; left: 12px; width: 182px;
+  font: bold 20px/24px var(--serif); color: #4a2a1a;
+}
+.plate .express small {
+  position: absolute; top: 74px; left: 12px; width: 182px;
+  font: 12px/18px var(--mono); color: var(--accent);
+}

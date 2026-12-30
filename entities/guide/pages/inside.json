@@ -1,0 +1,14 @@
+{
+  "title": "书桌导览",
+  "intro": "初次来访，可以先翻开护照。想保存联系方式，就把名片翻过来。\n\n拖动物件，给自己腾块空地。双指可以转动物件，鼠标滚轮也可以。\n\n拿起铅笔，在纸上写几笔。点空桌面放下。收拾好以后，打开抽屉就能保存布局。",
+  "closing": "请随意翻阅。",
+  "directory": "ISLAND INDEX",
+  "destinations": [
+    {"site": "profile", "title": "Profile", "object": "护照", "label": "个人档案"},
+    {"site": "museum", "title": "Museum", "object": "山城列车", "label": "私人馆藏"},
+    {"site": "world", "title": "World", "object": "雾中湖", "label": "万象之书"},
+    {"site": "guest", "title": "Guest", "object": "风车明信片", "label": "风车岛"},
+    {"site": "play", "title": "Play", "object": "车票", "label": "游戏室"},
+    {"site": "contact", "title": "Contact", "object": "名片", "label": "写一封信"}
+  ]
+}

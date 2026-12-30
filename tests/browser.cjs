@@ -3,6 +3,7 @@ const { chromium } = require('playwright');
 const path=require('node:path');
 const assert=require('node:assert/strict');
 const home=path.resolve('index.html');
+const {shared, pages}=require('../publishing/build.cjs').catalog();
 const key='rm.hall.desk.1';
 const folder=process.argv[2];
 (async()=>{
@@ -147,8 +148,8 @@ const folder=process.argv[2];
       await capture(id+(before.reverse?'-front':'-back'));
     }
     await flip('card',790,462);
-    const vcf=await page.evaluate(()=>Hall.cardContent.links.find(a=>a.download).href);
-    assert(require('node:fs').readFileSync(vcf,'utf8').includes('FN:Tingxu Chen'));
+    const vcf=shared.vcard;
+    assert(require('node:fs').readFileSync(vcf,'utf8').includes('FN:'+shared.name.replace(/[\\,;]/g,'\\$&')));
     await flip('card',790,462);
     await flip('ticket',253,46);
     await dialog(83,702,'atlas');
@@ -160,7 +161,8 @@ const folder=process.argv[2];
     await page.mouse.click(836,470);
     await page.waitForSelector('dialog.foldout[open]');
     assert.deepEqual(await page.locator('.itinerary a').evaluateAll(links=>links.map(a=>a.href)),
-      await page.locator('#sites a').evaluateAll(links=>links.map(a=>a.href)));
+      await page.evaluate(ids=>ids.map(id=>document.querySelector('#sites [data-id="'+id+'"]').href),
+        pages.find(p=>p.id==='guide.inside').content.destinations.map(d=>d.site)));
     await capture('guide');
     await page.locator('#close').click();
     await page.waitForFunction(()=>!Hall.entities.get('guide').lifted);
@@ -246,26 +248,34 @@ const folder=process.argv[2];
     });
     await fx.use(page,'passport');
     await folded(page,'open');
-    await page.mouse.click(...await spot(page,202,297));
+    const printed=await page.evaluate(()=>Hall.printPages);
+    const center=({rect:[x,y,w,h]})=>[x+w/2,y+h/2];
+    await page.mouse.click(...await spot(page,...center(printed['passport.identity'].links[0])));
     assert.deepEqual(await page.evaluate(()=>visits.splice(0)),['https://profile.raineymisty.com/']);
     await page.mouse.click(176,236);await folded(page,'closed');
     const point=async(id,x,y)=>page.evaluate(([id,x,y])=>{
       const p=Hall.globalPoint(Hall.entities.get(id),{x,y});
       return [p.x,p.y];
     },[id,x,y]);
-    for(const [x,y] of [[326,222],[142,288],[305,290],[492,297]])
-      await page.mouse.click(...await point('card',x,y));
-    const email=await point('card',326,222);
+    const contacts=printed['card.back'].links;
+    assert.equal(contacts[0].href,'mailto:'+shared.email);
+    const expected=[];
+    for(const link of contacts){
+      await page.mouse.click(...await point('card',...center(link)));
+      expected.push(link.href);
+    }
+    const email=await point('card',...center(contacts[0]));
     await drag(...email,email[0],email[1]+85);
     assert((await item('card')).reverse);
-    for(const [id,x,y] of [['train',65,298],['lake',65,298],['mill',65,298],['ticket',85,81]]){
+    for(const id of ['train','lake','mill','ticket']){
       await fx.use(page,id);
-      await page.mouse.click(...await point(id,x,y));
+      const plate=printed[id==='ticket'?'ticket.back':'postcards.'+id+'.back'];
+      for(const link of plate.links){
+        await page.mouse.click(...await point(id,...center(link)));
+        expected.push(link.href||await page.evaluate(site=>document.querySelector('#sites [data-id="'+site+'"]').href,link.to));
+      }
     }
-    assert.deepEqual(await page.evaluate(()=>visits),[
-      'mailto:tic128@pitt.edu','https://github.com/RaineyMisty','https://www.linkedin.com/in/tingxu-chen-cs/',vcf,
-      ...['museum','world','guest','play'].map(site=>'https://'+site+'.raineymisty.com/')
-    ]);
+    assert.deepEqual(await page.evaluate(()=>visits),expected);
     await fx.store(page,'card');
     assert((await item('card')).stored);
     await page.locator('#inventory-toggle').click();await page.locator('[data-take=card]').click();

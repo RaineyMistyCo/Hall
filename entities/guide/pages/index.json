@@ -1,0 +1,12 @@
+[
+  {
+    "id": "guide.inside",
+    "title": "书桌导览 · 内页",
+    "layout": "itinerary",
+    "width": 688,
+    "height": 534,
+    "responsive": true,
+    "source": "inside.json",
+    "style": "inside.css"
+  }
+]

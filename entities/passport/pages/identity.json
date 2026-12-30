@@ -1,0 +1,18 @@
+{
+  "heading": "护 照",
+  "series": "PASSPORT",
+  "number": "RM 00001",
+  "surnameLabel": "姓 / Surname",
+  "givenLabel": "名 / Given names",
+  "aliasLabel": "创作名 / Alias",
+  "signatureLabel": "持照人签名 / Signature",
+  "profile": {
+    "label": "翻阅个人档案 · Profile",
+    "title": "个人档案",
+    "text": "Profile  ↗"
+  },
+  "lines": [
+    "P<RM<CHEN<<TINGXU<<<<<<<",
+    "RM00001<<RAINEY<MISTY<<<"
+  ]
+}

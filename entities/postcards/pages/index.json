@@ -1,0 +1,35 @@
+[
+  {
+    "id": "postcards.train.back",
+    "title": "山城列车",
+    "layout": "letter",
+    "width": 266,
+    "height": 343,
+    "source": "train.md",
+    "style": "train.css",
+    "ink": "#903920",
+    "site": "Museum"
+  },
+  {
+    "id": "postcards.lake.back",
+    "title": "雾中湖",
+    "layout": "letter",
+    "width": 266,
+    "height": 343,
+    "source": "lake.md",
+    "style": "lake.css",
+    "ink": "#25556a",
+    "site": "World"
+  },
+  {
+    "id": "postcards.mill.back",
+    "title": "风车岛",
+    "layout": "letter",
+    "width": 266,
+    "height": 343,
+    "source": "mill.md",
+    "style": "mill.css",
+    "ink": "#385c40",
+    "site": "Guest"
+  }
+]

@@ -9,7 +9,7 @@ const hash = s => createHash('sha256').update(s).digest('hex');
 const manifest = 'modules.json';
 // HTML revalidates on each visit. The CDN permits JS and CSS to stay in a
 // browser's cache for hours. Update URLs only when the actual file changes.
-for(const page of ['index.html','previews/objects.html']){
+for(const page of ['index.html','previews/objects.html','press/index.html']){
   const html = read(page);
   const versioned = html.replace(/(src|href)="([\w./-]+\.(?:css|js))(?:\?v=[a-f0-9]+)?"/g,
     (_, attr, file) => attr+'="'+file+'?v='+hash(read(file)).slice(0,12)+'"');
@@ -21,22 +21,28 @@ for(const page of ['index.html','previews/objects.html']){
     }
   }
 }
-const files = fs.globSync(['core/**/*','desktop/**/*','entities/**/*','properties/**/*','marks/**/*','materials/**/*','inventory/**/*',
-  'layout/**/*','art/**/*','*.css','app.js','index.html','*.vcf','previews/**/*','tests/**/*'])
+// Edition content has its own freshness and schema checks, independent of locked entity code.
+if(args.includes('--assets-only')) process.exit(process.exitCode || 0);
+if(!args.includes('--refresh-assets')||args.includes('--record'))require('node:child_process').execFileSync(process.execPath,['publishing/build.cjs','--check'],{stdio:'inherit'});
+const files = fs.globSync(['press/**/*','publishing/*.cjs','publishing/typeset.js','publishing/printer.js','publishing/cli/**/*','core/**/*','desktop/**/*','entities/**/*','properties/**/*','marks/**/*','materials/**/*','inventory/**/*',
+  'layout/**/*','art/**/*','*.css','app.js','index.html','previews/**/*','tests/**/*'])
   .filter(f => fs.statSync(f).isFile()).map(f => f.replaceAll('\\','/')).sort();
 const snapshot = {};
 for (const f of files) {
+  if(/^entities\/[^/]+\/pages\/(?!index\.json$)/.test(f))continue;
   const group = f.startsWith('entities/') ? f.split('/').slice(0,2).join('/') :
     /^(core|desktop|inventory|properties|marks|materials)\//.test(f) ? f.replace(/\.(js|css)$/, '') :
     f.startsWith('art/') ? f.replace(/\.(webp|svg)$/, '') : f.split('/')[0];
-  const data = /\.(css|js|cjs|html|json|svg|vcf)$/.test(f) ? read(f) : fs.readFileSync(f);
+  let data = /\.(css|js|cjs|html|json|svg|vcf)$/.test(f) ? read(f) : fs.readFileSync(f);
+  if(f.endsWith('.html'))data=data.replace(/(publishing\/(?:catalog|imprints)\.js)\?v=[a-f0-9]+/g,'$1');
+  if(f==='index.html')data=require('./publishing/build.cjs').site(data,{email:'',name:'',company:''});
   (snapshot[group] ??= {})[f] = hash(data);
 }
 if (init) {
   const modules = {};
   for (const [name, files] of Object.entries(snapshot)) {
     const status = /^(art\/|entities\/|desktop\/renderer|core\/art|layout$)/.test(name) ? 'locked' :
-      /^(core\/|desktop\/|inventory\/|properties\/|marks\/|materials\/|index.html|Tingxu-Chen.vcf|tests)/.test(name) ? 'preserve' : 'editable';
+      /^(core\/|desktop\/|inventory\/|properties\/|marks\/|materials\/|index.html|press|publishing|tests)/.test(name) ? 'preserve' : 'editable';
     modules[name] = { status, version: '1.0.0', files };
   }
   fs.writeFileSync(manifest, JSON.stringify(modules, null, 2)+'\n', {flag:'wx'});

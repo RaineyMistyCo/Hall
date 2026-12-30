@@ -26,7 +26,7 @@
     c.strokeStyle='#95642d';c.lineWidth=.75;
     for(const r of [48,51]){c.beginPath();c.arc(w/2,h/2,r,0,Math.PI*2);c.stroke();}
     c.textAlign='center';c.fillStyle='#66381e';
-    c.font='italic 20px Georgia,serif';c.fillText('RaineyMisty & Co.',w/2,h/2+76);
+    c.font='italic 20px Georgia,serif';c.fillText(H.publisher,w/2,h/2+76,w-42);
     const rim=c.createLinearGradient(0,0,0,height);
     for(const [t,a] of [[0,.25],[.045,0],[.955,0],[1,.28]])rim.addColorStop(t,'rgba(123,66,23,'+a+')');
     c.fillStyle=rim;c.fillRect(0,0,W,height);

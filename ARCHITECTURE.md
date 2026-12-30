@@ -1,6 +1,6 @@
 # Hall · RaineyMisty & Co. 的书桌
 
-直接打开 [index.html](index.html) 即可使用。静态部署保留目录结构即可，无需构建或服务器接口。首页上的五个子站各自运行。禁用 JavaScript 后仍可通过备用链接访问各站和联系邮箱。
+仓库随附已印好的版面。直接打开 [index.html](index.html) 即可使用书桌，静态部署保留目录结构即可。改稿后需要重新付印，访客端无需构建或服务器接口。首页上的五个子站各自运行。禁用 JavaScript 后仍可通过备用链接访问各站和联系邮箱。
 
 ## 边界
 
@@ -19,7 +19,11 @@
 | 摆放、收纳顺序、横竖屏换算 | [layout/arrangement.js](layout/arrangement.js) | 重排不回放接触，不重置物品 |
 | 自动存档与个人布局 | [core/persistence.js](core/persistence.js) | 调度读写，物品和属性解释自己的内容 |
 | 容器之间的转移、布局操作、启动 | [app.js](app.js) | 通过公开操作连接各部分 |
-| 子站地址和名片 | [index.html](index.html)、[名片](entities/card/content.js)、[联系人](Tingxu-Chen.vcf) | 各物品通过 `ctx.link(id)` 共用备用导航中的站点地址 |
+| 子站地址 | [index.html](index.html) | 各物品通过 `ctx.link(id)` 共用备用导航中的站点地址 |
+| 文稿、版面与共用资料 | 各物品的 `pages/`、[共用版式](publishing/layouts/)、[个人资料](publishing/shared/identity.json) | 原稿跟随物品，模板与 CSS 决定版面 |
+| 印张预览与红笔校对 | [雾岛出版社](press/) | 原稿只读，校对标记单独保存，不进入印版和访客存档 |
+| 命令行付印 | [印刷程序](publishing/build.cjs) | 生成印版，同步[联系人文件](Tingxu-Chen.vcf)、首页标题和邮箱 |
+| 纸面合成 | [core/print.js](core/print.js) | 物品提供纸张、轮廓和装饰，桌面只接收合成后的物品 |
 
 [独立预览](previews/objects.html) 不加载桌面、抽屉、布局或访客存档。可检查 22 件物品的轮廓，并直接翻阅护照和手稿。
 
@@ -30,7 +34,51 @@
 - `item.snapshot()` 和 `item.restore(record, data)` 兼容原存档。行为可用 `serialize(state, record)`、`deserialize(state, record)` 处理自己的字段。表面维护有序痕迹，翻面属性维护朝向。手动翻面的物品可绑定 `twoSided`，延迟创建页面的物品绑定 `markPages`。重排布局时跳过内容恢复。
 - [关系模块](core/relations.js)按实例维护独立的夹持组。每个成员最多属于一个组，`ctx.canJoin(other)` 排除其他组的成员。收纳时仅解开本组。旧存档保留 `bundle` 和局部夹点 `joint`，同时存在多组才写入 `bundles`。恢复时按组跳过缺失、重复或冲突成员所在的组。
 - 工具在 `begin({point, hit, target, secondary, sample, self}, ctx)` 中决定如何使用。`target` 是本次接触的物品，`point` 是桌面坐标，`hit.point` 是局部坐标。一次性动作直接结束，连续动作返回带 `update(point, sample)`、`end()` 和 `cancel()` 的对象。越过纸边时传入空点，系统取消触控会保留已画部分，主动取消则回滚。`hover` 和 `putDown` 可分别处理跟随和放下。持有工具时不显示底部操作框。
-- 在物品的 `assets` 中声明绘制需要的图片。独有图片用 `new URL('文件名', document.currentScript.src)` 定位，共享原画和纸纹保留在 `art/`。同一来源只解码一次，绘制函数只收到自己的资源。名片、护照、明信片分别在各自目录的 `content.js` 中维护文字。
+- 在物品的 `assets` 中声明绘制需要的图片。独有图片用 `new URL('文件名', document.currentScript.src)` 定位，共享原画和纸纹保留在 `art/`。同一来源只解码一次，绘制函数只收到自己的资源。
+
+## 从原稿到桌面
+
+以「雾中湖」为例。信写在 [lake.md](entities/postcards/pages/lake.md)，三张明信片共用 [letter.css](publishing/layouts/letter.css)，只有这张需要的调整放在 [lake.css](entities/postcards/pages/lake.css)。换一封信，正面的湖景、背面取自同一幅画的邮票、邮戳和毛边都由[明信片](entities/postcards/postcards.js)照旧绘制。
+
+```mermaid
+flowchart TD
+    A["物品的版面清单与原稿"] --> B["全书目录"]
+    C["共用资料与版式"] --> B
+    B --> D["模板与 CSS 排版"]
+    D --> L["出版社 · 十个版面并排校样"]
+    L --> N["红笔校对层 · 独立笔记"]
+    D --> M["命令行付印"]
+    M --> E["固定纸面 · 透明印版与链接区域"]
+    M --> F["导览内页 · 自适应图文"]
+    G["物品的纸张、轮廓与装饰"] --> H["物品合成纸面"]
+    E --> H
+    F --> I["导览展开折页"]
+    H --> J["桌面、抽屉与放大镜"]
+    K["访客留在表面上的痕迹"] --> J
+```
+
+### 原稿归属与校样
+
+- 各物品在 `pages/index.json` 声明稳定的版面 ID、尺寸、模板、版式和源文件。比如[明信片清单](entities/postcards/pages/index.json)里的 `postcards.lake.back` 标识一张印版。桌面仍按物品 ID `lake` 存放位置和关系，表面仍按正反面保存痕迹。
+- 原稿在物品目录里用 Markdown 或 JSON 维护。版面用代码设计，[模板](publishing/typeset.js)决定内容结构，样式依次叠加[全书基础样式](publishing/shared/style.css)、共用版式和单页样式。[目录生成程序](publishing/build.cjs)按各物品的清单汇集原稿和样式。
+- [排版程序](publishing/printer.js)在独立的 Shadow DOM 中排版，检查溢出，测量文字和链接。[出版社](press/)把十个版面并排铺在同一张未裁切的大印张上。拖动可平移印张，缩放可对照各版字距和留白，点击某一版可放大细看。四周的裁切线、套准标记和彩色色条只用于校样，均不进入桌面印版。
+- `/press/` 只读展示原稿和版式。静态页读取上次生成的 `publishing/catalog.js`。运行 `node publishing/build.cjs --preview --port 48371` 可从本机源文件实时校样，原稿和样式改动后自动刷新。预览无需密钥。首页没有入口，知道地址的人仍能访问随站部署的内容。
+- 更新桌面印版须从命令行付印。只有 `--browser` 模式需要打开带临时密钥的一次性印刷地址。操作方法见[作者手册](publishing/README.md)。
+
+### 红笔校对层
+
+圈选、下划线、自由笔和点批注都记在印张上方的独立校对层。每条笔记按编号追踪，可标为已处理或重开。校对层不改原稿或版式，不参与出片，也不读写访客的桌面存档。
+
+- 本机 `--preview` 用 GET 只读访问源稿。唯一的写入接口 `PUT /__press/notes` 只保存站点目录之外的 `../.hall-proof/notes.json`。在 Hall 目录运行 `node publishing/build.cjs --notes` 可按编号查看版面、位置和批注文字。
+- 静态站点的红笔笔记只保存在当前浏览器，不上传，也不会出现在本机命令的结果里。要让协作者看到，需点击「复制校对单」并把内容发给对方。
+
+### 印版与物品
+
+首页和[物件预览](previews/objects.html)加载 `publishing/imprints.js` 提供的 `Hall.printPages`。两者都不加载原稿目录或排版程序。印章图案另有自己的注册表 `Hall.imprints`。
+
+- 名片和车票的正反面、三张明信片的背面、护照的两张内页，共九张固定纸面。每张印版生成一张三倍分辨率的透明 PNG，文件名含内容摘要。链接矩形和朗读文本随版面交付。矩形使用纸面局部坐标，分辨率放大三倍时坐标保持原值。
+- 物品用 `Hall.print(id, stock)` 绑定印版。合成时先由 `stock.draw` 画纸张和底纹，再覆盖印版，最后按需调用 `stock.finish` 收边。护照上的照片、当日入境章和书脊仍由护照绘制。物品自己处理翻面、折叠和命中，访客写下的字和盖下的章始终由表面另存。重新付印后访客笔迹留在原坐标，文字重排可能使两者错开。
+- 第十个版面 `guide.inside` 保留自适应 HTML 和 CSS。导览自行绘制封面，展开时把内页交给查看器，并按站点代号补全链接。
 
 ## 表面与痕迹
 
@@ -87,7 +135,7 @@ Hall.shapes.piece('memo','信纸',250,160,Hall.shapes.deckle(250,160),c=>{
 - 回形针沿两端的内圈金属丝分别取样，外圈擦边不会夹住。每端从上往下选取露出边缘的 `flat` 物品，遇到遮挡只停止这一端。两端的结果合为一组，同一件只计一次。夹住后纸片与树叶暂停翻面，松开后恢复。已朝上的背面链接仍然可用。
 - 物品可用 `compose(peers)` 按组合成员的真实轮廓生成局部图像和投影参数。组合或布局变化时重新合成，移动、旋转时复用。桌面和放大镜共用合成结果。拿起组合时，所有成员围绕同一个抓取点缩放。
 - 需要保存的物品数据放在 `item.state`，用 `ctx.edit(fn)` 提交并保存变化。自定义外观变化后调用 `item.invalidate()`。连续输入结束时调用 `ctx.save()`。拖动只暂存起始布局，铅笔只暂存接触物品的快照，取消时恢复，完成后丢弃。移动只更新合成图层，铅笔增量追加笔迹。
-- 名片、明信片、车票、树叶和硬币绑定 [reversible](properties/reversible.js)。各物品自己绘制背面，提供朗读文本和局部坐标中的链接区域。`state.reverse` 决定显示哪面。桌面、抽屉、放大镜使用同一张面图。
+- 名片、明信片、车票、树叶和硬币绑定 [reversible](properties/reversible.js)。各物品自己绘制两面，可分别提供朗读文本和局部坐标中的链接区域。`state.reverse` 决定显示哪面，只有当前面的链接响应点按。桌面、抽屉、放大镜使用同一张面图。
 - [银杏](entities/leaf/ginkgo.js)沿用旧 ID `leaf`，枫叶为 `maple`。两片叶子共用[叶柄翻面](entities/leaf/leaf.js)，[叶缘](entities/leaf/outlines.js)按原图不透明轮廓提取，和绘制、阴影、回形针、印章共用坐标。背面镜像绕叶柄生成，[枫叶](entities/leaf/maple.js)在背面单独叠加琥珀色。两面分别留章，收纳后归入「树叶」收藏。
 - [铜齿轮](entities/gear/gear.js)共用一套十六齿、八轮辐与轴孔的轮廓，镂空处允许点击和印迹穿过。黄铜纹理、刻度和磨痕随轮体转动，倒角和高光按桌面光源单独绘制。
 - 桌面移动时用 `desk.redraw(members)` 指定变化的物品，重排或整体变化时用 `desk.redraw()`。增减或重排物品要替换 `desk.items` 数组，这样渲染器只在顺序变化时重建图层索引。
@@ -218,12 +266,16 @@ flowchart TD
 
 保留 [参考画面](art/original.webp) 和各张贴图。完整原稿在工作区的 Hall-Artwork-v1。横向基准为 1672 × 941，竖向为 820 × 1500。造型、绘制、构图和物品 ID 的变动需要分别核对。
 
-修改 JS 或 CSS 后运行 `node check-modules.cjs --refresh-assets`，核对首页与预览页的内容版本号。发布时一同上传 HTML、脚本、样式、插画、联系人文件。
+修改原稿、排版样式或印刷逻辑后，按[作者手册](publishing/README.md)重新付印。修改网页脚本或样式后运行 `node check-modules.cjs --refresh-assets`，核对首页、物件预览和出版社的资源版本。发布时同步更新网页、插画、联系人文件、版面目录、印版清单和 `publishing/prints/` 中对应的图片。
+
+版面清单 `pages/index.json` 随物品代码纳入模块基线。原稿、个人资料、排版样式和印刷成品由 `node publishing/build.cjs --check` 检查一致性，日常改稿无需解锁物品。普通模块检查会一并执行这项校验。
 
 在 Hall 目录运行以下检查。需要 Node 22 或更新版本，浏览器测试需要 Playwright 和 Edge。缓存测试在本地 HTTP 端口读取 Git 历史 c33c8e3，重现旧资源缓存。
 
 ```sh
 node check-modules.cjs
+node tests/printing.cjs
+node tests/studio.cjs
 node tests/behaviors.cjs
 node tests/context.cjs
 node tests/relations.cjs

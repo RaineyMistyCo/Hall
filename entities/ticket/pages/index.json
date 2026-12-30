@@ -1,0 +1,20 @@
+[
+  {
+    "id": "ticket.front",
+    "title": "车票 · 正面",
+    "layout": "express",
+    "width": 206,
+    "height": 108,
+    "source": "front.json",
+    "style": "front.css"
+  },
+  {
+    "id": "ticket.back",
+    "title": "车票 · 背面",
+    "layout": "fare",
+    "width": 206,
+    "height": 108,
+    "source": "back.json",
+    "style": "back.css"
+  }
+]

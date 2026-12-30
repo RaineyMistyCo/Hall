@@ -5,11 +5,11 @@ const fs=require('node:fs');
 const http=require('node:http');
 const path=require('node:path');
 
-const types={'.html':'text/html','.js':'application/javascript','.css':'text/css','.webp':'image/webp','.svg':'image/svg+xml'};
+const types={'.png':'image/png','.html':'text/html','.js':'application/javascript','.css':'text/css','.webp':'image/webp','.svg':'image/svg+xml'};
 const previous='c33c8e3';
 function git(...args){return execFileSync('git',args,{maxBuffer:8*1024*1024});}
 const files=git('ls-files','--cached','--others','--exclude-standard','--',
-  'index.html','hall.css','app.js','core','desktop','entities','inventory','properties','materials','marks','layout','art').toString().split('\n').filter(p=>types[path.extname(p)] && fs.existsSync(p));
+  'index.html','hall.css','app.js','core','desktop','entities','inventory','properties','materials','marks','publishing/imprints.js','publishing/prints','layout','art').toString().split('\n').filter(p=>types[path.extname(p)] && fs.existsSync(p));
 const old=git('ls-tree','-r','--name-only',previous).toString().split('\n')
   .filter(p=>types[path.extname(p)]);
 const current=new Map(files.map(p=>[p,fs.readFileSync(p)]));

@@ -92,7 +92,7 @@
     for(const [shift,color] of [[.95,'#ffe29bb8'],[0,'#421f0dc9']]){
       c.save();c.translate(shift*l.x,shift*l.y);
       stroke(c,border,.85,color);
-      c.fillStyle=color;c.fillText('RaineyMisty & Co.',w/2,h-21);
+      c.fillStyle=color;c.fillText(H.publisher,w/2,h-21,124);
       c.restore();
     }
     c.restore();
