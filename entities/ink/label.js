@@ -56,6 +56,6 @@
   }
   window.Hall.inkLabel={
     title:site.title || 'Black Ink · For Lin.',href:destination(site.href),
-    ready:signed.decode().catch(()=>{}),bounds,outline,paint
+    ready:Hall.decodeArt(signed).catch(()=>{}),bounds,outline,paint
   };
 })();

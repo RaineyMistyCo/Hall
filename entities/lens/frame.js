@@ -213,5 +213,5 @@
     c.rotate(angle+axis);handle(c,angle+axis);
     c.restore();
   }
-  Hall.lensFrame={x,y,r,path,paint,light,ready:material.decode().catch(()=>{})};
+  Hall.lensFrame={x,y,r,path,paint,light,ready:Hall.decodeArt(material).catch(()=>{})};
 })();

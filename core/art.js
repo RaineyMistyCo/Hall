@@ -29,6 +29,23 @@
   H.shapes={piece,cut,deckle,circle};
   // Names are local to each drawing. Only the decoded source is shared.
   const images=new Map();
+  // Keep the same Image for painters that close over it. A failed first
+  // request must not turn into a permanently empty sprite on a cold visit.
+  H.decodeArt=async image=>{
+    H.textureDebug?.image(image,'请求中');
+    try{await image.decode();}
+    catch(error){
+      H.textureDebug?.image(image,'首次失败 · '+error.name);
+      if(!/^https?:/.test(image.src))throw error;
+      const url=new URL(image.src);
+      url.searchParams.set('hall-retry','1');
+      image.src=url.href;
+      try{await image.decode();}
+      catch(retry){H.textureDebug?.image(image,'重试失败 · '+retry.name);throw retry;}
+    }
+    H.textureDebug?.image(image,'已解码 '+image.naturalWidth+'×'+image.naturalHeight);
+    return image;
+  };
   H.loadArt=async (sources={})=>{
     const art={};
     await Promise.all(Object.entries(sources).map(async ([name,url])=>{
@@ -36,7 +53,7 @@
       if(!images.has(key)){
         const image=new Image();
         image.src=url;
-        images.set(key,image.decode().then(()=>image).catch(error=>{
+        images.set(key,H.decodeArt(image).catch(error=>{
           images.delete(key);
           throw error;
         }));

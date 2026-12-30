@@ -88,5 +88,5 @@
     rule(c,15,330,275,green,1);
     rule(c,15,332,275,'#e9f8ffad',58);
   }
-  Hall.passportPrint={ready:portrait.decode().catch(()=>{}),paper,border,visas,record};
+  Hall.passportPrint={ready:Hall.decodeArt(portrait).catch(()=>{}),paper,border,visas,record};
 })();

@@ -30,7 +30,7 @@
     },
     {
       assets:paper.assets,
-      ready:Promise.all([paper.ready,leather.decode().catch(()=>{})]),
+      ready:Promise.all([paper.ready,H.decodeArt(leather).catch(()=>{})]),
       properties:{...H.portable,...H.paper},detail:1.65,
       state:{open:false},straighten:tilt,crop:[w,h],
       controls:{get expanded(){return item.state.open;}},

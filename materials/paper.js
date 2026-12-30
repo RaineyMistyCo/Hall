@@ -47,6 +47,62 @@
     }
     return stock.tile=canvas;
   }
+  // Some mobile canvas backends silently skip drawImage with a filter and
+  // multiply together. Composite in strips on touch devices and on engines
+  // without canvas filters. Keep the target's existing clip and opacity.
+  function printInk(c,filter,image,rect){
+    const {width,height}=c.canvas;
+    const strip=document.createElement('canvas');
+    strip.width=width;strip.height=Math.min(192,height);
+    const ctx=strip.getContext('2d',{willReadFrequently:true});
+    if(!ctx)return false;
+    const percent=(op,fallback)=>{
+      const match=filter.match(new RegExp(op+'\\((\\d+)%\\)'));
+      return match?Number(match[1])/100:fallback;
+    };
+    const bright=percent('brightness',1),contrast=percent('contrast',1);
+    const scale=bright*contrast,offset=127.5*bright*(1-contrast);
+    const saturation=percent('saturate',1)*(1-percent('grayscale',0));
+    const sepia=percent('sepia',0);
+    const m=c.getTransform();
+    try{
+      ctx.imageSmoothingQuality=c.imageSmoothingQuality;
+      c.resetTransform();
+      c.globalCompositeOperation='source-over';
+      for(let y=0;y<height;y+=strip.height){
+        const h=Math.min(strip.height,height-y);
+        ctx.resetTransform();
+        ctx.clearRect(0,0,width,h);
+        ctx.setTransform(m.a,m.b,m.c,m.d,m.e,m.f-y);
+        ctx.drawImage(image,...rect);
+        const pixels=ctx.getImageData(0,0,width,h),data=pixels.data;
+        const paper=c.getImageData(0,y,width,h).data;
+        for(let i=0;i<data.length;i+=4){
+          if(!data[i+3])continue;
+          let r=data[i],g=data[i+1],b=data[i+2];
+          if(saturation!==1){
+            const gray=(.213*r+.715*g+.072*b)*(1-saturation);
+            r=r*saturation+gray;g=g*saturation+gray;b=b*saturation+gray;
+          }
+          // The sepia engraving is greyscale before toning.
+          if(sepia){r*=1+.351*sepia;g*=1+.203*sepia;b*=1-.063*sepia;}
+          data[i]=Math.min(255,r*scale+offset)*paper[i]/255;
+          data[i+1]=Math.min(255,g*scale+offset)*paper[i+1]/255;
+          data[i+2]=Math.min(255,b*scale+offset)*paper[i+2]/255;
+        }
+        ctx.putImageData(pixels,0,0);
+        c.drawImage(strip,0,0,width,h,0,y,width,h);
+      }
+      return true;
+    }catch(error){
+      // file: previews may prohibit pixel reads. Retain the illustration.
+      if(error.name!=='SecurityError')throw error;
+      return false;
+    }finally{
+      c.setTransform(m);
+      strip.width=strip.height=0;
+    }
+  }
   Hall.stock=Object.freeze({
     name:kind=>stocks[kind].name,
     paint(c,kind,w,h){
@@ -62,11 +118,19 @@
     },
     // Lift the scanned ground before printing linework on the common stock.
     ink(c,filter,image,...rect){
+      const debug=Hall.textureDebug;
+      const compatible=debug?.compatible??(navigator.maxTouchPoints>0||!('filter' in c));
+      const check=debug?.begin(c,image,rect,compatible);
       c.save();
-      c.globalCompositeOperation='multiply';
-      c.filter=filter;
-      c.drawImage(image,...rect);
-      c.restore();
+      try{
+        if(compatible){
+          if(printInk(c,filter,image,rect))return;
+        }else{
+          c.globalCompositeOperation='multiply';
+          c.filter=filter;
+        }
+        c.drawImage(image,...rect);
+      }finally{c.restore();check?.();}
     }
   });
 })();
