@@ -4,7 +4,8 @@
   'use strict';
   const $=id=>document.getElementById(id);
   const endpoint='/__press/notes',key='hall.proof.notes.1';
-  const kinds={circle:'圈选',underline:'划线',pen:'手绘',pin:'批注'};
+  const kinds={circle:'圈选',underline:'划线',pen:'手绘',pin:'批注',comment:'整版批注',reject:'驳回'};
+  const whole=note=>note.kind==='comment'||note.kind==='reject';
   const piece=id=>[...document.querySelectorAll('#prints .piece')].find(b=>b.dataset.print===id);
   const name=note=>piece(note.id)?.getAttribute('aria-label')||note.id;
   const title=note=>'#'+note.n+'　'+name(note)+' · '+kinds[note.kind];
@@ -18,6 +19,7 @@
     b.onclick=fn;return b;
   }
   function layer(b,note){
+    if(whole(note))return;
     const w=parseFloat(b.style.width),h=parseFloat(b.style.height);
     const root=add(b,'span','','mark');
     const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
@@ -58,7 +60,7 @@
       const xs=note.points.map(p=>p[0]),ys=note.points.map(p=>p[1]);
       return title(note)+'　'+(note.resolved?'已处理':'待校')+'　'+note.id+' @ '+note.revision+'\n'+
         '左上起算　横向 '+pct(Math.min(...xs))+'–'+pct(Math.max(...xs))+'　纵向 '+pct(Math.min(...ys))+'–'+pct(Math.max(...ys))+
-        '\n'+(note.text||'（只标位置）');
+        '\n'+(note.text||(note.kind==='reject'?'驳回':'（只标位置）'));
     }).join('\n\n');
   }
 
@@ -66,6 +68,9 @@
     let state={version:'0',notes:[]},kind=null,stroke,saving=false;
     const slip=$('slip'),entries=$('entries'),info=$('info');
     const noteSource=local?'校对单单独保存在本机项目旁，供联调查阅。':'仅存在当前浏览器。复制校对单发给对方即可分享。';
+    const returned=()=>revision()===window.PressDecision?.rejected;
+    const rejection=id=>state.notes.find(n=>n.id===id&&n.kind==='reject'&&!n.resolved&&n.revision===revision());
+    const rejected=id=>returned()||!!rejection(id);
     function draw(){
       document.querySelectorAll('.piece .mark').forEach(el=>el.remove());
       let count=0;
@@ -79,9 +84,14 @@
       const sup=$('notes').querySelector('sup');
       sup.hidden=!count;sup.textContent=count;
       const approved=signed().length;
-      $('approve').textContent=approved&&approved===document.querySelectorAll('#prints .piece').length?'已定稿':'定稿';
+      const options=[...$('page').options];
+      const all=options.length&&options.every(o=>rejected(o.value));
+      $('approve').textContent=all?'已驳回':approved&&approved===options.length?'已定稿':'定稿';
+      $('approve').title=all?'整套已驳回 · 查看审阅记录':'查看定稿记录';
+      $('reject').textContent=rejected($('page').value)?'驳回意见':'驳回';
+      for(const o of options)o.textContent=piece(o.value).dataset.label+(rejected(o.value)?' · 已驳回':'');
     }
-    function signed(){return state.approved&&state.approved.revision===revision()?state.approved.ids:[];}
+    function signed(){return !returned()&&state.approved?.revision===revision()?state.approved.ids:[];}
     async function load(){
       try{
         if(local){
@@ -100,7 +110,7 @@
       saving=true;info.textContent='正在记录…';
       try{
         const pending=notes.filter(n=>!n.resolved);
-        ids=ids.filter(id=>!pending.some(n=>n.id===id||!piece(n.id)));
+        ids=ids.filter(id=>!returned()&&!pending.some(n=>n.id===id||!piece(n.id)));
         let next={version:state.version,notes};
         if(ids.length)next.approved={revision:revision(),ids};
         if(local){
@@ -139,12 +149,35 @@
       $('heading').textContent=title;entries.replaceChildren();info.textContent=noteSource;
       if(!slip.open)slip.showModal();
     }
+    async function write(id,reject){
+      if(!await load())return;
+      const existing=id&&reject&&rejection(id);
+      if(existing)return comment(existing,true);
+      const targets=id?[id]:[...$('page').options].map(o=>o.value).filter(k=>!rejected(k));
+      if(!targets.length)return;
+      open(!id?'整套驳回':(reject?'驳回意见':'写批注')+' · '+piece(id).getAttribute('aria-label'));
+      const text=add(entries,'textarea','');
+      text.setAttribute('aria-label','校对批注');
+      text.rows=5;text.maxLength=500;
+      text.placeholder=reject?'写下驳回原因或修改意见（可选）':'写下对这一版的意见';
+      if(returned())add(entries,'p','整套已驳回。意见会附在这一版上。');
+      const row=add(entries,'div','','actions');
+      action(row,'取消',()=>slip.close());
+      const submit=action(row,!id?'驳回全部 '+targets.length+' 版':reject&&!returned()?'驳回本版':'保存批注',()=>{
+        const first=state.notes.reduce((n,item)=>Math.max(n,item.n+1),1);
+        const notes=targets.map((key,i)=>({n:first+i,id:key,kind:reject?'reject':'comment',
+          points:[[0,0],[1,1]],text:text.value.trim(),revision:revision(),resolved:false}));
+        save([...state.notes,...notes],signed(),notes.length===1?notes[0]:null);
+      },'primary');
+      text.oninput=()=>submit.disabled=!reject&&!text.value.trim();
+      text.oninput();text.focus();
+    }
     function comment(note,existing=false){
       open(title(note));
       const text=add(entries,'textarea','');
       text.setAttribute('aria-label','校对批注');
       text.rows=3;text.maxLength=500;text.value=note.text;
-      text.placeholder='写一句批注，也可以只留红笔标记';
+      text.placeholder=whole(note)?'写下修改意见':'写一句批注，也可以只留红笔标记';
       const row=add(entries,'div','','actions');
       const others=state.notes.filter(n=>n.n!==note.n);
       if(existing){
@@ -170,7 +203,7 @@
           else focus(piece(note.id),note);
         },'locate');
         if(!piece(note.id))locate.disabled=true;
-        add(locate,'span',note.text||'只标位置');
+        add(locate,'span',note.text||(note.kind==='reject'?'驳回':'只标位置'));
         if(!review&&piece(note.id))action(row,'复校',()=>{slip.close();choose(null);recheck(note);});
         action(row,'编辑',()=>comment(note,true));
       }
@@ -188,27 +221,29 @@
       const pages=[...document.querySelectorAll('#prints .piece')];
       const ids=signed(),all=pages.map(b=>b.dataset.print);
       const pending=state.notes.filter(n=>!n.resolved);
-      open('定稿 · '+revision().slice(0,7));
+      open((returned()?'整套已驳回':'审阅记录')+' · '+revision().slice(0,7));
+      if(returned())add(entries,'p','本次改版全部驳回，Hall 已恢复改版前的版本。');
       add(entries,'p','已确认 '+ids.length+' / '+all.length+' 版　·　待处理 '+pending.length+' 条');
-      if(state.approved&&!ids.length)add(entries,'p','书稿已变更，请重新确认。');
+      if(state.approved&&!ids.length&&!returned())add(entries,'p','书稿已变更，请重新确认。');
       const ledger=add(entries,'div','','ledger');
       for(const b of pages){
         const page=b.dataset.print;
         const count=pending.filter(n=>n.id===page).length;
         const row=add(ledger,'div','',page===id?'entry selected':'entry');
         action(row,b.getAttribute('aria-label'),()=>{slip.close();focus(b);},'locate');
-        const label=b.classList.contains('error')?'出样异常':count?count+' 条待处理':ids.includes(page)?'已定稿':'待确认';
+        const label=rejected(page)?'已驳回':b.classList.contains('error')?'出样异常':count?count+' 条待处理':ids.includes(page)?'已定稿':'待确认';
         add(row,'span',label);
       }
       const row=add(entries,'div','','actions');
       if(id){
         const done=ids.includes(id);
         const one=action(row,(done?'撤回':'确认')+'第 '+(all.indexOf(id)+1)+' 版',()=>save(state.notes,done?ids.filter(k=>k!==id):[...ids,id]));
-        one.disabled=!done&&(piece(id).classList.contains('error')||pending.some(n=>n.id===id||!piece(n.id)));
+        one.disabled=returned()||!done&&(piece(id).classList.contains('error')||pending.some(n=>n.id===id||!piece(n.id)));
       }
       const done=ids.length===all.length;
       const batch=action(row,done?'撤回整套':'整套定稿',()=>save(state.notes,done?[]:all),'primary');
-      batch.disabled=!done&&(pending.length>0||pages.some(b=>b.classList.contains('error')));
+      batch.disabled=returned()||!done&&(pending.length>0||pages.some(b=>b.classList.contains('error')));
+      if(all.some(k=>!rejected(k)))action(row,'整套驳回',()=>write(null,true));
       info.textContent='改稿后需重新确认。定稿不会付印。'+(local?'':' 记录仅保存在当前浏览器。');
     }
     function choose(next){
@@ -265,7 +300,7 @@
       const updated=state.notes.map(n=>n.n===note.n?{...n,resolved:!n.resolved}:n);
       save(updated);
     }
-    return {load,draw,begin,move,end,cancel,choose,approval,resolve,comment,layer,
+    return {load,draw,begin,move,end,cancel,choose,approval,resolve,comment,write,layer,
       all:()=>state.notes,busy:()=>!!stroke||slip.open||saving};
   };
 })();

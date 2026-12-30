@@ -49,6 +49,9 @@ figcaption{position:absolute;left:50%;bottom:1px;translate:-50% 0;color:#fff1cd;
 #pages{top:auto;right:auto;bottom:14px;left:50%;transform:translateX(-50%);white-space:nowrap}
 #page{max-width:34vw;padding:5px 6px;font:15px var(--serif);color:#ffebc2;background:#20382c;border:0;cursor:pointer}
 #pages #prev,#pages #next,#prior,#following{font:24px/1 Georgia;padding:0 8px;min-width:32px;border-left:0}
+#pages #reject{color:#fff4da;background:#8b3422}
+#pages #reject:hover{background:#ab482d}
+#slip .actions{flex-wrap:wrap}
 .strip,#inspector{position:absolute;color:#482d1b;background:var(--grain),var(--paper);border:1px solid #c69959;box-shadow:inset 0 0 0 3px #f8dfac,0 4px 12px #210d059e}
 .strip{display:flex;align-items:center;top:var(--top);left:50%;transform:translateX(-50%);padding:4px;white-space:nowrap;z-index:2}
 .strip button{font-size:14px;padding:5px 13px}
@@ -122,12 +125,21 @@ button:disabled{cursor:default;opacity:.55}
   body:not(.reading) main{top:108px}
   #stage{grid-auto-flow:row;grid-auto-rows:1fr;gap:0}
   figure+figure{border-left:none;border-top:1px solid #e7c78a59}
-  #pages{max-width:calc(100% - 8px);width:max-content}
-  #page{min-width:0;max-width:40vw;font-size:13px}
+  #page{min-width:0;font-size:13px}
+  #pages{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;width:min(96vw,420px)}
+  #pages #page{max-width:none;width:100%;grid-column:2/4}
+  #pages:has(#turn:not([hidden])) #page{grid-column:2}
+  #pages button{height:29px}
+  #pages #source{grid-column:1;grid-row:2}
+  #pages #annotations{grid-column:2;grid-row:2}
+  #pages #comment{grid-column:3;grid-row:2}
+  #pages #reject{grid-column:4;grid-row:2}
+  .reading main{bottom:84px}
+  .reading #inspector{bottom:84px}
   #pages button{padding:0 5px;min-width:0}
   #pages #next,#pages #prev{min-width:26px;padding:0 4px}
   #feedback{max-width:44vw}
-  .inspecting main{right:1.5%;bottom:calc(32dvh + 63px)}
+  .inspecting main{right:1.5%;bottom:calc(32dvh + 91px)}
   .inspecting #inspector,[data-mode=recheck] #inspector{top:auto;left:3%;right:3%;width:auto;height:32dvh;padding:9px 13px}
   #inspector header{padding-bottom:4px;font-size:14px}
   #detail{padding-top:5px}

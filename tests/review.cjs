@@ -32,7 +32,7 @@ async function live(page){
     await page.waitForSelector('.sample[data-commit]');
     await page.selectOption('#baseline','desk');
     await page.waitForSelector('.sample:not([data-commit])');
-    assert.match(await page.locator('figcaption').first().innerText(),/当前书桌/);
+    assert.match(await page.locator('figcaption').last().innerText(),/当前书桌/);
     await page.click('#read');
     await page.click('#pencil');
     const box=await page.locator('#stage .piece').boundingBox();
@@ -61,6 +61,14 @@ async function live(page){
     assert.equal(sheet.approved.ids.length,19);
     assert.equal(sheet.notes[0].kind,'circle');
     assert.notEqual(sheet.approved.revision,sheet.notes[0].revision);
+    await page.click('#read');await page.click('#reject');
+    await page.fill('#entries textarea','请重排');await page.click('#entries .primary');
+    await page.waitForSelector('#slip',{state:'hidden'});
+    await page.click('#approve');await page.waitForSelector('#slip .ledger');
+    assert.equal(await page.locator('.ledger .entry span').filter({hasText:'已驳回'}).count(),1);
+    await page.getByRole('button',{name:'整套驳回'}).click();
+    await page.getByRole('button',{name:'驳回全部 18 版'}).click();await page.waitForSelector('#slip',{state:'hidden'});
+    assert.equal(await page.innerText('#approve'),'已驳回');
   }finally{
     if(server&&server.exitCode===null)server.kill();
     await exit;
@@ -198,17 +206,17 @@ async function live(page){
     for(const id of await page.locator('#page option').evaluateAll(nodes=>nodes.map(n=>n.value))){
       await select(id);await sample();
       assert.equal(new URL(page.url()).hash,'#compare/'+id);
-      const [older,newer]=await page.locator('figcaption').allTextContents();
+      const [newer,older]=await page.locator('figcaption').allTextContents();
       assert.match(older,/旧样/);assert.match(newer,/新样/);
       const source=await page.locator('#stage .sample').evaluate((el,id)=>{
-        const prior=el.proof.imprint,desk=Hall.printPages[id];
+        const prior=el.proof.imprint,current=document.querySelector('#stage .piece').proof.imprint;
         if(el.dataset.commit!==PressBaseline.commit||el.dataset.commit.slice(0,7)!=='9e43fb8')return;
         if(prior.snapshot){
           const face=el.querySelector('img');
           if(face.naturalWidth&&face.getAttribute('src')===PressBaseline.pages[id].snapshot)return 'desk';
         }else if(el.original===PressBaseline.originals[id]&&(
-          prior.file?prior.file===PressBaseline.pages[id].file&&prior.file.split('/').pop()!==desk.file.split('/').pop():
-          prior.html!==desk.html&&prior.html===PressBaseline.pages[id].html
+          prior.file?prior.file===PressBaseline.pages[id].file&&prior.file!==current.file:
+          prior.html!==current.html&&prior.html===PressBaseline.pages[id].html
         ))return 'print';
       },id);
       assert(source,'Missing or duplicated baseline for '+id);
@@ -279,7 +287,16 @@ async function live(page){
     assert(await page.evaluate(()=>document.getElementById('modes').getBoundingClientRect().left>=0));
     await page.unrouteAll();
     await page.reload();await ready();
-    await click('#approve');assert.match(await text('#entries'),/重新确认/);
+    await click('#approve');assert.match(await text('#entries'),/全部驳回/);
+    assert.equal(await page.locator('.ledger .entry span').filter({hasText:'已驳回'}).count(),19);
+    await click('#close');await click('#compare');await sample();
+    await click('#comment');await page.fill('#entries textarea','整版批注测试');await click('#entries .primary');
+    await page.waitForSelector('#slip',{state:'hidden'});
+    await page.reload();await ready();await sample();await click('#notes');
+    assert.match(await text('#entries'),/整版批注测试/);await click('#close');
+    await click('#reject');await page.fill('#entries textarea','驳回意见测试');await click('#entries .primary');
+    await page.waitForSelector('#slip',{state:'hidden'});
+    await click('#notes');assert.match(await text('#entries'),/驳回意见测试/);await click('#close');
     await live(page);
     assert.deepEqual(errors,[]);
     console.log('Press review OK: sheet, reading, guides, originals, imprints, annotation snapshots and approval.');

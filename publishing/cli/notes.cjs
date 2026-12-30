@@ -8,7 +8,8 @@ const directory=path.resolve(__dirname,'../../../.hall-proof');
 const file=path.join(directory,'notes.json');
 const pending=path.join(directory,'notes.tmp');
 const limit=2*1024*1024;
-const kinds={circle:'圈选',underline:'下划线',pin:'定位',pen:'手绘'};
+const decision=fs.existsSync(path.join(__dirname,'../../press/decision.js'))?require('../../press/decision.js'):null;
+const kinds={circle:'圈选',underline:'下划线',pin:'定位',pen:'手绘',comment:'整版批注',reject:'驳回'};
 function expect(ok,message){if(!ok)throw Error(message);}
 function fields(value,keys){
   return value && typeof value==='object' && !Array.isArray(value)
@@ -90,6 +91,7 @@ function save(input,book){
     const next={version:randomBytes(16).toString('hex'),notes:sheet.notes};
     if(sheet.approved){
       const {revision,ids}=sheet.approved;
+      expect(revision!==decision?.rejected,'本次改版已整套驳回');
       expect(revision===book.revision && ids.every(id=>pages.has(id)),'稿件已变更，请重新审阅');
       expect(!sheet.notes.some(n=>!n.resolved&&(ids.includes(n.id)||ids.length===pages.size)),'还有未处理的批注');
       next.approved=sheet.approved;
@@ -126,7 +128,8 @@ function report(book){
   const titles=new Map(book.pages.map(p=>[p.id,p.title]));
   const lines=['校对单版本 '+version+' · 当前书稿 '+book.revision,
     '共 '+notes.length+' 条，待处理 '+notes.filter(n=>!n.resolved).length+' 条'];
-  if(approved)lines.push(approved.revision===book.revision?'已定稿 '+approved.ids.length+'/'+book.pages.length+' 版 · '+approved.ids.join('、'):'上次定稿已失效，请复核当前书稿');
+  if(book.revision===decision?.rejected)lines.push('整套已驳回 · '+book.pages.length+' 版');
+  else if(approved)lines.push(approved.revision===book.revision?'已定稿 '+approved.ids.length+'/'+book.pages.length+' 版 · '+approved.ids.join('、'):'上次定稿已失效，请复核当前书稿');
   for(const note of notes.sort((a,b)=>a.n-b.n)){
     const {n,id,kind,points,text,revision,resolved}=note;
     lines.push('','#'+n+' · '+(resolved?'已处理':'待处理')+' · '+(titles.get(id)||id)+' ['+id+']',

@@ -1,10 +1,21 @@
 (() => {
   'use strict';
   const H=window.Hall;
-  const front=H.notePaper.front.print(),back=H.notePaper.back.print();
-  H.shapes.piece('note','便笺 · 翻面',163,161,front.path,front.paint,{
+  const {piece,deckle}=H.shapes;
+  piece('note','便笺 · 翻面',163,161,deckle(163,161),c=>{
+    H.stock.paint(c,'plain',163,161);
+    window.Hall.seal(c,{x:76,y:83,angle:.19,size:1.08,ink:.84});
+  },{
     properties:{...H.sheet,twoSided:true},state:{reverse:false},
-    assets:{...front.assets,...back.assets},paintBack:back.paint,artScale:3,
+    drawSide(c){
+      if(!this.state.reverse)return false;
+      c.save(); c.clip(this.path);
+      H.stock.paint(c,'plain',this.w,this.h);
+      c.strokeStyle='#bca58188';c.lineWidth=1;
+      for(let y=26;y<this.h;y+=21){c.beginPath();c.moveTo(12,y);c.lineTo(this.w-12,y);c.stroke();}
+      c.restore();
+      return true;
+    },
     interact(p,ctx){
       if(ctx.joined())return {hint:'已夹住 · 拖动整叠'};
       return {tap:()=>ctx.edit(()=>{

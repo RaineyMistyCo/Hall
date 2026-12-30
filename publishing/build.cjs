@@ -136,6 +136,7 @@ function prints(pages,version,company){
   const data=JSON.stringify(pages,null,2);
   return '// Hall Press · '+version+' · '+hash(data)+'\nHall.publisher = '+JSON.stringify(company)+';\nHall.printPages = '+data+';\n';
 }
+const decision=fs.existsSync('press/decision.js')?require('../press/decision.js'):null;
 function check(){
   const book=catalog();
   expect(read(catalogFile)===bundle(book),'The workbench catalogue is stale.');
@@ -143,11 +144,15 @@ function check(){
   const match=file.match(/^\/\/[^\n]+\nHall\.publisher = [^\n]+;\nHall\.printPages = (\{[^]*\});\n$/);
   expect(match,'Invalid imprint file.');
   const pages=parse(match[1],imprintsFile);
-  expect(file===prints(pages,signature(book),book.shared.company),'The published plates are stale or edited by hand.');
+  const retained=decision?.rejected===book.revision;
+  if(retained)expect(signature(book)===decision.rejectedPrint&&hash(JSON.stringify(pages,null,2))===decision.retainedData,
+    'Rejected manuscript or retained edition has changed.');
+  expect(file===prints(pages,retained?decision.retainedPrint:signature(book),book.shared.company),'The published plates are stale or edited by hand.');
   const home=read('index.html');
   expect(home===site(home,book.shared) && read(book.shared.vcard)===normalized(contact(book.shared)),'Contact card is stale.');
-  expect(Object.keys(pages).length===book.pages.length,'Unexpected number of plates.');
-  for(const p of book.pages){
+  const expected=retained?book.pages.filter(p=>Object.hasOwn(pages,p.id)):book.pages;
+  expect(Object.keys(pages).length===expected.length,'Unexpected number of plates.');
+  for(const p of expected){
     const page=pages[p.id];
     expect(page && page.width===p.width && page.height===p.height,p.id+' — wrong imprint.');
     const proof=new Page(p.id,page);
@@ -156,10 +161,11 @@ function check(){
     expect(/^publishing\/prints\/[\w.-]+\.[\da-f]{16}\.png$/.test(page.file)
       && page.file===generated(p.id,fs.readFileSync(page.file)),p.id+' — missing or changed PNG.');
   }
-  return book.pages.length;
+  return expected.length;
 }
 
 function publish(book,output,version){
+  expect(version!==decision?.rejectedPrint,'该稿已整套驳回，不能付印。');
   expect(object(output) && Object.keys(output).length===book.pages.length,'Incomplete print run.');
   const images=new Map(),imprints={};
   for(const p of book.pages){
@@ -236,6 +242,7 @@ async function build(options){
   write(catalogFile,bundle(book));
   if(options['bundle-only'])return;
   const version=signature(book);
+  expect(version!==decision?.rejectedPrint,'该稿已整套驳回，不能付印。');
   function savePrint(output){
     publish(book,output,version);
     refreshed();

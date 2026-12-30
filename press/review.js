@@ -120,6 +120,7 @@
       $('source').disabled=reverse||!!layer&&layer!=='type';
       $('grid').disabled=$('annotations').disabled=!!layer||reverse;
       $('approve').disabled=!!layer;
+      $('comment').disabled=$('reject').disabled=reverse||!!layer;
       $('pencil').disabled=!!layer||reverse||pair&&layout==='difference';
       if($('pencil').disabled)marks.choose(null);
       $('blend').hidden=layout!=='overlay';
@@ -142,8 +143,8 @@
         frame('护照 · 签注页 / 资料页'+suffix,...leaves).classList.add('spread');
       }else if(!pair)frame(title+'　·　'+b.style.width.slice(0,-2)+' × '+b.style.height.slice(0,-2)+' px',fresh);
       else{
-        if(layout==='pair')frame('正在载入对照样…');
         frame(label,fresh);
+        if(layout==='pair')frame('正在载入对照样…');
         inspect();reset();
         try{
           const ref=await PressEditions.reference(book,id,note,$('baseline').value==='desk');
@@ -151,10 +152,10 @@
           stage.replaceChildren();
           const sample=ref.sample;
           if(layout==='pair'){
-            frame(ref.label,sample);
             frame(label,fresh);
+            frame(ref.label,sample);
           }else{
-            const caption=layout==='difference'?'差异 · 变动处显色，相同处留白':ref.label+'　/　'+label;
+            const caption=layout==='difference'?'差异 · 变动处显色，相同处留白':label+'　/　'+ref.label;
             const mat=frame(caption,sample,fresh);
             const tag=mat.nextElementSibling;
             Object.assign(tag.dataset,{old:ref.label,fresh:label});
@@ -231,6 +232,8 @@
     $('compare').onclick=()=>open('compare');
     $('baseline').onchange=render;
     $('approve').onclick=()=>book&&marks.approval(mode==='overview'||reverse?null:id);
+    $('comment').onclick=()=>marks.write(id,false);
+    $('reject').onclick=()=>marks.write(id,true);
     $('source').onclick=()=>toggle('source');
     $('grid').onclick=()=>toggle('grid');
     $('dismiss').onclick=()=>toggle(null);
