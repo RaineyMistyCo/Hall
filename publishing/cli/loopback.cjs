@@ -13,7 +13,7 @@ const maxBytes=24*1024*1024;
 
 // Only the dedicated, one-shot print server exposes this minimal document.
 const printing='<!doctype html><html lang="zh-CN"><meta charset="utf-8"><title>雾岛出版社</title>'+
-  '<body>正在印刷…'+['catalog','typeset','printer'].map(id=>'<script src="/publishing/'+id+'.js"></script>').join('')+
+  '<body>正在印刷…'+['catalog','printer'].map(id=>'<script src="/publishing/'+id+'.js"></script>').join('')+
   '<script src="/__press/print.js"></script></body></html>';
 async function client(){
   const token=location.hash.substring(1);
@@ -82,7 +82,7 @@ function serve({catalog,bundle,parse,savePrint,port=0}){
               res.writeHead(200,{'Content-Type':mime.js});
               return res.end('('+client.toString()+')();\n');
             }
-            if(!['/publishing/catalog.js','/publishing/typeset.js','/publishing/printer.js'].includes(route))
+            if(!['/publishing/catalog.js','/publishing/printer.js'].includes(route))
               return send(404,{});
           }else if(route==='/__press/catalog'){
             const book=catalog();

@@ -10,12 +10,10 @@ globalThis.PressBook = {
       "source": "front.json",
       "style": "front.css",
       "entity": "card",
-      "content": {
-        "headline": "",
-        "subtitle": "",
-        "intro": ""
-      },
-      "css": ".plate .calling { --ruler: 68px; }\n"
+      "html": "<article class=\"calling\">\n      <h2 data-role=\"title\" data-fit=\"\">RaineyMisty &amp; Co.</h2>\n      <div data-role=\"subtitle\" class=\"ruled\" data-fit=\"\">Tingxu Chen</div>\n      <div data-role=\"body\" data-fit=\"\"></div>\n    </article>",
+      "data": {},
+      "description": "RaineyMisty & Co. · Tingxu Chen",
+      "css": "/* All measurements on a printed plate are local paper pixels. */\n.plate {\n  --serif: Georgia, \"Songti SC\", SimSun, \"Noto Serif CJK SC\", serif;\n  --song: \"Songti SC\", SimSun, \"Noto Serif CJK SC\", serif;\n  --mono: \"Courier New\", monospace;\n  --ink: #3c261b;\n  --accent: #84321e;\n  font-family: var(--serif);\n  color: var(--ink);\n}\n.plate *, .plate *::before, .plate *::after { box-sizing: border-box; }\n.plate article { margin: 0; padding: 0; position: relative; }\n.plate article { width: 100%; height: 100%; }\n.plate h2, .plate p { margin: 0; }\n.plate a { text-decoration: none; color: inherit; }\n\n.plate .ruled { display: flex; align-items: center; justify-content: center; gap: 20px; }\n.plate .ruled::before, .plate .ruled::after {\n  content: \"\"; height: 1px; width: var(--ruler); background: currentColor;\n}\n.plate article.calling, .plate article.contacts {\n  /* Inset the plane far enough to turn the type with the cut of the card. */\n  position: absolute; inset: 14px 12px; width: auto; height: auto;\n  text-align: center;\n  transform: rotate(1.8deg);\n}\n.plate .calling > *, .plate .contacts > * { position: absolute; left: 28px; right: 28px; white-space: pre; }\n\n/* Keep the upper 196 px free for the engraved cloud and mountain. */\n.plate .calling h2 {\n  top: 177px; color: #372116; font: normal 68px/80px \"Times New Roman\", var(--serif);\n  letter-spacing: -.45px;\n}\n.plate .calling h2::first-letter { font-style: italic; }\n.plate .calling .ruled {\n  top: 266px; font: 29px/44px var(--serif); letter-spacing: 9px;\n}\n.plate .calling [data-role=\"body\"] {\n  top: 308px; font: 18px/23px var(--serif); height: 24px; color: var(--accent);\n}\n\n.plate .calling { --ruler: 68px; }\n"
     },
     {
       "id": "card.back",
@@ -26,13 +24,32 @@ globalThis.PressBook = {
       "source": "back.json",
       "style": "back.css",
       "entity": "card",
-      "content": {
-        "githubLabel": "GitHub",
-        "linkedinLabel": "LinkedIn",
-        "downloadLabel": "保存联系人",
-        "additionalLinks": []
+      "html": "<article class=\"contacts\">\n      <div data-role=\"series\" class=\"ruled\" data-fit=\"\">RAINEYMISTY &amp; CO.</div>\n      <h2 data-role=\"title\" data-fit=\"\">Tingxu Chen</h2>\n      <div class=\"address\" data-fit=\"\"><a data-role=\"link\" data-href=\"mailto:tic128@pitt.edu\" aria-label=\"tic128@pitt.edu\"><span>tic128@pitt.edu</span></a></div>\n      <nav data-role=\"body\" data-fit=\"\"><a data-role=\"link\" data-href=\"https://github.com/RaineyMisty\" aria-label=\"GitHub\"><span>GitHub ↗</span></a><a data-role=\"link\" data-href=\"https://www.linkedin.com/in/tingxu-chen-cs/\" aria-label=\"LinkedIn\"><span>LinkedIn ↗</span></a><a data-role=\"link\" data-href=\"Tingxu-Chen.vcf\" data-download=\"true\" aria-label=\"保存联系人\"><span>保存联系人 ↓</span></a></nav>\n    </article>",
+      "data": {
+        "name": "Tingxu Chen",
+        "company": "RaineyMisty & Co.",
+        "links": [
+          {
+            "label": "tic128@pitt.edu",
+            "href": "mailto:tic128@pitt.edu"
+          },
+          {
+            "label": "GitHub",
+            "href": "https://github.com/RaineyMisty"
+          },
+          {
+            "label": "LinkedIn",
+            "href": "https://www.linkedin.com/in/tingxu-chen-cs/"
+          },
+          {
+            "label": "保存联系人",
+            "href": "Tingxu-Chen.vcf",
+            "download": true
+          }
+        ]
       },
-      "css": ".plate .contacts { --ruler: 78px; }\n"
+      "description": "Tingxu Chen · tic128@pitt.edu · GitHub · LinkedIn · 保存联系人",
+      "css": "/* All measurements on a printed plate are local paper pixels. */\n.plate {\n  --serif: Georgia, \"Songti SC\", SimSun, \"Noto Serif CJK SC\", serif;\n  --song: \"Songti SC\", SimSun, \"Noto Serif CJK SC\", serif;\n  --mono: \"Courier New\", monospace;\n  --ink: #3c261b;\n  --accent: #84321e;\n  font-family: var(--serif);\n  color: var(--ink);\n}\n.plate *, .plate *::before, .plate *::after { box-sizing: border-box; }\n.plate article { margin: 0; padding: 0; position: relative; }\n.plate article { width: 100%; height: 100%; }\n.plate h2, .plate p { margin: 0; }\n.plate a { text-decoration: none; color: inherit; }\n\n.plate .ruled { display: flex; align-items: center; justify-content: center; gap: 20px; }\n.plate .ruled::before, .plate .ruled::after {\n  content: \"\"; height: 1px; width: var(--ruler); background: currentColor;\n}\n.plate article.calling, .plate article.contacts {\n  /* Inset the plane far enough to turn the type with the cut of the card. */\n  position: absolute; inset: 14px 12px; width: auto; height: auto;\n  text-align: center;\n  transform: rotate(1.8deg);\n}\n.plate .calling > *, .plate .contacts > * { position: absolute; left: 28px; right: 28px; white-space: pre; }\n\n.plate .contacts { color: var(--accent); }\n.plate .contacts .ruled { top: 45px; font: bold 19px/31px var(--serif); letter-spacing: 3px; }\n.plate .contacts h2 { top: 87px; font: 68px/86px var(--serif); color: #382218; }\n.plate .contacts .address { top: 176px; font: italic 34px/57px var(--serif); }\n.plate .contacts nav {\n  top: 242px; height: 67px;\n  display: flex; align-items: center; justify-content: space-evenly;\n  flex-wrap: wrap; font: 26px/46px var(--serif);\n}\n.plate .contacts a { display: inline-block; padding: 0 10px; }\n.plate .contacts a span { border-bottom: 1.3px solid; padding-bottom: 3px; }\n\n.plate .contacts { --ruler: 78px; }\n"
     },
     {
       "id": "guide.inside",
@@ -44,51 +61,12 @@ globalThis.PressBook = {
       "source": "inside.json",
       "style": "inside.css",
       "entity": "guide",
-      "content": {
-        "title": "书桌导览",
-        "intro": "初次来访，可以先翻开护照。想保存联系方式，就把名片翻过来。\n\n拖动物件，给自己腾块空地。双指可以转动物件，鼠标滚轮也可以。\n\n拿起铅笔，在纸上写几笔。点空桌面放下。收拾好以后，打开抽屉就能保存布局。",
-        "closing": "请随意翻阅。",
-        "directory": "ISLAND INDEX",
-        "destinations": [
-          {
-            "site": "profile",
-            "title": "Profile",
-            "object": "护照",
-            "label": "个人档案"
-          },
-          {
-            "site": "museum",
-            "title": "Museum",
-            "object": "山城列车",
-            "label": "私人馆藏"
-          },
-          {
-            "site": "world",
-            "title": "World",
-            "object": "雾中湖",
-            "label": "万象之书"
-          },
-          {
-            "site": "guest",
-            "title": "Guest",
-            "object": "风车明信片",
-            "label": "风车岛"
-          },
-          {
-            "site": "play",
-            "title": "Play",
-            "object": "车票",
-            "label": "游戏室"
-          },
-          {
-            "site": "contact",
-            "title": "Contact",
-            "object": "名片",
-            "label": "写一封信"
-          }
-        ]
+      "html": "<article class=\"itinerary\">\n      <section><small data-role=\"series\">RAINEYMISTY &amp; CO.</small>\n        <h2 data-role=\"title\" id=\"title\">书桌导览</h2>\n        <div data-role=\"body\"><p>初次来访，可以先翻开护照。想保存联系方式，就把名片翻过来。</p><p>拖动物件，给自己腾块空地。双指可以转动物件，鼠标滚轮也可以。</p><p>拿起铅笔，在纸上写几笔。点空桌面放下。收拾好以后，打开抽屉就能保存布局。</p></div>\n        <i data-role=\"signature\">请随意翻阅。</i>\n      </section>\n      <nav aria-label=\"群岛索引\"><small data-role=\"subtitle\">ISLAND INDEX</small><a data-role=\"link\" data-site=\"profile\">\n      <em>Profile</em><span>个人档案</span><small>护照 ↗</small></a><a data-role=\"link\" data-site=\"museum\">\n      <em>Museum</em><span>私人馆藏</span><small>山城列车 ↗</small></a><a data-role=\"link\" data-site=\"world\">\n      <em>World</em><span>万象之书</span><small>雾中湖 ↗</small></a><a data-role=\"link\" data-site=\"guest\">\n      <em>Guest</em><span>风车岛</span><small>风车明信片 ↗</small></a><a data-role=\"link\" data-site=\"play\">\n      <em>Play</em><span>游戏室</span><small>车票 ↗</small></a><a data-role=\"link\" data-site=\"contact\">\n      <em>Contact</em><span>写一封信</span><small>名片 ↗</small></a></nav>\n    </article>",
+      "data": {
+        "title": "书桌导览"
       },
-      "css": ".plate .itinerary { --accent: #8a432e; }\n"
+      "description": "书桌导览",
+      "css": "/* All measurements on a printed plate are local paper pixels. */\n.plate {\n  --serif: Georgia, \"Songti SC\", SimSun, \"Noto Serif CJK SC\", serif;\n  --song: \"Songti SC\", SimSun, \"Noto Serif CJK SC\", serif;\n  --mono: \"Courier New\", monospace;\n  --ink: #3c261b;\n  --accent: #84321e;\n  font-family: var(--serif);\n  color: var(--ink);\n}\n.plate *, .plate *::before, .plate *::after { box-sizing: border-box; }\n.plate article { margin: 0; padding: 0; position: relative; }\n.plate article { width: 100%; height: 100%; }\n.plate h2, .plate p { margin: 0; }\n.plate a { text-decoration: none; color: inherit; }\n\n.plate .itinerary {\n  width: auto; height: auto;\n  display: grid; grid-template-columns: 1fr 1fr; color: #28473e;\n  background: repeating-linear-gradient(117deg,#82531906 0 1px,transparent 1px 4px);\n  overflow-wrap: anywhere;\n}\n.plate .itinerary section, .plate .itinerary nav {\n  min-width: 0; padding: 40px clamp(22px,4vw,32px) 32px;\n}\n.plate .itinerary section { box-shadow: inset -18px 0 22px -22px #63330897; }\n.plate .itinerary nav { border-left: 1px solid #9f734660; box-shadow: inset 8px 0 15px -12px #fff; }\n.plate .itinerary small { font: 12px Georgia,serif; letter-spacing: .13em; color: var(--accent); }\n.plate .itinerary h2 { margin: 10px 0 16px; font-size: 32px; font-weight: normal; letter-spacing: .12em; }\n.plate .itinerary p { margin: 14px 0; line-height: 1.8; font-size: 15.4px; }\n.plate .itinerary i { color: var(--accent); }\n.plate .itinerary a {\n  display: grid; grid-template-columns: 1fr auto; align-items: baseline; column-gap: 8px;\n  padding: 8px 0; border-bottom: 1px dotted #895b33a1;\n}\n.plate .itinerary a em { font-size: 20px; }\n.plate .itinerary a span { grid-column: 1; font-size: 13.4px; }\n.plate .itinerary a small { grid-area: 1/2/3/3; align-self: center; letter-spacing: .03em; }\n@media (max-width: 570px) {\n  .plate .itinerary { grid-template-columns: 1fr; }\n  .plate .itinerary section { padding: 26px 22px 19px; box-shadow: inset 0 -16px 20px -22px #63330897; }\n  .plate .itinerary nav { border-left: 0; border-top: 1px solid #9f734660; padding-top: 21px; }\n}\n\n.plate .itinerary { --accent: #8a432e; }\n"
     },
     {
       "id": "passport.identity",
@@ -99,7 +77,8 @@ globalThis.PressBook = {
       "source": "identity.json",
       "style": "identity.css",
       "entity": "passport",
-      "content": {
+      "html": "<article class=\"identity\">\n      <header data-fit=\"\"><span data-role=\"title\">护 照</span><b data-role=\"series\">PASSPORT</b><small data-role=\"folio\">RM 00001</small></header>\n      <div class=\"issuer\" data-fit=\"\"><b>P</b> ·　RAINEYMISTY &amp; CO.</div>\n      <div class=\"fields\" data-role=\"body\"><div data-role=\"field\" data-fit=\"\"><small>姓 / Surname</small><b>CHEN</b></div><div data-role=\"field\" data-fit=\"\"><small>名 / Given names</small><b>TINGXU</b></div><div data-role=\"field\" data-fit=\"\"><small>创作名 / Alias</small><b>Rainey Misty</b></div></div>\n      <div class=\"autograph\" data-fit=\"\"><small>持照人签名 / Signature</small><em data-role=\"signature\">Rainey Misty</em></div>\n      <div class=\"profile\" data-fit=\"\"><a data-role=\"link\" data-to=\"profile\" aria-label=\"翻阅个人档案 · Profile\"><small>个人档案</small><em>Profile  ↗</em></a></div>\n      <div class=\"machine\" data-role=\"machine\" data-fit=\"\">P&lt;RM&lt;CHEN&lt;&lt;TINGXU&lt;&lt;&lt;&lt;&lt;&lt;&lt;<br/>RM00001&lt;&lt;RAINEY&lt;MISTY&lt;&lt;&lt;</div>\n    </article>",
+      "data": {
         "heading": "护 照",
         "series": "PASSPORT",
         "number": "RM 00001",
@@ -115,9 +94,13 @@ globalThis.PressBook = {
         "lines": [
           "P<RM<CHEN<<TINGXU<<<<<<<",
           "RM00001<<RAINEY<MISTY<<<"
-        ]
+        ],
+        "given": "Tingxu",
+        "surname": "Chen",
+        "alias": "Rainey Misty"
       },
-      "css": ".plate .identity { --accent: #963b2a; }\n"
+      "description": "护 照 · RM 00001 · Chen · Tingxu · Rainey Misty · 翻阅个人档案 · Profile",
+      "css": "/* All measurements on a printed plate are local paper pixels. */\n.plate {\n  --serif: Georgia, \"Songti SC\", SimSun, \"Noto Serif CJK SC\", serif;\n  --song: \"Songti SC\", SimSun, \"Noto Serif CJK SC\", serif;\n  --mono: \"Courier New\", monospace;\n  --ink: #3c261b;\n  --accent: #84321e;\n  font-family: var(--serif);\n  color: var(--ink);\n}\n.plate *, .plate *::before, .plate *::after { box-sizing: border-box; }\n.plate article { margin: 0; padding: 0; position: relative; }\n.plate article { width: 100%; height: 100%; }\n.plate h2, .plate p { margin: 0; }\n.plate a { text-decoration: none; color: inherit; }\n\n.plate .identity, .plate .visas { --green: #375e58; color: #173937; }\n.plate .identity > *, .plate .visas > * { white-space: pre; }\n\n.plate .identity > * { position: absolute; }\n.plate .identity header {\n  left: 22px; top: 23px; width: 262px; height: 29px; display: flex; align-items: baseline;\n  color: var(--green); font: bold 17px/26px var(--serif);\n}\n.plate .identity header b {\n  color: #173937; margin-left: 9px; font-size: 19px; letter-spacing: 1.8px;\n}\n.plate .identity header small {\n  color: var(--accent); margin-left: auto; font: bold 13px/24px var(--mono); letter-spacing: .4px;\n}\n.plate .identity .issuer {\n  top: 63px; left: 23px; width: 260px; height: 22px; color: var(--green);\n  font: bold 12px/20px var(--serif); letter-spacing: 1.8px;\n}\n.plate .issuer b { font: bold 14px var(--mono); }\n.plate .fields { left: 151px; top: 90px; width: 134px; }\n.plate .fields div { height: 54px; }\n.plate .identity small {\n  display: block; font-size: 11px; color: var(--green); letter-spacing: .15px; line-height: 18px;\n}\n.plate .fields b { display: block; font-size: 18px; letter-spacing: .55px; line-height: 26px; }\n.plate .identity .autograph {\n  left: 22px; top: 264px; width: 112px; height: 51px; border-bottom: .8px solid #765738;\n}\n.plate .autograph small { font-size: 10px; }\n.plate .autograph em {\n  display: block; margin-top: 6px;\n  color: #203859; transform: rotate(-4deg);\n  font: italic 15px/20px \"Segoe Script\", \"Snell Roundhand\", var(--serif);\n}\n.plate .identity .profile { top: 262px; left: 140px; width: 151px; height: 63px; color: var(--accent); }\n.plate .profile a { padding: 3px 11px 7px; display: block; }\n.plate .profile small { color: inherit; font-size: 12px; letter-spacing: 1.2px; }\n.plate .profile em {\n  display: block; width: max-content; min-width: 112px; letter-spacing: .4px;\n  font: bold italic 23px/30px var(--serif); border-bottom: 1px solid;\n}\n.plate .machine {\n  left: 21px; top: 337px; width: 264px; height: 51px;\n  font: bold 16px/24px var(--mono); letter-spacing: 1.25px;\n}\n\n.plate .identity { --accent: #963b2a; }\n"
     },
     {
       "id": "passport.visas",
@@ -128,12 +111,10 @@ globalThis.PressBook = {
       "source": "visas.json",
       "style": "visas.css",
       "entity": "passport",
-      "content": {
-        "heading": "签 注    VISAS",
-        "folio": "01",
-        "body": ""
-      },
-      "css": ".plate .visas { --accent: #80542f; }\n"
+      "html": "<article class=\"visas\">\n      <h2 data-role=\"title\" data-fit=\"\">签 注    VISAS</h2><small data-role=\"folio\" data-fit=\"\">01</small>\n      <div data-role=\"body\" data-fit=\"\"></div>\n      <footer data-role=\"signature\" data-fit=\"\">RAINEYMISTY &amp; CO.</footer>\n    </article>",
+      "data": {},
+      "description": "签 注    VISAS · 01",
+      "css": "/* All measurements on a printed plate are local paper pixels. */\n.plate {\n  --serif: Georgia, \"Songti SC\", SimSun, \"Noto Serif CJK SC\", serif;\n  --song: \"Songti SC\", SimSun, \"Noto Serif CJK SC\", serif;\n  --mono: \"Courier New\", monospace;\n  --ink: #3c261b;\n  --accent: #84321e;\n  font-family: var(--serif);\n  color: var(--ink);\n}\n.plate *, .plate *::before, .plate *::after { box-sizing: border-box; }\n.plate article { margin: 0; padding: 0; position: relative; }\n.plate article { width: 100%; height: 100%; }\n.plate h2, .plate p { margin: 0; }\n.plate a { text-decoration: none; color: inherit; }\n\n.plate .identity, .plate .visas { --green: #375e58; color: #173937; }\n.plate .identity > *, .plate .visas > * { white-space: pre; }\n\n.plate .visas > * { position: absolute; }\n.plate .visas h2 {\n  top: 25px; left: 50px; width: 205px; text-align: center;\n  font: bold 17px/26px var(--serif); letter-spacing: 2px; color: var(--green);\n}\n.plate .visas small {\n  top: 25px; left: 254px; width: 30px; text-align: center;\n  font: italic 16px/26px var(--serif); color: var(--accent);\n}\n.plate .visas [data-role=\"body\"] {\n  inset: 181px 29px 89px; white-space: normal; font: 16px/26px var(--serif);\n}\n.plate .visas footer {\n  left: 22px; width: 261px; top: 375px; text-align: center; color: var(--green);\n  font: bold 9px/14px var(--serif); letter-spacing: 2px;\n}\n\n.plate .visas { --accent: #80542f; }\n"
     },
     {
       "id": "postcards.train.back",
@@ -146,8 +127,16 @@ globalThis.PressBook = {
       "ink": "#903920",
       "site": "Museum",
       "entity": "postcards",
-      "content": "# 山城来信\n\n铁轨越过山谷，\\\n沿途的作品都收在馆里。\n\n[进入馆藏](museum)\n",
-      "css": ".plate .letter { --accent: #903920; }\n"
+      "html": "<article class=\"letter\">\n      <header data-fit=\"\"><small data-role=\"series\">POSTCARD</small><em data-role=\"subtitle\">Museum</em></header>\n      <div class=\"message\" data-fit=\"\">\n        <h2 data-role=\"title\">山城来信</h2>\n        <div class=\"letter-text\" data-role=\"body\"><p>铁轨越过山谷，<br/>沿途的作品都收在馆里。</p></div>\n      </div>\n      <a data-role=\"link\" data-to=\"museum\" aria-label=\"进入馆藏\"><span>进入馆藏 ↗</span></a>\n    </article>",
+      "data": {
+        "name": "山城列车",
+        "site": "Museum",
+        "ink": "#903920",
+        "title": "山城来信",
+        "go": "进入馆藏"
+      },
+      "description": "山城来信 · Museum · 铁轨越过山谷，\n沿途的作品都收在馆里。 · 进入馆藏",
+      "css": "/* All measurements on a printed plate are local paper pixels. */\n.plate {\n  --serif: Georgia, \"Songti SC\", SimSun, \"Noto Serif CJK SC\", serif;\n  --song: \"Songti SC\", SimSun, \"Noto Serif CJK SC\", serif;\n  --mono: \"Courier New\", monospace;\n  --ink: #3c261b;\n  --accent: #84321e;\n  font-family: var(--serif);\n  color: var(--ink);\n}\n.plate *, .plate *::before, .plate *::after { box-sizing: border-box; }\n.plate article { margin: 0; padding: 0; position: relative; }\n.plate article { width: 100%; height: 100%; }\n.plate h2, .plate p { margin: 0; }\n.plate a { text-decoration: none; color: inherit; }\n\n/* The upper right is reserved for the real stamp and cancellation. */\n.plate .letter {\n  --leading: 33px;\n  --ruling: #92653b61;\n  font-family: var(--song);\n  overflow-wrap: anywhere;\n}\n.plate .letter header {\n  position: absolute; top: 26px; left: 24px; width: 144px; height: 68px;\n  font-family: var(--serif); color: var(--accent); white-space: nowrap;\n}\n.plate .letter header small {\n  display: block; font-size: 14px; font-weight: bold; letter-spacing: 2px; line-height: 20px;\n}\n.plate .letter header em { display: block; font-size: 30px; line-height: 39px; }\n.plate .message {\n  position: absolute; inset: 110px 23px 79px;\n  display: flex; flex-direction: column;\n}\n.plate .message h2 { font: bold 30px/42px var(--song); }\n.plate .letter-text {\n  flex: 1; margin-top: 7px;\n  color: #493126; font-size: 20px; line-height: var(--leading);\n  background: repeating-linear-gradient(transparent 0 calc(var(--leading) - 3px),\n    var(--ruling) calc(var(--leading) - 3px) calc(var(--leading) - 2px),\n    transparent calc(var(--leading) - 2px) var(--leading));\n}\n.plate .letter-text p + p { text-indent: 1em; }\n.plate .letter-text p[data-role=\"signature\"] { text-align: right; text-indent: 0; }\n.plate .letter a {\n  position: absolute; left: 9px; bottom: 20px; padding: 10px 14px;\n  color: var(--accent); font: bold 23px/31px var(--song); white-space: nowrap;\n}\n.plate .letter a span { border-bottom: 1.6px solid; padding-bottom: 3px; }\n\n.plate .letter { --accent: #903920; }\n"
     },
     {
       "id": "postcards.lake.back",
@@ -160,8 +149,16 @@ globalThis.PressBook = {
       "ink": "#25556a",
       "site": "World",
       "entity": "postcards",
-      "content": "# 雾中的湖\n\n翻开《万象之书》，\\\n从王都西门外\\\n走进这个世界。\n\n[翻开万象之书](world)\n",
-      "css": ".plate .letter { --accent: #25556a; }\n"
+      "html": "<article class=\"letter\">\n      <header data-fit=\"\"><small data-role=\"series\">POSTCARD</small><em data-role=\"subtitle\">World</em></header>\n      <div class=\"message\" data-fit=\"\">\n        <h2 data-role=\"title\">雾中的湖</h2>\n        <div class=\"letter-text\" data-role=\"body\"><p>翻开《万象之书》，<br/>从王都西门外<br/>走进这个世界。</p></div>\n      </div>\n      <a data-role=\"link\" data-to=\"world\" aria-label=\"翻开万象之书\"><span>翻开万象之书 ↗</span></a>\n    </article>",
+      "data": {
+        "name": "雾中湖",
+        "site": "World",
+        "ink": "#25556a",
+        "title": "雾中的湖",
+        "go": "翻开万象之书"
+      },
+      "description": "雾中的湖 · World · 翻开《万象之书》，\n从王都西门外\n走进这个世界。 · 翻开万象之书",
+      "css": "/* All measurements on a printed plate are local paper pixels. */\n.plate {\n  --serif: Georgia, \"Songti SC\", SimSun, \"Noto Serif CJK SC\", serif;\n  --song: \"Songti SC\", SimSun, \"Noto Serif CJK SC\", serif;\n  --mono: \"Courier New\", monospace;\n  --ink: #3c261b;\n  --accent: #84321e;\n  font-family: var(--serif);\n  color: var(--ink);\n}\n.plate *, .plate *::before, .plate *::after { box-sizing: border-box; }\n.plate article { margin: 0; padding: 0; position: relative; }\n.plate article { width: 100%; height: 100%; }\n.plate h2, .plate p { margin: 0; }\n.plate a { text-decoration: none; color: inherit; }\n\n/* The upper right is reserved for the real stamp and cancellation. */\n.plate .letter {\n  --leading: 33px;\n  --ruling: #92653b61;\n  font-family: var(--song);\n  overflow-wrap: anywhere;\n}\n.plate .letter header {\n  position: absolute; top: 26px; left: 24px; width: 144px; height: 68px;\n  font-family: var(--serif); color: var(--accent); white-space: nowrap;\n}\n.plate .letter header small {\n  display: block; font-size: 14px; font-weight: bold; letter-spacing: 2px; line-height: 20px;\n}\n.plate .letter header em { display: block; font-size: 30px; line-height: 39px; }\n.plate .message {\n  position: absolute; inset: 110px 23px 79px;\n  display: flex; flex-direction: column;\n}\n.plate .message h2 { font: bold 30px/42px var(--song); }\n.plate .letter-text {\n  flex: 1; margin-top: 7px;\n  color: #493126; font-size: 20px; line-height: var(--leading);\n  background: repeating-linear-gradient(transparent 0 calc(var(--leading) - 3px),\n    var(--ruling) calc(var(--leading) - 3px) calc(var(--leading) - 2px),\n    transparent calc(var(--leading) - 2px) var(--leading));\n}\n.plate .letter-text p + p { text-indent: 1em; }\n.plate .letter-text p[data-role=\"signature\"] { text-align: right; text-indent: 0; }\n.plate .letter a {\n  position: absolute; left: 9px; bottom: 20px; padding: 10px 14px;\n  color: var(--accent); font: bold 23px/31px var(--song); white-space: nowrap;\n}\n.plate .letter a span { border-bottom: 1.6px solid; padding-bottom: 3px; }\n\n.plate .letter { --accent: #25556a; }\n"
     },
     {
       "id": "postcards.mill.back",
@@ -174,8 +171,16 @@ globalThis.PressBook = {
       "ink": "#385c40",
       "site": "Guest",
       "entity": "postcards",
-      "content": "# 风车岛\n\n沿着小路走过桥，\\\n去看看海上的风车。\n\n[登岛](guest)\n",
-      "css": ".plate .letter { --accent: #385c40; }\n"
+      "html": "<article class=\"letter\">\n      <header data-fit=\"\"><small data-role=\"series\">POSTCARD</small><em data-role=\"subtitle\">Guest</em></header>\n      <div class=\"message\" data-fit=\"\">\n        <h2 data-role=\"title\">风车岛</h2>\n        <div class=\"letter-text\" data-role=\"body\"><p>沿着小路走过桥，<br/>去看看海上的风车。</p></div>\n      </div>\n      <a data-role=\"link\" data-to=\"guest\" aria-label=\"登岛\"><span>登岛 ↗</span></a>\n    </article>",
+      "data": {
+        "name": "风车岛",
+        "site": "Guest",
+        "ink": "#385c40",
+        "title": "风车岛",
+        "go": "登岛"
+      },
+      "description": "风车岛 · Guest · 沿着小路走过桥，\n去看看海上的风车。 · 登岛",
+      "css": "/* All measurements on a printed plate are local paper pixels. */\n.plate {\n  --serif: Georgia, \"Songti SC\", SimSun, \"Noto Serif CJK SC\", serif;\n  --song: \"Songti SC\", SimSun, \"Noto Serif CJK SC\", serif;\n  --mono: \"Courier New\", monospace;\n  --ink: #3c261b;\n  --accent: #84321e;\n  font-family: var(--serif);\n  color: var(--ink);\n}\n.plate *, .plate *::before, .plate *::after { box-sizing: border-box; }\n.plate article { margin: 0; padding: 0; position: relative; }\n.plate article { width: 100%; height: 100%; }\n.plate h2, .plate p { margin: 0; }\n.plate a { text-decoration: none; color: inherit; }\n\n/* The upper right is reserved for the real stamp and cancellation. */\n.plate .letter {\n  --leading: 33px;\n  --ruling: #92653b61;\n  font-family: var(--song);\n  overflow-wrap: anywhere;\n}\n.plate .letter header {\n  position: absolute; top: 26px; left: 24px; width: 144px; height: 68px;\n  font-family: var(--serif); color: var(--accent); white-space: nowrap;\n}\n.plate .letter header small {\n  display: block; font-size: 14px; font-weight: bold; letter-spacing: 2px; line-height: 20px;\n}\n.plate .letter header em { display: block; font-size: 30px; line-height: 39px; }\n.plate .message {\n  position: absolute; inset: 110px 23px 79px;\n  display: flex; flex-direction: column;\n}\n.plate .message h2 { font: bold 30px/42px var(--song); }\n.plate .letter-text {\n  flex: 1; margin-top: 7px;\n  color: #493126; font-size: 20px; line-height: var(--leading);\n  background: repeating-linear-gradient(transparent 0 calc(var(--leading) - 3px),\n    var(--ruling) calc(var(--leading) - 3px) calc(var(--leading) - 2px),\n    transparent calc(var(--leading) - 2px) var(--leading));\n}\n.plate .letter-text p + p { text-indent: 1em; }\n.plate .letter-text p[data-role=\"signature\"] { text-align: right; text-indent: 0; }\n.plate .letter a {\n  position: absolute; left: 9px; bottom: 20px; padding: 10px 14px;\n  color: var(--accent); font: bold 23px/31px var(--song); white-space: nowrap;\n}\n.plate .letter a span { border-bottom: 1.6px solid; padding-bottom: 3px; }\n\n.plate .letter { --accent: #385c40; }\n"
     },
     {
       "id": "ticket.front",
@@ -186,11 +191,10 @@ globalThis.PressBook = {
       "source": "front.json",
       "style": "front.css",
       "entity": "ticket",
-      "content": {
-        "title": "PLAY EXPRESS",
-        "subtitle": "ONE WAY   ·   001"
-      },
-      "css": ".plate .express { --accent: #993114; }\n"
+      "html": "<article class=\"express\">\n      <h2 data-role=\"title\" data-fit=\"\">PLAY EXPRESS</h2>\n      <small data-role=\"body\" data-fit=\"\">ONE WAY   ·   001</small>\n    </article>",
+      "data": {},
+      "description": "PLAY EXPRESS · ONE WAY   ·   001",
+      "css": "/* All measurements on a printed plate are local paper pixels. */\n.plate {\n  --serif: Georgia, \"Songti SC\", SimSun, \"Noto Serif CJK SC\", serif;\n  --song: \"Songti SC\", SimSun, \"Noto Serif CJK SC\", serif;\n  --mono: \"Courier New\", monospace;\n  --ink: #3c261b;\n  --accent: #84321e;\n  font-family: var(--serif);\n  color: var(--ink);\n}\n.plate *, .plate *::before, .plate *::after { box-sizing: border-box; }\n.plate article { margin: 0; padding: 0; position: relative; }\n.plate article { width: 100%; height: 100%; }\n.plate h2, .plate p { margin: 0; }\n.plate a { text-decoration: none; color: inherit; }\n\n.plate .express, .plate .fare { text-align: center; }\n.plate .express > *, .plate .fare > * { white-space: pre; }\n\n.plate .express h2 {\n  position: absolute; top: 49px; left: 12px; width: 182px;\n  font: bold 20px/24px var(--serif); color: #4a2a1a;\n}\n.plate .express small {\n  position: absolute; top: 74px; left: 12px; width: 182px;\n  font: 12px/18px var(--mono); color: var(--accent);\n}\n\n.plate .express { --accent: #993114; }\n"
     },
     {
       "id": "ticket.back",
@@ -201,25 +205,12 @@ globalThis.PressBook = {
       "source": "back.json",
       "style": "back.css",
       "entity": "ticket",
-      "content": {
-        "line": "Railway",
-        "title": "Hall → Play",
-        "subtitle": "单程 · No. 001",
-        "go": "前往游戏室"
-      },
-      "css": ".plate .fare { --accent: #912e16; }\n"
+      "html": "<article class=\"fare\">\n      <div data-role=\"series\" data-fit=\"\">RaineyMisty &amp; Co. Railway</div>\n      <h2 data-role=\"title\" data-fit=\"\">Hall → Play</h2>\n      <a data-role=\"link\" data-to=\"play\" aria-label=\"前往游戏室\"><span>前往游戏室 ↗</span></a>\n      <small data-role=\"body\" data-fit=\"\">单程 · No. 001</small>\n    </article>",
+      "data": {},
+      "description": "RaineyMisty & Co. Railway · Hall → Play · 单程 · No. 001",
+      "css": "/* All measurements on a printed plate are local paper pixels. */\n.plate {\n  --serif: Georgia, \"Songti SC\", SimSun, \"Noto Serif CJK SC\", serif;\n  --song: \"Songti SC\", SimSun, \"Noto Serif CJK SC\", serif;\n  --mono: \"Courier New\", monospace;\n  --ink: #3c261b;\n  --accent: #84321e;\n  font-family: var(--serif);\n  color: var(--ink);\n}\n.plate *, .plate *::before, .plate *::after { box-sizing: border-box; }\n.plate article { margin: 0; padding: 0; position: relative; }\n.plate article { width: 100%; height: 100%; }\n.plate h2, .plate p { margin: 0; }\n.plate a { text-decoration: none; color: inherit; }\n\n.plate .express, .plate .fare { text-align: center; }\n.plate .express > *, .plate .fare > * { white-space: pre; }\n\n.plate .fare > * { position: absolute; left: 9px; width: 152px; }\n.plate .fare [data-role=\"series\"] {\n  top: 9px; font: bold 11px/20px var(--serif); color: #77341d;\n}\n.plate .fare h2 { top: 28px; font: bold 25px/33px var(--serif); color: #432417; }\n.plate .fare a {\n  top: 59px; padding-block: 6px; color: var(--accent);\n  font: bold 21px/28px var(--song);\n}\n.plate .fare a span { border-bottom: 1.5px solid; padding-bottom: 3px; }\n.plate .fare small {\n  left: 118px; top: 46px; width: 87px; color: var(--accent);\n  transform: translateX(20.5px) rotate(90deg);\n  font: 13px/16px var(--serif);\n}\n\n.plate .fare { --accent: #912e16; }\n"
     }
   ],
-  "layouts": {
-    "calling": "/* Keep the upper 196 px free for the engraved cloud and mountain. */\n.plate .calling h2 {\n  top: 177px; color: #372116; font: normal 68px/80px \"Times New Roman\", var(--serif);\n  letter-spacing: -.45px;\n}\n.plate .calling h2::first-letter { font-style: italic; }\n.plate .calling .ruled {\n  top: 266px; font: 29px/44px var(--serif); letter-spacing: 9px;\n}\n.plate .calling [data-role=\"body\"] {\n  top: 308px; font: 18px/23px var(--serif); height: 24px; color: var(--accent);\n}\n",
-    "contacts": ".plate .contacts { color: var(--accent); }\n.plate .contacts .ruled { top: 45px; font: bold 19px/31px var(--serif); letter-spacing: 3px; }\n.plate .contacts h2 { top: 87px; font: 68px/86px var(--serif); color: #382218; }\n.plate .contacts .address { top: 176px; font: italic 34px/57px var(--serif); }\n.plate .contacts nav {\n  top: 242px; height: 67px;\n  display: flex; align-items: center; justify-content: space-evenly;\n  flex-wrap: wrap; font: 26px/46px var(--serif);\n}\n.plate .contacts a { display: inline-block; padding: 0 10px; }\n.plate .contacts a span { border-bottom: 1.3px solid; padding-bottom: 3px; }\n",
-    "express": ".plate .express h2 {\n  position: absolute; top: 49px; left: 12px; width: 182px;\n  font: bold 20px/24px var(--serif); color: #4a2a1a;\n}\n.plate .express small {\n  position: absolute; top: 74px; left: 12px; width: 182px;\n  font: 12px/18px var(--mono); color: var(--accent);\n}\n",
-    "fare": ".plate .fare > * { position: absolute; left: 9px; width: 152px; }\n.plate .fare [data-role=\"series\"] {\n  top: 9px; font: bold 11px/20px var(--serif); color: #77341d;\n}\n.plate .fare h2 { top: 28px; font: bold 25px/33px var(--serif); color: #432417; }\n.plate .fare a {\n  top: 59px; padding-block: 6px; color: var(--accent);\n  font: bold 21px/28px var(--song);\n}\n.plate .fare a span { border-bottom: 1.5px solid; padding-bottom: 3px; }\n.plate .fare small {\n  left: 118px; top: 46px; width: 87px; color: var(--accent);\n  transform: translateX(20.5px) rotate(90deg);\n  font: 13px/16px var(--serif);\n}\n",
-    "identity": ".plate .identity > * { position: absolute; }\n.plate .identity header {\n  left: 22px; top: 23px; width: 262px; height: 29px; display: flex; align-items: baseline;\n  color: var(--green); font: bold 17px/26px var(--serif);\n}\n.plate .identity header b {\n  color: #173937; margin-left: 9px; font-size: 19px; letter-spacing: 1.8px;\n}\n.plate .identity header small {\n  color: var(--accent); margin-left: auto; font: bold 13px/24px var(--mono); letter-spacing: .4px;\n}\n.plate .identity .issuer {\n  top: 63px; left: 23px; width: 260px; height: 22px; color: var(--green);\n  font: bold 12px/20px var(--serif); letter-spacing: 1.8px;\n}\n.plate .issuer b { font: bold 14px var(--mono); }\n.plate .fields { left: 151px; top: 90px; width: 134px; }\n.plate .fields div { height: 54px; }\n.plate .identity small {\n  display: block; font-size: 11px; color: var(--green); letter-spacing: .15px; line-height: 18px;\n}\n.plate .fields b { display: block; font-size: 18px; letter-spacing: .55px; line-height: 26px; }\n.plate .identity .autograph {\n  left: 22px; top: 264px; width: 112px; height: 51px; border-bottom: .8px solid #765738;\n}\n.plate .autograph small { font-size: 10px; }\n.plate .autograph em {\n  display: block; margin-top: 6px;\n  color: #203859; transform: rotate(-4deg);\n  font: italic 15px/20px \"Segoe Script\", \"Snell Roundhand\", var(--serif);\n}\n.plate .identity .profile { top: 262px; left: 140px; width: 151px; height: 63px; color: var(--accent); }\n.plate .profile a { padding: 3px 11px 7px; display: block; }\n.plate .profile small { color: inherit; font-size: 12px; letter-spacing: 1.2px; }\n.plate .profile em {\n  display: block; width: max-content; min-width: 112px; letter-spacing: .4px;\n  font: bold italic 23px/30px var(--serif); border-bottom: 1px solid;\n}\n.plate .machine {\n  left: 21px; top: 337px; width: 264px; height: 51px;\n  font: bold 16px/24px var(--mono); letter-spacing: 1.25px;\n}\n",
-    "itinerary": ".plate .itinerary {\n  display: grid; grid-template-columns: 1fr 1fr; color: #28473e;\n  background: repeating-linear-gradient(117deg,#82531906 0 1px,transparent 1px 4px);\n  overflow-wrap: anywhere;\n}\n.plate .itinerary section, .plate .itinerary nav {\n  min-width: 0; padding: 40px clamp(22px,4vw,32px) 32px;\n}\n.plate .itinerary section { box-shadow: inset -18px 0 22px -22px #63330897; }\n.plate .itinerary nav { border-left: 1px solid #9f734660; box-shadow: inset 8px 0 15px -12px #fff; }\n.plate .itinerary small { font: 12px Georgia,serif; letter-spacing: .13em; color: var(--accent); }\n.plate .itinerary h2 { margin: 10px 0 16px; font-size: 32px; font-weight: normal; letter-spacing: .12em; }\n.plate .itinerary p { margin: 14px 0; line-height: 1.8; font-size: 15.4px; }\n.plate .itinerary i { color: var(--accent); }\n.plate .itinerary a {\n  display: grid; grid-template-columns: 1fr auto; align-items: baseline; column-gap: 8px;\n  padding: 8px 0; border-bottom: 1px dotted #895b33a1;\n}\n.plate .itinerary a em { font-size: 20px; }\n.plate .itinerary a span { grid-column: 1; font-size: 13.4px; }\n.plate .itinerary a small { grid-area: 1/2/3/3; align-self: center; letter-spacing: .03em; }\n@media (max-width: 570px) {\n  .plate .itinerary { grid-template-columns: 1fr; }\n  .plate .itinerary section { padding: 26px 22px 19px; box-shadow: inset 0 -16px 20px -22px #63330897; }\n  .plate .itinerary nav { border-left: 0; border-top: 1px solid #9f734660; padding-top: 21px; }\n}\n",
-    "letter": "/* The upper right is reserved for the real stamp and cancellation. */\n.plate .letter {\n  --leading: 33px;\n  --ruling: #92653b61;\n  font-family: var(--song);\n  overflow-wrap: anywhere;\n}\n.plate .letter header {\n  position: absolute; top: 26px; left: 24px; width: 144px; height: 68px;\n  font-family: var(--serif); color: var(--accent); white-space: nowrap;\n}\n.plate .letter header small {\n  display: block; font-size: 14px; font-weight: bold; letter-spacing: 2px; line-height: 20px;\n}\n.plate .letter header em { display: block; font-size: 30px; line-height: 39px; }\n.plate .message {\n  position: absolute; inset: 110px 23px 79px;\n  display: flex; flex-direction: column;\n}\n.plate .message h2 { font: bold 30px/42px var(--song); }\n.plate .letter-text {\n  flex: 1; margin-top: 7px;\n  color: #493126; font-size: 20px; line-height: var(--leading);\n  background: repeating-linear-gradient(transparent 0 calc(var(--leading) - 3px),\n    var(--ruling) calc(var(--leading) - 3px) calc(var(--leading) - 2px),\n    transparent calc(var(--leading) - 2px) var(--leading));\n}\n.plate .letter-text p + p { text-indent: 1em; }\n.plate .letter-text p[data-role=\"signature\"] { text-align: right; text-indent: 0; }\n.plate .letter a {\n  position: absolute; left: 9px; bottom: 20px; padding: 10px 14px;\n  color: var(--accent); font: bold 23px/31px var(--song); white-space: nowrap;\n}\n.plate .letter a span { border-bottom: 1.6px solid; padding-bottom: 3px; }\n",
-    "visas": ".plate .visas > * { position: absolute; }\n.plate .visas h2 {\n  top: 25px; left: 50px; width: 205px; text-align: center;\n  font: bold 17px/26px var(--serif); letter-spacing: 2px; color: var(--green);\n}\n.plate .visas small {\n  top: 25px; left: 254px; width: 30px; text-align: center;\n  font: italic 16px/26px var(--serif); color: var(--accent);\n}\n.plate .visas [data-role=\"body\"] {\n  inset: 181px 29px 89px; white-space: normal; font: 16px/26px var(--serif);\n}\n.plate .visas footer {\n  left: 22px; width: 261px; top: 375px; text-align: center; color: var(--green);\n  font: bold 9px/14px var(--serif); letter-spacing: 2px;\n}\n"
-  },
   "shared": {
     "company": "RaineyMisty & Co.",
     "name": "Tingxu Chen",
@@ -231,6 +222,5 @@ globalThis.PressBook = {
     "linkedin": "https://www.linkedin.com/in/tingxu-chen-cs/",
     "vcard": "Tingxu-Chen.vcf"
   },
-  "style": "/* All measurements on a printed plate are local paper pixels. */\n.plate {\n  --serif: Georgia, \"Songti SC\", SimSun, \"Noto Serif CJK SC\", serif;\n  --song: \"Songti SC\", SimSun, \"Noto Serif CJK SC\", serif;\n  --mono: \"Courier New\", monospace;\n  --ink: #3c261b;\n  --accent: #84321e;\n  font-family: var(--serif);\n  color: var(--ink);\n}\n.plate *, .plate *::before, .plate *::after { box-sizing: border-box; }\n.plate article { margin: 0; padding: 0; position: relative; }\n.plate article:not(.itinerary) { width: 100%; height: 100%; }\n.plate h2, .plate p { margin: 0; }\n.plate a { text-decoration: none; color: inherit; }\n.plate .ruled { display: flex; align-items: center; justify-content: center; gap: 20px; }\n.plate .ruled::before, .plate .ruled::after {\n  content: \"\"; height: 1px; width: var(--ruler); background: currentColor;\n}\n.plate article.calling, .plate article.contacts {\n  /* Inset the plane far enough to turn the type with the cut of the card. */\n  position: absolute; inset: 14px 12px; width: auto; height: auto;\n  text-align: center;\n  transform: rotate(1.8deg);\n}\n.plate .calling > *, .plate .contacts > * { position: absolute; left: 28px; right: 28px; white-space: pre; }\n.plate .identity, .plate .visas { --green: #375e58; color: #173937; }\n.plate .express, .plate .fare { text-align: center; }\n.plate .identity > *, .plate .visas > *, .plate .express > *, .plate .fare > * { white-space: pre; }\n",
-  "revision": "e4c3642fdb74c39d"
+  "revision": "0d4f29e6c1ff2508"
 };

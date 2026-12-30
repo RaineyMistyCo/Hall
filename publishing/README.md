@@ -37,15 +37,15 @@ node publishing/build.cjs --preview --port 48371
 | 明信片上的信 | [雾中湖原稿](../entities/postcards/pages/lake.md)等 Markdown 文件 |
 | 名片、护照、导览、车票上的资料 | 各物品 `pages/` 下的 JSON 原稿 |
 | 仅这一版的样式 | 原稿旁边的 CSS 文件 |
-| 一批信纸的共同版式 | [letter.css](layouts/letter.css) 等共用样式 |
-| 标题、正文和链接的结构 | [typeset.js](typeset.js) 里的模板 |
+| 一批信纸的共同版式 | [letter.css](../entities/postcards/pages/layouts/letter.css) |
+| 标题、正文和链接的结构 | 每件物品自己的模板，如 [letter.cjs](../entities/postcards/pages/layouts/letter.cjs) 和 [contacts.cjs](../entities/card/pages/layouts/contacts.cjs) |
 | 共用的个人资料和基础样式 | [identity.json](shared/identity.json)、[style.css](shared/style.css) |
 
 品牌名也会传到导览封面、手稿页眉、地图背面和印泥盒。名片正面留空的主标题、副标题分别沿用品牌名和姓名。护照机读区保留手写的两行印字。改姓名时可在资料页单独调整。
 
 明信片首行用 `# 雾中的湖` 这样的格式写标题，正文空行分段。行末加反斜杠 `\` 或两个空格可以保留诗句换行。最后一段可单独写 `[翻开万象之书](world)`。站点代号沿用首页导航，也可以填写 HTTPS 或邮件链接。
 
-样式依次加载全书基础样式、共用版式和单页 CSS。比如把 [lake.css](../entities/postcards/pages/lake.css) 写成下面这样，只有「雾中湖」的页眉和链接会用湖蓝色，正文行距会收紧到 29 像素。横线会跟随行距一起移动。
+样式依次加载全书基础样式、物品的 `layouts/base.css`（可选）、版式 CSS 和单页 CSS。比如把 [lake.css](../entities/postcards/pages/lake.css) 写成下面这样，只有「雾中湖」的页眉和链接会用湖蓝色，正文行距会收紧到 29 像素。横线会跟随行距一起移动。
 
 ```css
 .plate .letter {
@@ -73,4 +73,28 @@ node publishing/build.cjs --preview --port 48371
 
 ## 增加版面
 
-在所属物品的 `pages/index.json` 中参照[明信片](../entities/postcards/pages/index.json)声明稳定 ID、标题、尺寸、版式及源文件，添加原稿和局部 CSS。复用现有模板时可用 `template` 指定内容结构，用 `layout` 指向新的共用 CSS。全新结构在 [typeset.js](typeset.js) 定义。由物品接入印版、声明纸张和交互，再重新印刷、验证和审核模块基线。
+在所属物品的 `pages/index.json` 中参照[明信片](../entities/postcards/pages/index.json)声明稳定 ID、标题、尺寸、版式及源文件。改文稿只需编辑 Markdown 或 JSON。改结构时，直接在该物品的 `pages/layouts/` 中写 HTML 模板和 CSS。
+
+- `layout: "letter"` 默认使用 `letter.cjs` 和 `letter.css`。模板接收本页原稿、共享资料和[文字工具](typeset.js)，可自由组织标题、正文、落款、装饰和链接。用 `data-role` 标注校对区域，用 `data-fit` 检查文字溢出。普通文字应经过 `escape` 或 `inline` 转义，链接用 `anchor` 生成。
+- 只想把雾中湖改排成诗，可以在 `lake.css` 覆盖样式。若需要整套新样式，可以为这一版指定 `"template": "letter", "layout": "poem"`，再添加 `layouts/poem.css`。要改 HTML 结构，再提供 `poem.cjs` 并移除 `template` 字段。明信片模板返回的 `data` 需保留物品用到的 `name`、`site`、`ink`。
+- 同名模板和样式优先从当前物品目录读取。确实需要跨物品复用的文件可放在 `publishing/layouts/`。清单与模板放在独立的 `layouts` 基线中，普通原稿和 CSS 修改只需重新付印。
+
+## 把版面放上纸面
+
+只有改变物品承载版面的方式时才需要改物品的 `paper.js`。普通整面直接写 `pages: ["card.front"]`。下面的例子把一张 610 × 405 的插画跨印在两个纸面上，右页还叠印一个独立题签。
+
+```js
+const left = Hall.Paper.define({
+  ...stock, width: 305, height: 405,
+  pages: [{ page: "spread", source: [0, 0, 305, 405] }]
+})
+const right = Hall.Paper.define({
+  ...stock, width: 305, height: 405,
+  pages: [
+    { page: "spread", source: [305, 0, 305, 405] },
+    { page: "caption", target: [5, 20, 50, 40] }
+  ]
+})
+```
+
+这里的 `stock` 由物品提供轮廓 `path` 和底纹绘制方法 `draw`。两个矩形都按左、上、宽、高填写。省略 `source` 取整版，省略 `target` 就从纸面左上角按原尺寸印。物品分别调用 `left.print()` 和 `right.print()` 取得两面成品。图像和链接共享同一组裁切与缩放规则。[独立测试](../tests/pages.cjs)包含一条横跨装订线的链接。

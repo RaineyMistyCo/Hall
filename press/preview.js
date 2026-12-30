@@ -9,7 +9,7 @@
     parent.append(el);
     return el;
   }
-  async function picture(page,proof,frame){
+  async function picture(page,proof,frame,run,fragments){
     if(page.responsive){
       // The foldout remains live HTML, even when the other inks are rasterized.
       const host=box(frame,'div','fold');
@@ -18,28 +18,30 @@
       box(shadow,'style','',proof.css);
       return;
     }
-    const plate=Hall.print(page.id);
-    const ink=await PressPrinter.raster(proof);
     const canvas=box(frame,'canvas','');
-    canvas.width=ink.width;canvas.height=ink.height;
+    canvas.width=page.width*PressPrinter.scale;canvas.height=page.height*PressPrinter.scale;
     const c=canvas.getContext('2d');
     c.scale(PressPrinter.scale,PressPrinter.scale);
-    await Hall.proof(page.id,c,ink);
-    ink.width=ink.height=0;
-    if(plate.straighten)frame.style.rotate=plate.straighten+'deg';
+    await run.draw(c,page.id,fragments);
   }
-  async function place(button,page,book){
-    const proof=PressPrinter.layout(page,book);
-    const plate=Hall.print(page.id);
+  async function place(button,page,run){
+    const proof=run.proof(page.id);
+    const fragments=run.fragments(page.id);
     const width=page.width,height=proof.previewHeight;
-    const [w,h]=plate?.crop||[width,height];
+    const paper=fragments.length===1&&fragments[0].paper;
+    const trimToStock=paper&&paper.width===width&&paper.height===height&&
+      fragments[0].layer.target[2]===width&&fragments[0].layer.target[3]===height;
+    const [w,h]=(trimToStock&&paper.crop)||[width,height];
     button.style.width=w+'px';button.style.height=h+'px';
     const trim=box(button,'div','trim');
     const frame=box(trim,'div','face');
     Object.assign(frame.style,{width:width+'px',height:height+'px'});
-    await picture(page,proof,frame);
-    for(const {rect,role} of proof.regions){
-      if(!role)continue;
+    if(trimToStock&&paper.straighten)frame.style.rotate=paper.straighten+'deg';
+    await picture(page,proof,frame,run,fragments);
+    const regions=fragments.length?fragments.flatMap(({layer})=>proof.regions.map(({rect,role})=>
+      ({rect:layer.clip(rect),role}))):proof.regions;
+    for(const {rect,role} of regions){
+      if(!rect||!role)continue;
       const [x,y,w,h]=rect;
       const tag=box(frame,'i',role==='link'?'area link':'area');
       Object.assign(tag.style,{left:x+'px',top:y+'px',width:w+'px',height:h+'px'});
@@ -54,7 +56,8 @@
   ];
   async function arrange(book,previous){
     const root=document.createDocumentFragment(),pending=[],errors=[];
-    const pages=new Map(book.pages.map(p=>[p.id,p]));
+    const run=new ProofRun(book,previous);
+    const pages=new Map(run.pages);
     const old=new Map([...document.querySelectorAll('.piece')].map(b=>[b.dataset.print,b]));
     const copies=[];
     let n=0;
@@ -73,13 +76,10 @@
       b.title=page.title;
       const label=String(++n).padStart(2,'0')+'　'+page.title;
       b.dataset.label=label;
-      const last=previous?.pages.find(p=>p.id===id);
       const existing=old.get(id);
-      if(last&&existing&&!existing.classList.contains('error')&&book.style===previous.style&&
-        book.layouts[page.layout]===previous.layouts[page.layout]&&
-        JSON.stringify(book.shared)===JSON.stringify(previous.shared)&&JSON.stringify(page)===JSON.stringify(last)){
+      if(existing&&!existing.classList.contains('error')&&run.unchanged(id)){
         copies.push(()=>{existing.dataset.label=label;b.replaceWith(existing);});
-      }else pending.push(place(b,page,book).catch(error=>{
+      }else pending.push(place(b,page,run).catch(error=>{
         b.classList.add('error');b.title=page.title+' · '+error.message;
         if(!b.children.length){
           b.style.width=page.width+'px';b.style.height=page.height+'px';
@@ -99,7 +99,7 @@
       const rest=box(root,'div','extras');
       for(const id of pages.keys())mount(rest,id);
     }
-    await Promise.all(pending);
+    try{await Promise.all(pending);}finally{await run.dispose();}
     copies.forEach(copy=>copy());
     document.getElementById('prints').replaceChildren(root);
     document.getElementById('count').textContent='PRESS PROOF　·　'+n+' 版';

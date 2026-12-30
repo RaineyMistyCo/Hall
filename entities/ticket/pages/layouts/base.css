@@ -1,0 +1,2 @@
+.plate .express, .plate .fare { text-align: center; }
+.plate .express > *, .plate .fare > * { white-space: pre; }

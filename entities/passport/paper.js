@@ -23,29 +23,16 @@
     g.addColorStop(.12,'#75431500');
     c.fillStyle=g;c.fillRect(0,0,w,h);
   }
-  function register(id,path,draw,lining){
-    return H.print(id,{
-      ready,path,
+  function panel(pages,path,draw,lining){
+    return H.Paper.define({
+      width:w,height:h,pages,ready,path,
       assets:{original:'art/original.webp',stationery:'art/stationery.webp'},
       draw(c,a){paper(c,a,lining,w,h);draw(c,a);},
       finish:c=>seam(c,lining)
     });
   }
-  const leftPlate=register('passport.visas',left,visas,true);
-  const rightPlate=register('passport.identity',right,record,false);
-  const assets={...leftPlate.assets,...rightPlate.assets};
-  function linkAt(point){
-    const plate=point.x<0?leftPlate:rightPlate;
-    const x=point.x<0?point.x+w:point.x;
-    return plate.links.find(({rect:[u,v,width,height]})=>
-      x>=u && x<=u+width && point.y>=v && point.y<=v+height);
-  }
-  function print(a,lining){
-    const c=sheet();
-    c.clip(lining?left:right);
-    (lining?leftPlate:rightPlate).paint(c,a);
-    return c.canvas;
-  }
+  const leftPanel=panel(['passport.visas'],left,visas,true);
+  const rightPanel=panel(['passport.identity'],right,record,false);
   function inked(base,page,path){
     if(!page.marks.length)return base;
     const c=sheet();c.drawImage(base,0,0,w,h);H.drawMarks(c,page,path);
@@ -86,5 +73,18 @@
     c.fill(span>0?right:left);
     c.restore();
   }
-  H.passportPaper={w,h,left,right,linkAt,assets,ready,print,faces,fold,draw};
+  H.passportPaper=()=>{
+    const verso=leftPanel.print(),recto=rightPanel.print();
+    const assets={...verso.assets,...recto.assets};
+    function linkAt({x,y}){
+      return x<0?verso.linkAt({x:x+w,y}):recto.linkAt({x,y});
+    }
+    function print(a,lining){
+      const c=sheet(),face=lining?verso:recto;
+      c.clip(face.path);
+      face.paint(c,a);
+      return c.canvas;
+    }
+    return {w,h,left,right,linkAt,assets,ready,print,faces,fold,draw};
+  };
 })();

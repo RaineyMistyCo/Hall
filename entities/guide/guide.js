@@ -2,7 +2,7 @@
 (() => {
   'use strict';
   const H=window.Hall,w=172,h=246;
-  const inside=H.printPages['guide.inside'];
+  const inside=H.page('guide.inside');
   function cover(c){
     const green='#244a42',gold='#dcbb76',cream='#f9e9c4';
     c.fillStyle=cream;c.fillRect(0,0,w,h);

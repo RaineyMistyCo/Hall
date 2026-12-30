@@ -24,13 +24,15 @@ for(const page of ['index.html','previews/objects.html','press/index.html']){
 // Edition content has its own freshness and schema checks, independent of locked entity code.
 if(args.includes('--assets-only')) process.exit(process.exitCode || 0);
 if(!args.includes('--refresh-assets')||args.includes('--record'))require('node:child_process').execFileSync(process.execPath,['publishing/build.cjs','--check'],{stdio:'inherit'});
-const files = fs.globSync(['press/**/*','publishing/*.cjs','publishing/typeset.js','publishing/printer.js','publishing/cli/**/*','core/**/*','desktop/**/*','entities/**/*','properties/**/*','marks/**/*','materials/**/*','inventory/**/*',
+const files = fs.globSync(['press/**/*','publishing/*.cjs','publishing/layouts/*.cjs','publishing/typeset.js','publishing/printer.js','publishing/cli/**/*','core/**/*','desktop/**/*','entities/**/*','properties/**/*','marks/**/*','materials/**/*','inventory/**/*',
   'layout/**/*','art/**/*','*.css','app.js','index.html','previews/**/*','tests/**/*'])
   .filter(f => fs.statSync(f).isFile()).map(f => f.replaceAll('\\','/')).sort();
 const snapshot = {};
 for (const f of files) {
-  if(/^entities\/[^/]+\/pages\/(?!index\.json$)/.test(f))continue;
-  const group = f.startsWith('entities/') ? f.split('/').slice(0,2).join('/') :
+  const pages=/^entities\/[^/]+\/pages\//.test(f);
+  const template=/^(?:entities\/[^/]+\/pages|publishing)\/layouts\/[^/]+\.cjs$/.test(f);
+  if(pages&&!template&&!f.endsWith('/pages/index.json'))continue;
+  const group = pages||template ? 'layouts' : f.startsWith('entities/') ? f.split('/').slice(0,2).join('/') :
     /^(core|desktop|inventory|properties|marks|materials)\//.test(f) ? f.replace(/\.(js|css)$/, '') :
     f.startsWith('art/') ? f.replace(/\.(webp|svg)$/, '') : f.split('/')[0];
   let data = /\.(css|js|cjs|html|json|svg|vcf)$/.test(f) ? read(f) : fs.readFileSync(f);

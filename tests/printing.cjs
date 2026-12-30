@@ -22,9 +22,12 @@ const cli=(...args)=>execFileSync(process.execPath,['publishing/build.cjs',...ar
 const letter='entities/notes/pages/';
 const png='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAMAAAADCAYAAABWKLW/AAAADElEQVR4nGNgIAoAAAAnAAHKRxGqAAAAAElFTkSuQmCC';
 function fixture(){
+  put('core/page.js',fs.readFileSync(path.join(source,'core/page.js'),'utf8'));
   for(const file of ['build.cjs','cli/loopback.cjs','cli/notes.cjs','typeset.js','printer.js','shared/identity.json'])
     put('publishing/'+file,fs.readFileSync(path.join(source,'publishing',file),'utf8'));
   put('publishing/shared/style.css','.plate{color:black}');
+  put('publishing/layouts/letter.cjs',fs.readFileSync(path.join(source,'entities/postcards/pages/layouts/letter.cjs'),'utf8'));
+  put('publishing/layouts/itinerary.cjs',fs.readFileSync(path.join(source,'entities/guide/pages/layouts/itinerary.cjs'),'utf8'));
   put('publishing/layouts/letter.css','p{margin:0}');
   put('publishing/layouts/itinerary.css','section{padding:1em}');
   put(letter+'index.json',[
@@ -39,10 +42,8 @@ function fixture(){
   put('check-modules.cjs','require("node:assert")(process.argv.includes("--refresh-assets"))');
 }
 function proofs(book){
-  require('../publishing/typeset.js');
   return Object.fromEntries(book.pages.map(p=>{
-    const {width,height}=p;
-    const {html,css,description}=PressTypeset.compose(p,book);
+    const {html,css,description,width,height}=p;
     return [p.id,{width,height,links:[],description,...(p.responsive?{html,css}:{png})}];
   }));
 }
@@ -130,23 +131,40 @@ async function run(){
     const revision=rev=>fetch(url.origin+'/__press/catalog?revision='+rev);
     const book=await script();
     const sheet=await annotations(url,book);
+    // A local layout with the same name overrides the shared one for just
+    // this object. Editing its code must also invalidate the live catalogue.
+    const local=letter+'layouts/letter.cjs';
+    const localSheet=letter+'layouts/letter.css';
+    put(local,"module.exports=()=>({html:'<p>地方版</p>'});");
+    put(localSheet,'p{margin:9px}');
+    const special=await script();
+    assert.equal(special.pages[0].html,'<p>地方版</p>');
+    assert.match(special.pages[0].css,/margin:9px/);
+    assert.deepEqual(special.pages[1],book.pages[1]);
+    put(local,"module.exports=()=>({html:'<p>改版</p>'});");
+    assert.equal((await script()).pages[0].html,'<p>改版</p>');
+    fs.unlinkSync(path.join(tmp,local));fs.unlinkSync(path.join(tmp,localSheet));
+    assert.deepEqual(await script(),book);
     assert.deepEqual(book.pages.map(p=>p.id),['notes.first','notes.inside']);
     assert.match(proofs(book)['notes.inside'].html,/&lt;b&gt;/);
     assert.equal(await (await revision(book.revision)).json(),null);
-    const letterPage={...book.pages[0],content:'# 诗\n\n露水  \n铁轨\n\n*十二月的夜*\n\n[铁路](play)'};
-    const poem=PressTypeset.compose(letterPage,book);
+    put(letter+'first.md','# 诗\n\n露水  \n铁轨\n\n*十二月的夜*\n\n[铁路](play)');
+    const poem=(await script()).pages[0];
     assert.match(poem.html,/露水<br\/>铁轨/);
     assert.match(poem.html,/data-role="signature"/);
     assert.match(poem.html,/data-to="play"/);
-    assert.throws(()=>PressTypeset.compose({...letterPage,content:'[test](javascript:alert)'},book),/HTTPS/);
+    put(letter+'first.md','[test](javascript:alert)');
+    assert.match((await (await revision(book.revision)).json()).error,/HTTPS/);
+    put(letter+'first.md','# 入夜');
     put(letter+'first.css','@import "external.css"');
     assert.equal((await revision(book.revision)).status,400);
     put(letter+'first.css','p{color:black}');
     put(letter+'first.md','# 晨光\n\n**第一封信**');
     put('publishing/shared/identity.json',{...book.shared,email:'letters@example.org',company:'Ink & Paper',name:'<Editor>'});
     current=await (await revision(book.revision)).json();
-    assert.equal(current.pages[0].css,'p{color:black}');
-    assert.match(current.pages[0].content,/晨光/);
+    assert.ok(current.pages[0].css.endsWith('p{color:black}'));
+    assert.match(current.pages[0].html,/晨光/);
+    assert(!('content' in current.pages[0]));
     assert.deepEqual(await script(),current);
     assert.equal(await (await revision(current.revision)).json(),null);
     assert.equal((await post('save',{book,prints:proofs(book)})).status,405);
@@ -163,7 +181,7 @@ async function run(){
     assert.match(report,/#2 · 待处理/);
     assert.match(report,/右下/);
     assert.ok(report.includes(current.revision));
-    assert.equal(get(letter+'first.md'),current.pages[0].content);
+    assert.equal(get(letter+'first.md'),'# 晨光\n\n**第一封信**');
     assert.equal(get('index.html'),home);
     for(const f of ['publishing/catalog.js','publishing/imprints.js','publishing/prints',current.shared.vcard])
       assert.equal(has(f),false);
@@ -192,7 +210,7 @@ async function run(){
   assert.match(cli('--check'),/2 pages/);
   put(letter+'first.css','p{color:red}');
   assert.throws(()=>cli('--check'),/stale/);
-  put(letter+'first.css',current.pages[0].css);
+  put(letter+'first.css','p{color:black}');
   const file=fs.readdirSync(path.join(tmp,'publishing/prints'))[0];
   put('publishing/prints/'+file,'damaged');
   assert.throws(()=>cli('--check'),/changed PNG/);

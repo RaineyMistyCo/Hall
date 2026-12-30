@@ -9,8 +9,10 @@
     if(/url\s*\(|image-set\s*\(|@import|<\/?style\b|javascript:|\\[a-f\d]{1,6}/i.test(rules))
       throw Error('请使用本地排版样式。样式中不能引入外部文件。');
   }
-  function layout(page,book){
-    const {html,css,description,data}=PressTypeset.compose(page,book);
+  const labels={title:'标题',subtitle:'副标题',series:'眉题',body:'正文',link:'链接',
+    folio:'编号',signature:'落款',machine:'机读区',field:'资料栏'};
+  function layout(page){
+    const {html,css,description,data}=page;
     checkCSS(css);
     const {width,height,responsive}=page;
     const size='width:'+width+'px;'+(responsive?'':'height:'+height+'px;');
@@ -57,7 +59,7 @@
         if(role)regions.push({role,rect:bounds});
         if(!responsive){
           if(el.hasAttribute('data-fit')&&(el.scrollWidth>el.clientWidth+1 || el.scrollHeight>el.clientHeight+1) && exceeds(el)){
-            const title=PressTypeset.labels[role]||el.textContent.trim().slice(0,9);
+            const title=labels[role]||el.textContent.trim().slice(0,9);
             issues.add('「'+title+'」超出版心，请缩小字号或调整位置。');
           }
           if((to||href)&&(x< -1||y< -1||x+w>width+1||y+h>height+1))issues.add('链接超出纸边');
@@ -101,7 +103,7 @@
     const output={},errors=[];
     for(const page of book.pages){
       onPage(page);
-      const proof=layout(page,book);
+      const proof=layout(page);
       if(proof.issues.length)errors.push(page.title+' · '+proof.issues.join('、'));
       const result=proof.imprint;
       if(!page.responsive){
@@ -116,5 +118,5 @@
   }
   globalThis.PressPrinter={layout,raster,scale:SCALE};
   globalThis.PressPrint=print;
-  globalThis.PressReady=!!(globalThis.PressTypeset&&globalThis.PressBook);
+  globalThis.PressReady=!!globalThis.PressBook;
 })();

@@ -19,6 +19,7 @@ H.shapes={
 H.coin={diameter:96,metal:()=>({flying:()=>flying,stop(){stops++;flying=false;},toss(){}})};
 require('../entities/coins/coins');
 require('../publishing/imprints');
+H.Page=require('../core/page');
 require('../core/print');
 global.Path2D=class {addPath(){}};
 global.DOMMatrix=class {translate(){return this;}};

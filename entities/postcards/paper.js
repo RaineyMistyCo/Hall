@@ -19,11 +19,12 @@
     c.restore();
   }
   // Crops belong to the illustrated subjects and stay fixed when the letter changes.
-  H.postcardCrops=[['train',24],['lake',575],['mill',1126]];
-  for(const [id,x] of H.postcardCrops){
-    const path=deckle(266,343);
-    const back=H.print('postcards.'+id+'.back',{
-      assets,path,draw:(c,a)=>stock(c,a,x,back.data.ink)
+  H.postcardPapers=[['train',24],['lake',575],['mill',1126]].map(([id,x])=>{
+    const letter='postcards.'+id+'.back';
+    const back=H.Paper.define({
+      width:266,height:343,assets,path:deckle(266,343),pages:[letter],
+      draw:(c,a,resolve)=>stock(c,a,x,resolve(letter).data.ink)
     });
-  }
+    return {id,x,letter,back};
+  });
 })();

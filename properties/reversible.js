@@ -61,9 +61,7 @@
     item.addBehavior({
       interact(p,ctx,intent){
         const back=item.state.reverse;
-        const sideLinks=back?links:front?.links;
-        const link=intent==='pointer' && sideLinks?.find(({rect:[x,y,w,h]})=>
-          p.x>=x && p.x<=x+w && p.y>=y && p.y<=y+h);
+        const link=intent==='pointer' && H.linkAt(back?links:front?.links,p);
         if(link)return {cursor:'pointer',hint:link.label,tap:()=>H.followLink(link,ctx)};
         const joined=ctx.joined();
         const turn=side=>ctx.edit(()=>{ctx.raise();item.setSide(side);});

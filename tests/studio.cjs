@@ -3,8 +3,9 @@
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const path=require('node:path');
-require('../publishing/typeset.js');
-const {compose,readLetter}=PressTypeset;
+const typesetPage=require('../publishing/typeset.js');
+const letter=require('../entities/postcards/pages/layouts/letter.cjs');
+const compose=(p,book)=>typesetPage(p,{},letter,[book.style,book.layouts[p.layout],p.css]);
 
 const page=id=>({id,source:id+'.md',style:id+'.css',width:266,height:343,
   layout:'letter',site:'World',content:'原稿 '+id,css:''});
@@ -15,10 +16,9 @@ const book={
 const [east,west]=book.pages;
 const previous=compose(west,book);
 east.content='# 渡口\r\n夜色\r\n将至\\\r\n风起  \r\n潮生\r\n\r\n*落款*\r\n\r\n[往下读](world)';
-assert.deepEqual(readLetter(east),{
-  title:'渡口',body:['夜色 将至\n风起\n潮生','*落款*'],go:'往下读',target:'world'
-});
-assert.deepEqual(readLetter(west),{title:'',body:[west.content],go:'',target:''});
+assert.match(compose(east,book).html,/夜色 将至<br\/>风起<br\/>潮生/);
+assert.match(compose(east,book).html,/data-role="signature"><i>落款<\/i>/);
+assert.match(compose(west,book).html,/原稿 west/);
 assert.equal(compose(east,book).css,previous.css);
 const typeset=compose(east,book).html;
 assert.match(typeset,/渡口/);
@@ -34,7 +34,10 @@ assert.equal(compose(east,book).html,typeset);
 assert.equal(compose(west,book).html,previous.html);
 
 const read=file=>fs.readFileSync(path.resolve(__dirname,'..',file),'utf8');
-for(const file of ['press/index.html','press/studio.js','press/preview.js']){
+assert.doesNotMatch(read('press/index.html'),/publishing\/(?:typeset|imprints)\.js/);
+assert.doesNotMatch(read('publishing/shared/style.css'),/\.(?:itinerary|calling|contacts|identity|visas|express|fare|letter)\b/);
+assert.doesNotMatch(read('publishing/typeset.js'),/\b(?:itinerary|calling|contacts|identity|visas|express|fare|letter)\b/);
+for(const file of ['press/index.html','press/studio.js','press/preview.js','press/proof.js']){
   const source=read(file);
   assert.doesNotMatch(source,/<\s*(?:input|textarea)\b|["'\x60](?:input|textarea)["'\x60]|\bcontenteditable\b/i,file+' has editable fields');
   assert.doesNotMatch(source,/\b(?:localStorage|PressSave|POST)\b/i,file+' can persist edits');

@@ -1,0 +1,11 @@
+.plate .ruled { display: flex; align-items: center; justify-content: center; gap: 20px; }
+.plate .ruled::before, .plate .ruled::after {
+  content: ""; height: 1px; width: var(--ruler); background: currentColor;
+}
+.plate article.calling, .plate article.contacts {
+  /* Inset the plane far enough to turn the type with the cut of the card. */
+  position: absolute; inset: 14px 12px; width: auto; height: auto;
+  text-align: center;
+  transform: rotate(1.8deg);
+}
+.plate .calling > *, .plate .contacts > * { position: absolute; left: 28px; right: 28px; white-space: pre; }

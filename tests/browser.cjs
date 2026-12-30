@@ -3,7 +3,7 @@ const { chromium } = require('playwright');
 const path=require('node:path');
 const assert=require('node:assert/strict');
 const home=path.resolve('index.html');
-const {shared, pages}=require('../publishing/build.cjs').catalog();
+const {shared}=require('../publishing/build.cjs').catalog();
 const key='rm.hall.desk.1';
 const folder=process.argv[2];
 (async()=>{
@@ -162,7 +162,7 @@ const folder=process.argv[2];
     await page.waitForSelector('dialog.foldout[open]');
     assert.deepEqual(await page.locator('.itinerary a').evaluateAll(links=>links.map(a=>a.href)),
       await page.evaluate(ids=>ids.map(id=>document.querySelector('#sites [data-id="'+id+'"]').href),
-        pages.find(p=>p.id==='guide.inside').content.destinations.map(d=>d.site)));
+        require('../entities/guide/pages/inside.json').destinations.map(d=>d.site)));
     await capture('guide');
     await page.locator('#close').click();
     await page.waitForFunction(()=>!Hall.entities.get('guide').lifted);

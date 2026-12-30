@@ -1,6 +1,6 @@
 (() => {
   'use strict';
-  const H=window.Hall,paper=H.passportPaper;
+  const H=window.Hall,paper=H.passportPaper();
   const {w,h}=paper,tilt=12.65,r=tilt*Math.PI/180;
   const leather=new Image();
   leather.src=new URL('cover.webp',document.currentScript.src);

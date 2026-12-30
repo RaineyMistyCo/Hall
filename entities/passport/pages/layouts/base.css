@@ -1,0 +1,2 @@
+.plate .identity, .plate .visas { --green: #375e58; color: #173937; }
+.plate .identity > *, .plate .visas > * { white-space: pre; }
