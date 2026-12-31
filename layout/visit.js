@@ -5,6 +5,20 @@
   const postcards=['train','lake','mill'];
   const letters=[...postcards,'ticket','card'];
   const shown=['passport',...letters];
+  H.upgradeVisit=(data,records,entities)=>{
+    // Upgrade only the untouched five-piece preset. Respect custom arrangements
+    // and tickets deliberately put away after this version.
+    if(data?.visit && !data.visitVersion && records.filter(r=>r && !r.stored && r.id!=='book').length===5 &&
+        ['card','passport','train','lake','mill'].every(id=>records.some(r=>
+          r?.id===id && !r.stored && !r.dx && !r.dy && !r.turn))){
+      const ticket=records.find(r=>r?.id==='ticket');
+      if(ticket?.stored && !ticket.dx && !ticket.dy && !ticket.turn){
+        ticket.stored=false;
+        ticket.reverse=true;
+        entities.get('ticket')?.setSide(true);
+      }
+    }
+  };
   H.visitPreset=(entities,open=true)=>({
     visit:true,
     items:[

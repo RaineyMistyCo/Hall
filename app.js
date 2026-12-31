@@ -3,7 +3,9 @@
   const H=window.Hall;
   const el=id=>document.getElementById(id);
   try{
-    const art=await H.prepare(H.entities.values(),{wood:'art/wood.webp'});
+    const [art,arrival]=await Promise.all([
+      H.prepare(H.entities.values(),{wood:'art/wood.webp'}),H.arrival()
+    ]);
     const canvas=el('desk');
     const renderer=H.createRenderer(canvas,art);
     const view=H.createView(el('viewer'));
@@ -55,6 +57,13 @@
     }
     window.addEventListener('resize',resize);
     resize();
+    if(arrival){
+      const item=arrival.create();
+      await H.prepare([item]);
+      Object.assign(item,{x:desk.layout.width/2,y:desk.layout.height/2,angle:0,size:1});
+      desk.items=[...desk.items,item];
+      desk.redraw();
+    }
     el('sites').hidden=true;
     el('dock').hidden=false;
     inventory.bindLayouts({
@@ -65,6 +74,7 @@
     },()=>input.busy() || !!desk.tool);
     await new Promise(requestAnimationFrame);
     document.body.classList.add('ready');
+    arrival?.confirm();
   }catch(err){
     console.error('Hall',err);
     el('sites').hidden=false;

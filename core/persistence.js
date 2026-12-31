@@ -16,13 +16,24 @@
       arrangement.apply(data,(item,record)=>item.restore(record,data));
       changed();
     }
+    // Temporary visitors participate in live arrangement (including resize), never disk snapshots.
+    function durable(data){
+      if(!data.items.some(record=>entities.get(record.id)?.transient))return data;
+      const keep=id=>!entities.get(id)?.transient;
+      data.items=data.items.filter(record=>keep(record.id));
+      if(data.faces)data.faces=data.faces.filter(record=>keep(record.id));
+      const groups=(data.bundles || [data.bundle]).map(group=>group.filter(keep)).filter(group=>group.length>1);
+      data.bundle=groups[0] || [];
+      data.bundles=groups.length>1?groups:undefined;
+      return data;
+    }
     function persist(){
       clearTimeout(timer);
       batch=null;
       // Commit the whole visit atomically in the original envelope. The v1
       // entity records already include their attachments.
       const data=arrangement.capture(item=>item.snapshot());
-      try{localStorage.setItem(current,JSON.stringify(data));return true;}
+      try{localStorage.setItem(current,JSON.stringify(durable(data)));return true;}
       catch{desk.say('无法保存到浏览器，本次仍可继续摆放');return false;}
     }
     function save(){
@@ -34,7 +45,7 @@
       if(batch && !persist())return;
       const layout=arrangement.capture();
       if(H.visitFaces)layout.faces=H.visitFaces(entities);
-      try{localStorage.setItem(preferred,JSON.stringify(layout));}
+      try{localStorage.setItem(preferred,JSON.stringify(durable(layout)));}
       catch{desk.say('无法保存布局，请检查浏览器存储空间');return;}
     }
     function mode(next){

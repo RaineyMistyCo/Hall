@@ -27,6 +27,12 @@
 
 [独立预览](previews/objects.html) 不加载桌面、抽屉、布局或访客存档。可检查 22 件物品的轮廓，并直接翻阅护照和手稿。
 
+## Museum 来件
+
+只有带一次性取件编号的 Museum 入口才会向 Museum 请求来件。[收件模块](core/arrival.js) 核对来源、窗口、编号和印张尺寸，[来件物品](entities/incoming/postcard.js) 直接使用来件的图像，沿用纸张的翻面、移动与收纳行为。它不属于预印的三张导航明信片。书桌恢复原有布局后，启动程序把它平放在最上层，首次绘制后确认收件。普通访问不创建此物品。
+
+临时物品用 `transient` 声明。实时布局仍包含它，写入当前存档和个人布局时排除它及关联项。刷新后不再出现。跨站测试在相邻的 Museum 仓库运行 `node tests/delivery.cjs`。
+
 ## 行为与数据
 
 - 属性通过 `item.addBehavior({interact, refine, beforeReset, afterReset})` 贡献需要的部分。实体声明中的同名钩子也会注册。先合并各自的动作，同名冲突会报错。需要修改已有动作时，在 `refine(actions, point, ctx, intent)` 返回完整动作集。硬币腾空期间只允许抓取，夹在书里的叶片把点按交给夹页。恢复前清理临时动画，恢复后重建形状，不覆盖 `item.reset`。

@@ -131,6 +131,16 @@ storage.arrange();
 assert.equal(a.x,160);
 assert.equal(stamp.state.ink,.23);
 assert.deepEqual(read(current).items.find(i=>i.id==='dish').marks,[ink]);
+// A visiting item remains in the live layout across resizes, including its stacking order.
+const visitor=H.entity({id:'visitor',w:160,h:90,transient:true,state:{message:'private'}});
+desk.items.push(Object.assign(visitor,{x:375,y:250,angle:0,size:1}));
+const live=storage.arrangement.capture();
+assert.equal(live.items.at(-1).id,'visitor');
+storage.arrangement.apply(live);
+assert.equal(desk.items.at(-1),visitor);
+storage.save();
+storage.saveLayout();
+for(const key of [current,preferred])assert.doesNotMatch(disk.get(key),/visitor|private/);
 localStorage.setItem=()=>{throw Error('quota');};
 storage.saveLayout();
 assert.match(messages.at(-1),/无法保存布局/);

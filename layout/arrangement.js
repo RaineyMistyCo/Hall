@@ -25,18 +25,7 @@
       const {base,width,height}=desk.layout;
       const all=new Set(entities.keys());
       const records=Array.isArray(data?.items)?[...data.items]:[];
-      // Upgrade only the untouched five-piece preset. Respect custom arrangements
-      // and tickets deliberately put away after this version.
-      if(data?.visit && !data.visitVersion && records.filter(r=>r && !r.stored && r.id!=='book').length===5 &&
-          ['card','passport','train','lake','mill'].every(id=>records.some(r=>
-            r?.id===id && !r.stored && !r.dx && !r.dy && !r.turn))){
-        const ticket=records.find(r=>r?.id==='ticket');
-        if(ticket?.stored && !ticket.dx && !ticket.dy && !ticket.turn){
-          ticket.stored=false;
-          ticket.reverse=true;
-          entities.get('ticket')?.setSide(true);
-        }
-      }
+      H.upgradeVisit?.(data,records,entities);
       // New objects get a default placement, or start in storage without a layout.
       for(const id of [...Object.keys(base),...all])records.push({id});
       desk.items=[];
