@@ -3,8 +3,9 @@
   const H=window.Hall;
   const el=id=>document.getElementById(id);
   try{
-    const [art,arrival]=await Promise.all([
-      H.prepare(H.entities.values(),{wood:'art/wood.webp'}),H.arrival()
+    const visit=/\/visit(?:\/index\.html|\/)?$/.test(location.pathname);
+    const [art,mail]=await Promise.all([
+      H.prepare(H.entities.values(),{wood:'art/wood.webp'}),visit?{}:H.openMail()
     ]);
     const canvas=el('desk');
     const renderer=H.createRenderer(canvas,art);
@@ -27,7 +28,6 @@
       busy:inventory.busy,dropZone:inventory.dropZone,highlight:inventory.highlight,close:inventory.close,
       store:item=>store(item,true)
     });
-    const visit=/\/visit(?:\/index\.html|\/)?$/.test(location.pathname);
     const storage=H.persistence(desk,inventory,H.entities,()=>{
       inventory.render();
       desk.redraw();
@@ -57,12 +57,17 @@
     }
     window.addEventListener('resize',resize);
     resize();
-    if(arrival){
-      const item=arrival.create();
-      await H.prepare([item]);
-      Object.assign(item,{x:desk.layout.width/2,y:desk.layout.height/2,angle:0,size:1});
+    if(mail.item){
+      const item=mail.item;
+      inventory.remove(item);
+      // Leave a visible edge when a previous card is still where it landed.
+      const x=desk.layout.width/2,y=desk.layout.height/2;
+      const steps=[0,1,-1,2,-2,3,-3];
+      const offset=steps.find(n=>!desk.items.some(other=>other.group===item.group &&
+        Math.abs(other.x-x-24*n)<16 && Math.abs(other.y-y+18*n)<12)) ?? 0;
+      Object.assign(item,{x:x+24*offset,y:y-18*offset,angle:0,size:1});
       desk.items=[...desk.items,item];
-      desk.redraw();
+      save();
     }
     el('sites').hidden=true;
     el('dock').hidden=false;
@@ -74,7 +79,8 @@
     },()=>input.busy() || !!desk.tool);
     await new Promise(requestAnimationFrame);
     document.body.classList.add('ready');
-    arrival?.confirm();
+    mail.confirm?.();
+    if(mail.warning)desk.say(mail.warning);
   }catch(err){
     console.error('Hall',err);
     el('sites').hidden=false;

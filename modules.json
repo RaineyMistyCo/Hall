@@ -16,9 +16,9 @@
   },
   "app.js": {
     "status": "editable",
-    "version": "2.15.0",
+    "version": "2.16.0",
     "files": {
-      "app.js": "335b0e436bd2cc110e9a4724bbe00c63e3c77b7d14e8dce6f89e58487a0cf109"
+      "app.js": "b1f363aa61a665e6c7fe09425dc34c9df37c7716ddf6e4b2e5cd71ffdb782cea"
     }
   },
   "art/mark": {
@@ -286,9 +286,9 @@
   },
   "index.html": {
     "status": "preserve",
-    "version": "2.15.0",
+    "version": "2.16.0",
     "files": {
-      "index.html": "d66934ef3c59c11d1b4a4786f6a3bc6b80e879a0e7a3861e1016033b10cb972a"
+      "index.html": "f0af363f9ebfb8383a1e1c3cbeeb00f246f9a41050d350c0423a369b1bc142a4"
     }
   },
   "inventory/groups": {
@@ -597,16 +597,16 @@
   },
   "core/arrival": {
     "status": "preserve",
-    "version": "2.15.0",
+    "version": "2.16.0",
     "files": {
-      "core/arrival.js": "7032d18c650461aac46aa4b66e31e8c77e344aca7ab2c247bdb3bb68a93c9b2f"
+      "core/arrival.js": "210d7456b6c1aac1d5476d35313fe40cb85bc91d9d9ed1c9ed825b59e690599a"
     }
   },
   "entities/incoming": {
     "status": "locked",
-    "version": "2.15.0",
+    "version": "2.16.0",
     "files": {
-      "entities/incoming/postcard.js": "6e164b0a568bc883cc7183a24987af5f630673a6fdd013cf3fd79587f42c4434"
+      "entities/incoming/postcard.js": "1de5c331455fad95b73d1b2b99bb93974f26c8df415a2e153b8bc48c27e048eb"
     }
   }
 }
