@@ -1,9 +1,10 @@
-// The same five physical objects, with their real links, surfaces and marks.
+// Use the actual desk objects, with their links, surfaces and marks.
 (() => {
   'use strict';
   const H=window.Hall;
-  const shown=['passport','train','lake','mill','card'];
-  const letters=['train','lake','mill','card'];
+  const postcards=['train','lake','mill'];
+  const letters=[...postcards,'ticket','card'];
+  const shown=['passport',...letters];
   H.visitPreset=(entities,open=true)=>({
     visit:true,
     items:[
@@ -44,23 +45,26 @@
       place('passport',x+width/4,y,width/610,12.65);
     }
     function mail(y,width,space){
-      letters.slice(0,3).forEach((id,i)=>place(id,w/2+(i-1)*(width+space),y,width/266));
+      postcards.forEach((id,i)=>place(id,w/2+(i-1)*(width+space),y,width/266));
     }
     // Unmoved books from the first visiting layout also start in the drawer.
     base.book.initial={stored:true};
     if(across){
-      const unit=Math.min((w-3*gap)/2.22,(bottom-3*gap)/1.58);
-      const y=(bottom-gap-1.58*unit)/2+.35*unit;
+      const unit=Math.min((w-3*gap)/2.22,(bottom-3*gap)/1.44);
+      const y=(bottom-gap-1.44*unit)/2+.35*unit;
       passport(w/2-.61*unit-gap/2,y,unit);
       place('card',w/2+.5*unit+gap/2,y,1.22*unit/638,-1.8);
-      mail(y+gap+.79*unit,.70*unit,.06*unit+gap/2);
+      const width=(2.22*unit-2*gap)/4;
+      [...postcards,'ticket'].forEach((id,i)=>
+        place(id,w/2+(i-1.5)*(width+gap),y+gap+.72*unit,width/(id==='ticket'?206:266)));
     }else{
-      const unit=Math.min(w-2*gap,(bottom-4*gap)/1.56);
-      const space=Math.min(.15*unit,(bottom-1.56*unit)/4);
-      const y=(bottom-2*space-1.56*unit)/2;
+      const unit=Math.min(w-2*gap,(bottom-5*gap)/1.83);
+      const space=Math.min(.15*unit,(bottom-1.83*unit)/5);
+      const y=(bottom-3*space-1.83*unit)/2;
       place('card',w/2,y+.29*unit,unit/638,-1.8);
       passport(w/2,y+.89*unit+space,.91*unit);
       mail(y+1.38*unit+2*space,(unit-2*gap)/3,gap);
+      place('ticket',w/2,y+1.695*unit+3*space,.51*unit/206);
     }
   };
 

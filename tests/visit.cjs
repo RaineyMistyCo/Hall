@@ -19,7 +19,7 @@ const {layout}=require('./fixtures.cjs');
       return {ids:items.map(i=>i.id).sort(),sides:items.filter(i=>i.state.reverse).map(i=>i.id).sort(),
         fold:Hall.entities.get('passport').state.open,stored:document.querySelector('#tally').textContent};
     });
-    const expected={ids:['card','lake','mill','passport','train'],sides:['card','lake','mill','train'],fold:true,stored:'17'};
+    const expected={ids:['card','lake','mill','passport','ticket','train'],sides:['card','lake','mill','ticket','train'],fold:true,stored:'16'};
     const shot=async name=>{if(process.env.SHOTS)await p.screenshot({path:path.join(process.env.SHOTS,name+'.png')});};
     await goto('index.html');
     const daily=await info();assert.equal(daily.ids.length,21);
@@ -29,6 +29,15 @@ const {layout}=require('./fixtures.cjs');
     await p.waitForTimeout(800);
     assert.deepEqual(await info(),expected);
     await shot('tidied');
+    await p.reload();await p.waitForSelector('body.ready');
+    assert.deepEqual(await info(),expected);
+    // Existing five-item desks gain the Play ticket without a reset.
+    await p.evaluate(()=>{
+      const key='rm.hall.desk.1',data=JSON.parse(localStorage.getItem(key));
+      delete data.visitVersion;
+      Object.assign(data.items.find(i=>i.id==='ticket'),{stored:true,reverse:false});
+      localStorage.setItem(key,JSON.stringify(data));
+    });
     await p.reload();await p.waitForSelector('body.ready');
     assert.deepEqual(await info(),expected);
     // An untouched book in an existing six-piece desk moves into storage.
@@ -52,13 +61,16 @@ const {layout}=require('./fixtures.cjs');
     await p.waitForTimeout(300);await shot('visit-phone');
     assert.deepEqual(await info(),expected);
     const linkPoint=await p.evaluate(()=>{
-      const [x,y,w,h]=Hall.printPages['card.back'].links[1].rect;
-      const point=Hall.globalPoint(Hall.entities.get('card'),{x:x+w/2,y:y+h/2});
+      const link=Hall.printPages['ticket.back'].links[0];
+      if(link.to!=='play')throw Error(link.to);
+      const [x,y,w,h]=link.rect;
+      const point=Hall.globalPoint(Hall.entities.get('ticket'),{x:x+w/2,y:y+h/2});
       const k=Hall.composition(innerWidth,innerHeight).scale;
       return [point.x*k,point.y*k];
     });
     await p.touchscreen.tap(...linkPoint);
     await p.waitForSelector('#departure[open]');
+    assert.equal(await p.textContent('#departure-address'),'play.raineymisty.com');
     await p.locator('#departure button:first-child').tap();
     assert.deepEqual(await info(),expected);
     await p.click('#inventory-toggle');await p.waitForTimeout(230);await shot('visit-drawer');
