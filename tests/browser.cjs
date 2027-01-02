@@ -37,6 +37,9 @@ const folder=process.argv[2];
         await p.waitForSelector('#desk',{state:'attached'});
         assert.equal(await p.locator('main img[src="art/original.webp"]').count(),0);
         assert(await p.locator('#desk').isHidden());
+        assert(await p.locator('#desk-status strong').isVisible());
+        assert(await p.locator('#sites a').first().isVisible());
+        assert(await p.locator('#desk-status small').isHidden());
         await p.evaluate(()=>{
           const observer=new MutationObserver(()=>{
             if(!document.body.classList.contains('ready'))return;
@@ -47,6 +50,7 @@ const folder=process.argv[2];
         });
       }finally{resume();}
       await p.waitForSelector('body.ready');
+      assert(await p.locator('#sites').isHidden());
       const pose=await p.locator('[data-entity=card]').evaluate(el=>el.parentElement.style.transform);
       assert(pose && pose===await p.evaluate(()=>window.firstPose));
       if(expectedPose)assert.equal(pose,expectedPose);
@@ -352,6 +356,14 @@ const folder=process.argv[2];
     const plain=await browser.newPage({javaScriptEnabled:false});
     await plain.goto(home);
     assert(await plain.locator('#sites a').first().isVisible());
+    assert(await plain.locator('#desk-status strong').isHidden());
+    assert(await plain.locator('#desk-status small').isVisible());
+    const failed=await browser.newPage();
+    await failed.route('**/app.js*',r=>r.abort());
+    await failed.goto(home);
+    assert(await failed.locator('#desk-status small').isVisible());
+    assert(await failed.locator('#desk-status strong').isHidden());
+    await failed.close();
     await page.goto(path.resolve('previews/objects.html'));
     await page.waitForSelector('figure:nth-child(22) canvas');
     assert.equal(await page.locator('figure').count(),22);

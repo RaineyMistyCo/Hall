@@ -9,28 +9,33 @@
   <meta name="theme-color" content="#663210">
   <meta property="og:image" content="https://www.raineymisty.com/art/original.webp">
   <link rel="icon" href="art/mark.svg" type="image/svg+xml">
-  <link rel="preload" as="image" href="art/original.webp" fetchpriority="high">
-  <link rel="preload" as="image" href="art/wood.webp">
-  <link rel="preload" as="image" href="art/stationery.webp">
   <link rel="stylesheet" href="core/view.css?v=019549fa4cae">
-  <link rel="stylesheet" href="hall.css?v=75f06b0b3a56">
+  <link rel="stylesheet" href="hall.css?v=9f075b5ec352">
   <link rel="stylesheet" href="core/tool-cursor.css?v=15d90d389503">
   <link rel="stylesheet" href="entities/map/map.css?v=20da07be9d1a">
   <link rel="stylesheet" href="entities/book/book.css?v=553abcb6a3df">
   <link rel="stylesheet" href="entities/guide/guide.css?v=705454093268">
   <link rel="stylesheet" href="inventory/inventory.css?v=3d7c9d3b6082">
+  <link rel="preload" as="image" href="art/wood.webp">
+  <link rel="preload" as="image" href="art/stationery.webp">
+  <link rel="preload" as="image" href="art/original.webp" fetchpriority="high">
   <script>
     document.documentElement.classList.add('loading');
-    setTimeout(() => document.documentElement.classList.remove('loading'), 6500);
+    // Protect the fallback links even before the deferred dialog is available.
+    document.addEventListener('click',event=>{
+      if(window.Hall?.followLink)return;
+      const link=event.target.closest('#sites a');
+      if(link&&!confirm('打开 '+link.href+'？'))event.preventDefault();
+    });
   </script>
   <script defer src="core/entity.js?v=4a6c950c65b8"></script>
+  <script defer src="core/view.js?v=0faa0fec33e6"></script>
   <script defer src="desktop/diagnostics.js?v=3dbe0f99d4fe"></script>
   <script defer src="core/properties.js?v=a492877eceba"></script>
   <script defer src="core/art.js?v=162cf0142c08"></script>
   <script defer src="publishing/imprints.js?v=d8793f07a395"></script>
   <script defer src="core/page.js?v=c7fb383e5a9e"></script>
   <script defer src="core/print.js?v=3efe3785aff6"></script>
-  <script defer src="core/view.js?v=0faa0fec33e6"></script>
   <script defer src="core/tool-cursor.js?v=f41a8fb0477c"></script>
   <script defer src="core/material.js?v=92c158c63285"></script>
   <script defer src="core/mark.js?v=e0643bd2f9e3"></script>
@@ -107,7 +112,10 @@
   <script defer src="inventory/inventory.js?v=15ce27d6555b"></script>
   <script defer src="entities/incoming/postcard.js?v=1de5c331455f"></script>
   <script defer src="core/arrival.js?v=210d7456b6c1"></script>
-  <script defer src="app.js?v=b1f363aa61a6"></script>
+  <script defer src="app.js?v=87fbff22c1d6" onerror="document.documentElement.classList.remove('loading')"></script>
+  <link rel="preload" as="image" href="entities/postcards/cards.webp">
+  <link rel="preload" as="image" href="entities/map/map.webp">
+  <link rel="preload" as="image" href="entities/book/book.webp">
 </head>
 <body>
   <main>
@@ -150,6 +158,10 @@
       </div>
     </section>
     <nav id="sites" aria-label="各站入口">
+      <div id="desk-status" role="status">
+        <strong>正在加载桌面…</strong>
+        <small>桌面暂时无法打开，可直接访问以下站点。</small>
+      </div>
       <a data-id="profile" href="https://profile.raineymisty.com/"><span>Profile</span>个人档案</a>
       <a data-id="museum" href="https://museum.raineymisty.com/"><span>Museum</span>私人馆藏</a>
       <a data-id="world" href="https://world.raineymisty.com/"><span>World</span>万象之书</a>

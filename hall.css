@@ -17,7 +17,7 @@ a:hover,button:enabled:hover { color:var(--red); }
 [hidden] { display:none !important; }
 .sr { position:absolute; width:1px; height:1px; padding:0; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
 /* Use the same wood and fit as the canvas until the saved arrangement is drawn. */
-body:not(.ready) { background:center / 100% 100% no-repeat url('art/wood.webp'); }
+body:not(.ready) { display:flow-root; background:center / 100% 100% no-repeat url('art/wood.webp'); }
 #desk {
   position:fixed; inset:0; width:100%; height:100%;
   touch-action:none; user-select:none; visibility:hidden; -webkit-touch-callout:none;
@@ -32,9 +32,25 @@ body:not(.ready) { background:center / 100% 100% no-repeat url('art/wood.webp');
 .ready .desk-pieces { visibility:visible; }
 .ready { overflow:hidden; overscroll-behavior:none; }
 .ready #desk { visibility:visible; }
-.loading main>#sites { display:none; }
-main>#sites:not([hidden]) { position:relative; width:min(94vw,30rem); margin:5vh auto; background:#fbeacc; padding:1.8rem; display:grid; gap:1rem; }
-#sites span { margin-right:.75rem; font-style:italic; }
+main>#sites:not([hidden]) {
+  position:relative; width:min(90vw,23rem); margin:clamp(1rem,10vh,7rem) auto;
+  padding:1.25rem 1.6rem; display:grid; background:#fbeacc url('art/stationery.webp') center/cover;
+  outline:3px double #a47a52; outline-offset:-7px; box-shadow:0 10px 24px #24120355;
+}
+#desk-status { padding:.5rem 0 1rem; color:var(--red); text-align:center; }
+#desk-status strong { display:none; }
+.loading #desk-status small { display:none; }
+.loading #desk-status strong { display:flex; align-items:center; justify-content:center; gap:.7rem; letter-spacing:.08em; }
+#desk-status strong::before {
+  content:""; width:1rem; height:1rem; border:2px solid #932e1838;
+  border-top-color:currentColor; border-right-color:currentColor; border-radius:50%;
+  animation:desk-loading .9s linear infinite;
+}
+@keyframes desk-loading { to { transform:rotate(1turn); } }
+@media (prefers-reduced-motion:reduce) { #desk-status strong::before { animation:none; } }
+#sites a { display:flex; align-items:center; min-height:2.85rem; border-top:1px solid #87573344; text-decoration:none; }
+#sites a::after { content:"↗"; margin-left:auto; color:var(--red); }
+#sites span { width:42%; font-style:italic; }
 #hover,#notice {
   position:fixed; pointer-events:none; border-radius:3px;
   background:#302014f5; color:#ffefd1;

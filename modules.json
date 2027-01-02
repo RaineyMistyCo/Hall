@@ -16,9 +16,9 @@
   },
   "app.js": {
     "status": "editable",
-    "version": "2.16.0",
+    "version": "2.17.0",
     "files": {
-      "app.js": "b1f363aa61a665e6c7fe09425dc34c9df37c7716ddf6e4b2e5cd71ffdb782cea"
+      "app.js": "87fbff22c1d6eb2252c28b0bc61cbab59dcc6f5381448a248eeba172576e3b97"
     }
   },
   "art/mark": {
@@ -279,16 +279,16 @@
   },
   "hall.css": {
     "status": "editable",
-    "version": "2.6.0",
+    "version": "2.17.0",
     "files": {
-      "hall.css": "75f06b0b3a566a8faedd5611d084ed8d7978151edbef234b01854ecbecb415fe"
+      "hall.css": "9f075b5ec3521e9271987c5dd2ff75090c87efe853a4f78fd14c7827f1ea26d7"
     }
   },
   "index.html": {
     "status": "preserve",
-    "version": "2.16.0",
+    "version": "2.17.0",
     "files": {
-      "index.html": "f0af363f9ebfb8383a1e1c3cbeeb00f246f9a41050d350c0423a369b1bc142a4"
+      "index.html": "7a4e6fa9f9494bbd6a9f329317612234d5b3da14ef5e03837bee9d40aa8a386e"
     }
   },
   "inventory/groups": {
@@ -387,7 +387,7 @@
   },
   "tests": {
     "status": "preserve",
-    "version": "2.15.0",
+    "version": "2.17.0",
     "files": {
       "tests/assets.cjs": "9938c03d03ca967520c067a78b1c7c5ac7c3692e9b14c09fe3985b3c2be32a2b",
       "tests/behaviors.cjs": "50889a281f161b45090e49fab7065dd4561450faeb1c320fb4aed9a553eaf343",
@@ -395,7 +395,7 @@
       "tests/book.cjs": "1c301d6f6bc564cd7351c3fdc7ca14c0e50feb4abeb669bc7e7fb482e0d6f736",
       "tests/bookmarks.cjs": "e3bad8237149beb374162df0f4941df04a50c93a42fbe80f705778f74d63c309",
       "tests/boundaries.cjs": "6c19178661dc34d60951d0a244fd5b2cbd1c85807469867a6a8f6dbb29bafad0",
-      "tests/browser.cjs": "6651edb4ac27a4eba0ba2ba91e9666d0eeb8f49e54a0a3d131aeedb5cc5c50e7",
+      "tests/browser.cjs": "219df2cec43791f772a5fa13f38f2cd73f5a691a5eb28c44c66292dd1271a292",
       "tests/cache.cjs": "a131700eeb5fb7567992975ba09435ba229e269fa7115e947a0db3506be89d4e",
       "tests/clip.cjs": "8cc03b99a57c9828818574d0c345a81fad70c5e3924e3d2e31f51fe59ae32205",
       "tests/coins.cjs": "58397810169180c2bb4df96963edc28bb794bf2f24459ec1ed8a6b8dd1da91af",

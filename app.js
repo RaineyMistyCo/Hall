@@ -4,8 +4,10 @@
   const el=id=>document.getElementById(id);
   try{
     const visit=/\/visit(?:\/index\.html|\/)?$/.test(location.pathname);
+    // Paint each piece while unrelated textures are still in flight.
+    const pieces=Array.from(H.entities.values(),item=>H.prepare([item]));
     const [art,mail]=await Promise.all([
-      H.prepare(H.entities.values(),{wood:'art/wood.webp'}),visit?{}:H.openMail()
+      H.loadArt({wood:'art/wood.webp'}),visit?{}:H.openMail(),...pieces
     ]);
     const canvas=el('desk');
     const renderer=H.createRenderer(canvas,art);
@@ -69,8 +71,6 @@
       desk.items=[...desk.items,item];
       save();
     }
-    el('sites').hidden=true;
-    el('dock').hidden=false;
     inventory.bindLayouts({
       'save-layout':storage.saveLayout,
       reset:()=>storage.arrange(),
@@ -78,6 +78,8 @@
       tidy:()=>H.tidy(desk,storage)
     },()=>input.busy() || !!desk.tool);
     await new Promise(requestAnimationFrame);
+    el('sites').hidden=true;
+    el('dock').hidden=false;
     document.body.classList.add('ready');
     mail.confirm?.();
     if(mail.warning)desk.say(mail.warning);
